@@ -1,4 +1,5 @@
 export * from './AlignmentGuides';
+export * from './AnswerChangeDialog';
 export * from './ArrivalGlow';
 export * from './AuthorStamp';
 export * from './CanvasEdge';

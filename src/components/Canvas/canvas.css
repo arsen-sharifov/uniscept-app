@@ -204,7 +204,6 @@ body.canvas-middle-pan .react-flow *:not(input, textarea) {
     transition: none;
   }
 
-  .react-flow__edge:is(.edge-tone-invalid, .edge-tone-tainted) .react-flow__edge-path,
   .react-flow__edge:is(:hover, .selected) .react-flow__edge-path {
     stroke-dasharray: none;
     animation: none;

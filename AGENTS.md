@@ -58,7 +58,7 @@ Every change goes from a ticket to a squash-merged pull request. Steps marked "P
 5. Review: `review-changes` reviews the diff in a fresh context, and the implementing session applies the fixes.
 6. Verify: for changes people can see or use, `verify-changes` turns the issue, the plan and the diff into a checklist that a fresh verifier agent works through in its own browser on the local app; the fixes are applied and the check runs again until it passes.
 7. Commit, push, pull request: `open-pull-request` bumps the version, checks the metadata and drafts the texts. Person: reviews the diff, then approves the commit, the push and the pull request.
-8. Merge: all CI jobs and the SonarQube Cloud gate are green. Person: reviews the pull request on GitHub and squash-merges it.
+8. Merge: all CI jobs and the SonarQube Cloud gate are green, and every new SonarQube Cloud issue on the pull request is fixed or explained, because the gate can pass with new issues. Person: reviews the pull request on GitHub and squash-merges it.
 9. Docs: when a convention changes, the same pull request updates this file, the skills and the limits, and `sync-instructions` drafts the Notion change. Person: approves each Notion write.
 10. Release: when the owner decides, `prepare-release` checks readiness. Owner: runs the Release workflow.
 
@@ -86,7 +86,7 @@ A large change sets up new infrastructure or reworks a whole area, like a new te
 
 - Hierarchy: Workspace, Folder (optional, one level), Thread, Canvas. Each thread has exactly one canvas.
 - A canvas holds nodes joined by directional connections (edges in code). Node types: the question node (auto-created, holds the full question; `thread.name` is only a short navigation handle, never synced with it), canvas nodes (reasoning steps, one can be the answer) and reference nodes (point at a node on another canvas of the same workspace).
-- Verdicts are manual: a person marks a step valid or invalid, and valid or the answer needs the question or a valid step before it. Marking the answer does not validate its path and valid does not cascade; invalid marks everything downstream as Affected. One answer per canvas.
+- Verdicts are manual: a person marks any canvas node valid, invalid or the answer at any time. The answer is a verdict of its own: marking a node as the answer replaces its verdict, and marking the answer valid or invalid or unmarking it asks first. A verdict changes no other node, and there is no Affected state. A thread is resolved while it has an answer. One answer per canvas.
 - Roles per workspace: Owner (transfer only), Member, Viewer, custom roles over six permissions.
 - Terms: Thread, never Topic. Sign In, not Login. The mascots are Nodi and Ergo.
 - Closed beta: sign-up needs an invite code or a workspace invitation. Deferred: plans and billing, canvas-level comments, Realtime sync, voting governance, notification delivery. Do not build them unasked.

@@ -33,6 +33,7 @@ export const primeSupabase = (
       limit: () => query,
       range: () => query,
       returns: resolve,
+      overrideTypes: resolve,
       maybeSingle: resolve,
       single: resolve,
       then: (

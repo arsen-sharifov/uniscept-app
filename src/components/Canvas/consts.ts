@@ -7,13 +7,9 @@ import type {
   IHandlePosition,
   INodeBandStyle,
   TCanvasPattern,
-  TEdgeTone,
   TNodeBandTone,
-  TValidationAction,
   TVisibleSaveStatus,
 } from '@interfaces';
-
-import { ECanvasTool } from '@/components/tools';
 
 export const HANDLE_POSITIONS: IHandlePosition[] = [
   { id: 'top', position: Position.Top },
@@ -70,26 +66,15 @@ export const PRO_OPTIONS = { hideAttribution: true } as const;
 
 export const EDGE_DEFAULT_STROKE_WIDTH = 1.75;
 
-export const EDGE_TONE_STROKES: Record<TEdgeTone, string> = {
-  default: 'var(--text-subtle)',
-  valid: 'var(--status-success)',
-  answer: 'var(--decision)',
-  invalid: 'var(--status-error)',
-  tainted: 'var(--status-warning)',
-};
+export const EDGE_STROKE = 'var(--text-subtle)';
 
-export const EDGE_TONES = Object.keys(EDGE_TONE_STROKES) as TEdgeTone[];
+export const EDGE_ARROW_MARKER_ID = 'canvas-arrow';
 
 export const DEFAULT_EDGE_OPTIONS: DefaultEdgeOptions = {
   type: 'default',
   style: {
     strokeWidth: EDGE_DEFAULT_STROKE_WIDTH,
   },
-};
-
-export const ELIGIBLE_ACTION_BY_TOOL: Partial<Record<ECanvasTool, TValidationAction>> = {
-  [ECanvasTool.ValidPath]: 'valid',
-  [ECanvasTool.Answer]: 'answer',
 };
 
 export const ARIA_LABEL_KEY_BY_STATUS: Record<TVisibleSaveStatus, 'errorTitle' | 'offline' | 'retrying'> = {

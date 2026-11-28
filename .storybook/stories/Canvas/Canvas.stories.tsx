@@ -68,7 +68,7 @@ export const EvaluatedPaths: Story = {
     docs: {
       description: {
         story:
-          'Nodes marked as valid / invalid paths, with comments attached. Edge tones reflect the effective status of the branch.',
+          'Nodes marked valid or invalid, with comments attached. Every line stays neutral: a verdict changes no other node.',
       },
     },
   },
@@ -83,7 +83,7 @@ export const ResolvedDiscussion: Story = {
     docs: {
       description: {
         story:
-          'A resolved discussion: a validated reasoning chain (each step marked valid) runs from the question to the node marked as the final answer (purple). Every edge on that route takes the answer tone, so the path to the answer reads purple while the unrelated branch stays neutral. Validity is set manually and gated, never auto-derived from the answer.',
+          'A resolved discussion: the node marked as the final answer carries the purple answer band. Only the answer is highlighted, lines stay neutral and no path to the answer is drawn. Verdicts are set by hand on any node, never derived from the answer.',
       },
     },
   },

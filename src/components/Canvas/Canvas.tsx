@@ -9,13 +9,6 @@ import { DEFAULT_PREFERENCES } from '@constants';
 import { useEscapeKey } from '@hooks';
 import { preloadRichTextEditor } from '@/components/RichTextEditor';
 import { ECanvasTool } from '@/components/tools';
-import {
-  computeEdgeTones,
-  computeEffectiveStatuses,
-  computeEligibleIds,
-  isAffected,
-  pickStrongerTone,
-} from '@/lib/canvas';
 import { event } from '@/lib/events';
 import { useCanvasStore, usePermissionsStore } from '@/lib/stores';
 
@@ -26,8 +19,7 @@ import {
   CONNECTION_RADIUS,
   DEFAULT_EDGE_OPTIONS,
   EDGE_DEFAULT_STROKE_WIDTH,
-  EDGE_TONE_STROKES,
-  ELIGIBLE_ACTION_BY_TOOL,
+  EDGE_STROKE,
   NODE_DRAG_THRESHOLD,
   OPEN_COMMENTS_Z_INDEX,
   PAN_BUTTONS_ALL,
@@ -39,6 +31,7 @@ import {
 } from './consts';
 import {
   AlignmentGuides,
+  AnswerChangeDialog,
   ArrivalGlow,
   CanvasEdge,
   CanvasLoadError,
@@ -75,8 +68,6 @@ const EDGE_TYPES = {
 };
 
 const NO_GUIDES: readonly IAlignmentGuide[] = [];
-
-const NO_ELIGIBLE_IDS: ReadonlySet<string> = new Set();
 
 const NO_NODES: Node[] = [];
 
@@ -130,41 +121,16 @@ export const Canvas = ({
     );
   }, [hydrated, canEditCanvas, canComment]);
 
-  const effectiveStatusById = useMemo(() => computeEffectiveStatuses(nodes, edges), [nodes, edges]);
-
-  const eligibleAction = ELIGIBLE_ACTION_BY_TOOL[activeTool] ?? null;
-
-  const eligibleIds = useMemo(
-    () => (eligibleAction ? computeEligibleIds(nodes, edges, eligibleAction) : NO_ELIGIBLE_IDS),
-    [nodes, edges, eligibleAction],
-  );
-
-  const displayNodes = useMemo(() => {
-    const decorated = nodes.map((node) => {
-      const eligibleHint = eligibleIds.has(node.id) || undefined;
-      const status = effectiveStatusById.get(node.id);
-      const effectiveStatus = isAffected(status) ? status : undefined;
-      const commentsOpen = node.id === openCommentsNodeId;
-
-      if (!eligibleHint && !effectiveStatus && !commentsOpen) return node;
-
-      return {
-        ...node,
-        ...(commentsOpen && { zIndex: OPEN_COMMENTS_Z_INDEX }),
-        data: { ...node.data, eligibleHint, effectiveStatus },
-      };
-    });
-
-    return decorated.some((node, index) => node !== nodes[index]) ? decorated : nodes;
-  }, [nodes, eligibleIds, effectiveStatusById, openCommentsNodeId]);
-
-  const edgeTones = useMemo(
-    () => computeEdgeTones(nodes, edges, effectiveStatusById),
-    [nodes, edges, effectiveStatusById],
+  const displayNodes = useMemo(
+    () =>
+      openCommentsNodeId
+        ? nodes.map((node) => (node.id === openCommentsNodeId ? { ...node, zIndex: OPEN_COMMENTS_Z_INDEX } : node))
+        : nodes,
+    [nodes, openCommentsNodeId],
   );
 
   const styledEdges = useMemo(() => {
-    const edgeIdByDirection = new Map(edges.map((edge) => [`${edge.source}->${edge.target}`, edge.id]));
+    const edgeDirections = new Set(edges.map((edge) => `${edge.source}->${edge.target}`));
     const rendered = new Set<string>();
 
     return edges.flatMap<Edge>((edge) => {
@@ -172,26 +138,23 @@ export const Canvas = ({
       if (rendered.has(pairKey)) return [];
       rendered.add(pairKey);
 
-      const reverseId = edgeIdByDirection.get(`${edge.target}->${edge.source}`);
-      const bidirectional = reverseId !== undefined;
-      const ownTone = edgeTones.get(edge.id) ?? 'default';
-      const tone = reverseId ? pickStrongerTone(ownTone, edgeTones.get(reverseId) ?? 'default') : ownTone;
+      const bidirectional = edgeDirections.has(`${edge.target}->${edge.source}`);
 
       return [
         {
           ...edge,
           type: 'default',
-          className: clsx(`edge-tone-${tone}`, bidirectional && 'edge-bidirectional'),
+          className: clsx(bidirectional && 'edge-bidirectional'),
           style: {
             ...edge.style,
-            stroke: EDGE_TONE_STROKES[tone],
+            stroke: EDGE_STROKE,
             strokeWidth: EDGE_DEFAULT_STROKE_WIDTH,
           },
-          data: { ...edge.data, tone, bidirectional },
+          data: { ...edge.data, bidirectional },
         },
       ];
     });
-  }, [edges, edgeTones]);
+  }, [edges]);
 
   const handlePaneClick = useCallback(
     (event: ReactMouseEvent) => {
@@ -277,6 +240,8 @@ export const Canvas = ({
       <RubberLine />
 
       {contextMenu && <ContextMenu menu={contextMenu} onClose={closeContextMenu} />}
+
+      <AnswerChangeDialog />
 
       {arriving && <ArrivalGlow />}
 

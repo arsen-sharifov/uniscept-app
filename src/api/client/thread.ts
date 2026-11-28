@@ -1,18 +1,15 @@
 import { ECanvasNodeType, type ICanvasNodeRow, type IThread, type IThreadRow } from '@interfaces';
 
-import { isThreadResolved } from '@/lib/canvas/utils';
 import { event } from '@/lib/events';
 import { createClient } from '@/lib/supabase';
-import { groupBy } from '@/lib/utils';
 
-import { getCanvasEdges } from './canvasEdge';
-import { createCanvasNode, getCanvasNodes } from './canvasNode';
-import { ANSWERED_THREAD_SELECT, RESOLUTION_NODE_SELECT, THREAD_SELECT } from './consts';
-import { deleteRowsByIds, getNextPosition, readAllRows, rowToEdge, rowToNode, toThread } from './utils';
+import { createCanvasNode } from './canvasNode';
+import { ANSWERED_THREAD_SELECT, THREAD_SELECT } from './consts';
+import { deleteRowsByIds, getNextPosition, readAllRows, toThread } from './utils';
 
-const getAnsweredThreadIds = async (workspaceId: string): Promise<string[]> => {
+const getResolvedThreadIds = async (workspaceId: string): Promise<Set<string>> => {
   const supabase = createClient();
-  const rows = await readAllRows((from, to) =>
+  const answers = await readAllRows((from, to) =>
     supabase
       .from('canvas_nodes')
       .select(ANSWERED_THREAD_SELECT)
@@ -20,29 +17,10 @@ const getAnsweredThreadIds = async (workspaceId: string): Promise<string[]> => {
       .eq('threads.workspace_id', workspaceId)
       .order('id')
       .range(from, to)
-      .returns<Pick<ICanvasNodeRow, 'thread_id'>[]>(),
+      .overrideTypes<Pick<ICanvasNodeRow, 'thread_id' | 'status'>[], { merge: false }>(),
   );
 
-  return [...new Set(rows.map((row) => row.thread_id))];
-};
-
-const getResolvedThreadIds = async (workspaceId: string): Promise<Set<string>> => {
-  const answeredIds = await getAnsweredThreadIds(workspaceId);
-  const [nodeRows, edgeRows] = await Promise.all([
-    getCanvasNodes(answeredIds, RESOLUTION_NODE_SELECT),
-    getCanvasEdges(answeredIds),
-  ]);
-  const nodesByThread = groupBy(nodeRows, (row) => row.thread_id);
-  const edgesByThread = groupBy(edgeRows, (row) => row.thread_id);
-
-  return new Set(
-    answeredIds.filter((threadId) =>
-      isThreadResolved(
-        (nodesByThread.get(threadId) ?? []).map((row) => rowToNode(row)),
-        (edgesByThread.get(threadId) ?? []).map(rowToEdge),
-      ),
-    ),
-  );
+  return new Set(answers.filter((answer) => answer.status !== 'invalid').map((answer) => answer.thread_id));
 };
 
 export const getThreads = async (workspaceId: string): Promise<IThread[]> => {

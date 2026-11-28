@@ -1,15 +1,13 @@
 import { ARROW_MARKER_ATTRIBUTES, ARROW_PATH_D } from '@/lib/canvas';
 
-import { EDGE_TONE_STROKES, EDGE_TONES } from '../consts';
+import { EDGE_ARROW_MARKER_ID, EDGE_STROKE } from '../consts';
 
 export const EdgeMarkers = () => (
   <svg aria-hidden width="0" height="0" className="absolute overflow-hidden">
     <defs>
-      {EDGE_TONES.map((tone) => (
-        <marker key={tone} id={`canvas-arrow-${tone}`} {...ARROW_MARKER_ATTRIBUTES}>
-          <path d={ARROW_PATH_D} fill={EDGE_TONE_STROKES[tone]} />
-        </marker>
-      ))}
+      <marker id={EDGE_ARROW_MARKER_ID} {...ARROW_MARKER_ATTRIBUTES}>
+        <path d={ARROW_PATH_D} fill={EDGE_STROKE} />
+      </marker>
     </defs>
   </svg>
 );

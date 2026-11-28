@@ -1,6 +1,6 @@
 import { Position, type XYPosition } from '@xyflow/react';
 
-import type { TEdgeTone, THandleId } from '@interfaces';
+import type { THandleId } from '@interfaces';
 
 export const HANDLE_IDS: readonly THandleId[] = ['top', 'right', 'bottom', 'left'];
 
@@ -24,14 +24,6 @@ export const SIDE_NORMALS: Record<THandleId, XYPosition> = {
 export const ARROW_LENGTH = 10;
 
 export const EDGE_CURVATURE = 0.16;
-
-export const EDGE_TONE_SEVERITY: Record<TEdgeTone, number> = {
-  invalid: 4,
-  tainted: 3,
-  answer: 2,
-  valid: 1,
-  default: 0,
-};
 
 export const ARROW_MARKER_ATTRIBUTES = {
   viewBox: '0 0 12 9',

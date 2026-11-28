@@ -1,15 +1,17 @@
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
 import { THREAD_ID, canvasEdge, canvasNode, questionNode } from '@mocks/canvas';
 import { TRANSLATIONS } from '@mocks/i18n';
+import { EDIT_ACCESS } from '@mocks/roles';
 import { ResolutionBar } from '@/components/Canvas/fragments';
-import { useCanvasStore } from '@/lib/stores';
+import { useCanvasStore, usePermissionsStore } from '@/lib/stores';
 
 vi.mock('@/i18n', () => import('@mocks/i18n'));
 
 afterEach(() => {
   useCanvasStore.getState().clearCanvas();
+  usePermissionsStore.getState().clearAccess();
 });
 
 describe('ResolutionBar', () => {
@@ -30,7 +32,7 @@ describe('ResolutionBar', () => {
     });
   });
 
-  describe('GIVEN a thread whose answer is not validated', () => {
+  describe('GIVEN a thread whose answer was saved as invalid earlier', () => {
     beforeEach(() => {
       useCanvasStore.getState().loadCanvas(THREAD_ID, {
         nodes: [questionNode('q'), canvasNode('n1', { isAnswer: true, status: 'invalid' })],
@@ -42,6 +44,45 @@ describe('ResolutionBar', () => {
 
     describe('WHEN the bar renders', () => {
       test('THEN nothing is announced', () => {
+        expect(screen.queryByText(TRANSLATIONS.platform.canvas.resolution.resolved)).not.toBeInTheDocument();
+      });
+    });
+  });
+
+  describe('GIVEN a thread whose answer has no verdict and no line leads to it', () => {
+    beforeEach(() => {
+      useCanvasStore.getState().loadCanvas(THREAD_ID, {
+        nodes: [questionNode('q'), canvasNode('n1', { isAnswer: true })],
+        edges: [],
+        authors: {},
+      });
+      render(<ResolutionBar />);
+    });
+
+    describe('WHEN the bar renders', () => {
+      test('THEN the thread is announced as resolved', () => {
+        expect(screen.getByText(TRANSLATIONS.platform.canvas.resolution.resolved)).toBeInTheDocument();
+      });
+    });
+  });
+
+  describe('GIVEN an editor on a resolved thread', () => {
+    beforeEach(() => {
+      usePermissionsStore.getState().setAccess('ws-1', 'user-1', EDIT_ACCESS);
+      useCanvasStore.getState().loadCanvas(THREAD_ID, {
+        nodes: [questionNode('q'), canvasNode('n1', { isAnswer: true })],
+        edges: [],
+        authors: {},
+      });
+      render(<ResolutionBar />);
+    });
+
+    describe('WHEN the answer is marked invalid', () => {
+      beforeEach(() => {
+        act(() => useCanvasStore.getState().setNodeStatus('n1', 'invalid'));
+      });
+
+      test('THEN the announcement disappears', () => {
         expect(screen.queryByText(TRANSLATIONS.platform.canvas.resolution.resolved)).not.toBeInTheDocument();
       });
     });

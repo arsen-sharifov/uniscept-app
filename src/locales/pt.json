@@ -286,11 +286,11 @@
           },
           "validPath": {
             "label": "Marcar válido",
-            "description": "Marque os nós selecionados como caminho válido."
+            "description": "Marque os nós selecionados como válidos: a afirmação sustenta-se."
           },
           "invalidPath": {
             "label": "Marcar inválido",
-            "description": "Marque os nós selecionados como caminho inválido."
+            "description": "Marque os nós selecionados como inválidos: a afirmação não se sustenta."
           },
           "answer": {
             "label": "Resposta",
@@ -319,7 +319,6 @@
         "answerBadge": "Resposta",
         "validBadge": "Válido",
         "invalidBadge": "Inválido",
-        "affectedBadge": "Afetada",
         "placeholder": "Novo nó",
         "showMore": "Mostrar mais",
         "showLess": "Mostrar menos",
@@ -412,11 +411,17 @@
         "unmarkInvalid": "Remover inválido",
         "markAnswer": "Marcar como resposta",
         "unmarkAnswer": "Remover resposta",
-        "needsValidParent": "Requer a pergunta ou um passo válido antes",
         "comment": "Comentar",
         "duplicate": "Duplicar",
         "delete": "Eliminar",
         "deleteNotAllowed": "Só o autor ou o proprietário do espaço o pode eliminar"
+      },
+      "answerChange": {
+        "validTitle": "Marcar a resposta como válida?",
+        "invalidTitle": "Marcar a resposta como inválida?",
+        "unmarkTitle": "Remover a resposta?",
+        "message": "Este nó deixará de ser a resposta e o tópico deixará de estar resolvido.",
+        "cancel": "Cancelar"
       },
       "deleteBlocked": {
         "foreignNodes": "Nada foi eliminado. Alguns nós selecionados só podem ser eliminados pelo autor ou pelo proprietário do espaço.",
@@ -503,7 +508,7 @@
       "steps": {
         "baseIntro": {
           "title": "O que é uma tela",
-          "body": "Um tópico constrói-se à volta de uma única pergunta, e a sua tela é onde a resolve: os nós contêm afirmações, as ligações mostram o que decorre de quê, e os veredictos marcam os caminhos que se sustentam. Vamos construir uma juntos."
+          "body": "Um tópico constrói-se à volta de uma única pergunta, e a sua tela é onde a resolve: os nós contêm afirmações, as ligações mostram o que decorre de quê, e os veredictos marcam as afirmações que se sustentam. Vamos construir uma juntos."
         },
         "baseWorkspace": {
           "title": "Crie um espaço de trabalho",
@@ -539,7 +544,7 @@
         },
         "baseDirection": {
           "title": "A direção importa",
-          "body": "Uma ligação vai de um nó para o que se constrói sobre ele: da pergunta para as respostas, de uma afirmação para o que decorre dela. Rejeite um nó, e tudo o que assenta nele fica em dúvida."
+          "body": "Uma ligação vai de um nó para o que se constrói sobre ele: da pergunta para as respostas, de uma afirmação para o que decorre dela. O veredicto de um nó nunca muda os outros."
         },
         "baseObjection": {
           "title": "Adicione uma objeção",
@@ -551,7 +556,7 @@
         },
         "baseValid": {
           "title": "Marque o ramo que se sustenta",
-          "body": "Escolha a ferramenta Marcar válido e clique na afirmação em que acredita. Todo o caminho a que pertence acende-se."
+          "body": "Escolha a ferramenta Marcar válido e clique na afirmação em que acredita. Válido significa que a afirmação se sustenta, e não muda nenhum outro nó."
         },
         "baseInvalid": {
           "title": "Marque o que não se sustenta",
@@ -563,11 +568,11 @@
         },
         "baseAnswerTool": {
           "title": "Escolha a ferramenta Resposta",
-          "body": "Um veredicto diz que um caminho se sustenta. A resposta diz qual nó fecha a pergunta. São coisas diferentes, e a resposta tem de estar ligada à pergunta diretamente ou através de um nó válido."
+          "body": "Um veredicto diz que uma afirmação se sustenta. A resposta diz qual nó fecha a pergunta. São coisas diferentes, e qualquer afirmação da tela pode ser a resposta."
         },
         "baseAnswer": {
           "title": "Marque a resposta",
-          "body": "Clique num nó de um caminho válido. A partir daqui o tópico conta como resolvido. Pode mover a resposta para outro nó mais tarde."
+          "body": "Clique na afirmação que escolhe. A partir daqui o tópico conta como resolvido. Pode mover a resposta para outro nó mais tarde."
         },
         "baseResolvedMark": {
           "title": "Os tópicos resolvidos ganham um visto",
@@ -795,11 +800,11 @@
         },
         "toolsValid": {
           "title": "Marcar válido",
-          "body": "Um veredicto sobre o caminho que chega a este nó: esse passo sustenta-se. Tecla Y."
+          "body": "Um veredicto sobre este nó: a afirmação sustenta-se. Tecla Y."
         },
         "toolsInvalid": {
           "title": "Marcar inválido",
-          "body": "O veredicto oposto: o passo não se sustenta, e tudo o que assenta nele fica em dúvida. Tecla X."
+          "body": "O veredicto oposto: a afirmação não se sustenta. Não muda nenhum outro nó. Tecla X."
         },
         "toolsAnswer": {
           "title": "Resposta",
@@ -847,7 +852,7 @@
         },
         "exampleDropFilter": {
           "title": "Está bem",
-          "body": "Ninguém quer café amargo. Marco a minha opção de filtro com Marcar inválido, e a razão por baixo dela também fica em dúvida."
+          "body": "Ninguém quer café amargo. Marco a minha opção de filtro com Marcar inválido. A razão por baixo dela fica como estava."
         },
         "exampleWaste": {
           "title": "Mais uma coisa",
@@ -859,7 +864,7 @@
         },
         "exampleValid": {
           "title": "O que resta aguenta-se",
-          "body": "Com Marcar válido confirmo o ramo da máquina automática e as duas razões por baixo dele. O caminho desde a pergunta acende-se."
+          "body": "Com Marcar válido confirmo o ramo da máquina automática e as duas razões por baixo dele. Cada veredicto fica no seu próprio nó."
         },
         "exampleAnswer": {
           "title": "A nossa resposta",
@@ -972,9 +977,9 @@
           "badgeConnector": "Conector",
           "connectorUnlock": "Trace 15 ligações numa só tela.",
           "badgeCritic": "Crítico",
-          "criticUnlock": "Marque um caminho como inválido.",
+          "criticUnlock": "Marque uma afirmação como inválida.",
           "badgeWeaver": "Tecelão",
-          "weaverUnlock": "Misture caminhos válidos e inválidos numa tela.",
+          "weaverUnlock": "Misture afirmações válidas e inválidas numa tela.",
           "badgeVerdict": "Veredicto",
           "verdictUnlock": "Marque um nó como resposta final.",
           "badgeVoice": "Voz",

@@ -58,6 +58,10 @@ test.describe('discussion outcome', () => {
         await expect(getNode(page, 'Option A')).toContainText(COPY.platform.canvas.node.answerBadge);
         const menu = await openNodeMenu(page, getNode(page, 'Option A'));
         await menu.getByRole('menuitem', { name: COPY.platform.canvas.context.unmarkAnswer }).click();
+        await page
+          .getByRole('alertdialog', { name: COPY.platform.canvas.answerChange.unmarkTitle })
+          .getByRole('button', { name: COPY.platform.canvas.context.unmarkAnswer })
+          .click();
         await expectSaved(page);
       });
 
@@ -95,6 +99,149 @@ test.describe('discussion outcome', () => {
 
       test('THEN it stays gone', async ({ page }) => {
         await expect(getNodes(page)).toHaveCount(0);
+      });
+    });
+  });
+
+  test.describe('GIVEN a node that nothing leads to', () => {
+    test.beforeEach(async ({ page, workspace, account }) => {
+      const thread = await seedThread(workspace.id, 'Loose end', account.id, { question: 'Which option wins?' });
+      await seedNodes(thread.id, account.id, [{ label: 'Lone claim', x: 460, y: 440 }]);
+      await page.goto(`/platform/${workspace.id}/${thread.id}`);
+      await waitForCanvas(page);
+    });
+
+    test.describe('WHEN the node is marked valid and then as the answer', () => {
+      test.beforeEach(async ({ page }) => {
+        await selectTool(page, COPY.platform.canvas.tools.items.validPath.label);
+        await getNode(page, 'Lone claim').click();
+        await selectTool(page, COPY.platform.canvas.tools.items.answer.label);
+        await getNode(page, 'Lone claim').click();
+      });
+
+      test('THEN it shows as the answer and the discussion is resolved on both surfaces', async ({ page }) => {
+        await expect(getNode(page, 'Lone claim')).toContainText(COPY.platform.canvas.node.answerBadge);
+        await expect(page.getByText(COPY.platform.canvas.resolution.resolved, { exact: true })).toBeVisible();
+        await expect(getNavItem(page, 'Loose end').getByLabel(COPY.platform.sidebar.resolved)).toBeVisible();
+      });
+    });
+
+    test.describe('WHEN marking the answer valid is confirmed and the page is reloaded', () => {
+      test.beforeEach(async ({ page }) => {
+        await selectTool(page, COPY.platform.canvas.tools.items.answer.label);
+        await getNode(page, 'Lone claim').click();
+        await expect(page.getByText(COPY.platform.canvas.resolution.resolved, { exact: true })).toBeVisible();
+        await selectTool(page, COPY.platform.canvas.tools.items.validPath.label);
+        await getNode(page, 'Lone claim').click();
+        await page
+          .getByRole('alertdialog', { name: COPY.platform.canvas.answerChange.validTitle })
+          .getByRole('button', { name: COPY.platform.canvas.context.markValid })
+          .click();
+        await expectSaved(page);
+        await page.reload();
+        await waitForCanvas(page);
+      });
+
+      test('THEN the node is valid, no longer the answer, and the discussion is open on both surfaces', async ({
+        page,
+      }) => {
+        await expect(getNode(page, 'Lone claim')).toContainText(COPY.platform.canvas.node.validBadge);
+        await expect(getNode(page, 'Lone claim')).not.toContainText(COPY.platform.canvas.node.answerBadge);
+        await expect(page.getByText(COPY.platform.canvas.resolution.resolved, { exact: true })).toHaveCount(0);
+        await expect(getNavItem(page, 'Loose end').getByLabel(COPY.platform.sidebar.resolved)).toHaveCount(0);
+      });
+    });
+
+    test.describe('WHEN marking the answer invalid is confirmed and the page is reloaded', () => {
+      test.beforeEach(async ({ page }) => {
+        await selectTool(page, COPY.platform.canvas.tools.items.answer.label);
+        await getNode(page, 'Lone claim').click();
+        await expect(page.getByText(COPY.platform.canvas.resolution.resolved, { exact: true })).toBeVisible();
+        await selectTool(page, COPY.platform.canvas.tools.items.invalidPath.label);
+        await getNode(page, 'Lone claim').click();
+        await page
+          .getByRole('alertdialog', { name: COPY.platform.canvas.answerChange.invalidTitle })
+          .getByRole('button', { name: COPY.platform.canvas.context.markInvalid })
+          .click();
+        await expectSaved(page);
+        await page.reload();
+        await waitForCanvas(page);
+      });
+
+      test('THEN the node is invalid, no longer the answer, and the discussion is open on both surfaces', async ({
+        page,
+      }) => {
+        await expect(getNode(page, 'Lone claim')).toContainText(COPY.platform.canvas.node.invalidBadge);
+        await expect(getNode(page, 'Lone claim')).not.toContainText(COPY.platform.canvas.node.answerBadge);
+        await expect(page.getByText(COPY.platform.canvas.resolution.resolved, { exact: true })).toHaveCount(0);
+        await expect(getNavItem(page, 'Loose end').getByLabel(COPY.platform.sidebar.resolved)).toHaveCount(0);
+      });
+    });
+
+    test.describe('WHEN marking the answer invalid is confirmed, undone and the page is reloaded', () => {
+      test.beforeEach(async ({ page }) => {
+        await selectTool(page, COPY.platform.canvas.tools.items.validPath.label);
+        await getNode(page, 'Lone claim').click();
+        await selectTool(page, COPY.platform.canvas.tools.items.answer.label);
+        await getNode(page, 'Lone claim').click();
+        await selectTool(page, COPY.platform.canvas.tools.items.invalidPath.label);
+        await getNode(page, 'Lone claim').click();
+        await page
+          .getByRole('alertdialog', { name: COPY.platform.canvas.answerChange.invalidTitle })
+          .getByRole('button', { name: COPY.platform.canvas.context.markInvalid })
+          .click();
+        await expect(getNode(page, 'Lone claim')).toContainText(COPY.platform.canvas.node.invalidBadge);
+        await selectTool(page, COPY.platform.canvas.tools.items.undo.label);
+        await expect(getNode(page, 'Lone claim')).toContainText(COPY.platform.canvas.node.answerBadge);
+        await expectSaved(page);
+        await page.reload();
+        await waitForCanvas(page);
+      });
+
+      test('THEN the node is the answer again and the discussion is resolved on both surfaces', async ({ page }) => {
+        await expect(getNode(page, 'Lone claim')).toContainText(COPY.platform.canvas.node.answerBadge);
+        await expect(getNode(page, 'Lone claim')).not.toContainText(COPY.platform.canvas.node.invalidBadge);
+        await expect(page.getByText(COPY.platform.canvas.resolution.resolved, { exact: true })).toBeVisible();
+        await expect(getNavItem(page, 'Loose end').getByLabel(COPY.platform.sidebar.resolved)).toBeVisible();
+      });
+    });
+
+    test.describe('WHEN marking the answer invalid is cancelled', () => {
+      test.beforeEach(async ({ page }) => {
+        await selectTool(page, COPY.platform.canvas.tools.items.answer.label);
+        await getNode(page, 'Lone claim').click();
+        await selectTool(page, COPY.platform.canvas.tools.items.invalidPath.label);
+        await getNode(page, 'Lone claim').click();
+        await page
+          .getByRole('alertdialog', { name: COPY.platform.canvas.answerChange.invalidTitle })
+          .getByRole('button', { name: COPY.platform.canvas.answerChange.cancel })
+          .click();
+      });
+
+      test('THEN the dialog closes and the node stays the answer of a resolved discussion', async ({ page }) => {
+        await expect(page.getByRole('alertdialog')).toHaveCount(0);
+        await expect(getNode(page, 'Lone claim')).toContainText(COPY.platform.canvas.node.answerBadge);
+        await expect(page.getByText(COPY.platform.canvas.resolution.resolved, { exact: true })).toBeVisible();
+      });
+    });
+
+    test.describe('WHEN the node is marked invalid, then as the answer, and the page is reloaded', () => {
+      test.beforeEach(async ({ page }) => {
+        await selectTool(page, COPY.platform.canvas.tools.items.invalidPath.label);
+        await getNode(page, 'Lone claim').click();
+        await expect(getNode(page, 'Lone claim')).toContainText(COPY.platform.canvas.node.invalidBadge);
+        await selectTool(page, COPY.platform.canvas.tools.items.answer.label);
+        await getNode(page, 'Lone claim').click();
+        await expectSaved(page);
+        await page.reload();
+        await waitForCanvas(page);
+      });
+
+      test('THEN the invalid verdict is gone and the discussion is resolved on both surfaces', async ({ page }) => {
+        await expect(getNode(page, 'Lone claim')).toContainText(COPY.platform.canvas.node.answerBadge);
+        await expect(getNode(page, 'Lone claim')).not.toContainText(COPY.platform.canvas.node.invalidBadge);
+        await expect(page.getByText(COPY.platform.canvas.resolution.resolved, { exact: true })).toBeVisible();
+        await expect(getNavItem(page, 'Loose end').getByLabel(COPY.platform.sidebar.resolved)).toBeVisible();
       });
     });
   });

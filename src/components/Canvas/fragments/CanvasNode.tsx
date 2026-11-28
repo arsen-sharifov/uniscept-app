@@ -7,7 +7,7 @@ import { useState } from 'react';
 import type { ICommentEditDraft, INodeStateBand, IRichTextDocument, TCanvasNode } from '@interfaces';
 
 import { useTranslations } from '@/i18n';
-import { findLinkedNodeIds, isAffected } from '@/lib/canvas';
+import { findLinkedNodeIds } from '@/lib/canvas';
 import { useCanvasStore, usePermissionsStore } from '@/lib/stores';
 import { canEditNode } from '@/lib/utils';
 
@@ -20,7 +20,7 @@ import { NodeHandles } from './NodeHandles';
 
 export const CanvasNode = ({ id, data, selected, width }: NodeProps<TCanvasNode>) => {
   const t = useTranslations();
-  const { label, richLabel, status, comments, isNew, isAnswer, eligibleHint, effectiveStatus } = data;
+  const { label, richLabel, status, comments, isNew, isAnswer } = data;
 
   const canEdit = usePermissionsStore((state) => canEditNode(data.createdBy, state));
   const isPending = useCanvasStore((state) => state.pendingConnection === id);
@@ -36,7 +36,6 @@ export const CanvasNode = ({ id, data, selected, width }: NodeProps<TCanvasNode>
 
   const stateBands: INodeStateBand[] = [
     { active: isInvalid, tone: 'invalid', label: t.platform.canvas.node.invalidBadge },
-    { active: isAffected(effectiveStatus), tone: 'affected', label: t.platform.canvas.node.affectedBadge },
     { active: isAnswer, tone: 'answer', label: t.platform.canvas.node.answerBadge },
     { active: status === 'valid', tone: 'valid', label: t.platform.canvas.node.validBadge },
   ];
@@ -46,7 +45,7 @@ export const CanvasNode = ({ id, data, selected, width }: NodeProps<TCanvasNode>
     <div
       data-export-node
       data-tour="canvasNode"
-      data-tour-state={effectiveStatus ?? status ?? 'unmarked'}
+      data-tour-state={status ?? 'unmarked'}
       data-tour-linked={isLinked ? 'true' : 'false'}
       onAnimationEnd={isNew ? () => clearNewFlag(id) : undefined}
       style={resolveNodeWashStyle(stateBand?.tone, isEditing)}
@@ -58,14 +57,6 @@ export const CanvasNode = ({ id, data, selected, width }: NodeProps<TCanvasNode>
         isPending && 'animate-node-pulse ring-2 ring-[color:var(--ref-border)] motion-reduce:animate-none',
       )}
     >
-      {eligibleHint && (
-        <span
-          data-export-omit
-          aria-hidden
-          className="pointer-events-none absolute -inset-[5px] animate-node-pulse rounded-[17px] border-2 border-dashed border-[color:var(--accent)]/55 motion-reduce:animate-none"
-        />
-      )}
-
       <NodeHandles type="source" revealClassName="group-hover/node:!opacity-100" />
 
       <div className="flex min-w-0 flex-1 flex-col gap-1.5 px-4 py-3">

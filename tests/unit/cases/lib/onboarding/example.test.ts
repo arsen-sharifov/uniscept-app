@@ -460,10 +460,10 @@ describe('playExampleAct', () => {
         await answerSet;
       });
 
-      test('THEN each verdict lands where the script says and the answer is set', () => {
+      test('THEN each verdict lands where the script says and the answer replaces the verdict of the chosen option', () => {
         expect(nodeAt('capsule')?.data.status).toBe('invalid');
-        expect([nodeAt('bean')?.data.status, nodeAt('perCup')?.data.status]).toEqual(['valid', 'valid']);
-        expect(nodeAt('bean')?.data.isAnswer).toBe(true);
+        expect(nodeAt('perCup')?.data.status).toBe('valid');
+        expect(nodeAt('bean')?.data).toMatchObject({ status: null, isAnswer: true });
       });
 
       test('THEN picking the next tool closed the comments panel', () => {

@@ -63,7 +63,7 @@ export const Default: Story = {
     docs: {
       description: {
         story:
-          'Resting state — no selection, no comments. An unevaluated node carries no band; the strip and status word appear only once it is validated, refuted, affected or marked as the answer. Handles fade in on hover.',
+          'Resting state — no selection, no comments. An unevaluated node carries no band; the strip and status word appear only once it is marked valid, invalid or as the answer. Handles fade in on hover.',
       },
     },
   },

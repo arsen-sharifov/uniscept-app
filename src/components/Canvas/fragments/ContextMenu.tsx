@@ -19,7 +19,7 @@ import { createPortal } from 'react-dom';
 import { ECanvasNodeType, type ICanvasNodeData, type TCanvasContextMenu } from '@interfaces';
 import { useClickOutside, useEscapeKey, useMenuKeyboardNavigation } from '@hooks';
 import { useTranslations } from '@/i18n';
-import { hasValidatedParent, isCanvasNodeData } from '@/lib/canvas';
+import { isCanvasNodeData } from '@/lib/canvas';
 import { useCanvasStore, usePermissionsStore } from '@/lib/stores';
 import { canDeleteNode, canEditNode } from '@/lib/utils';
 
@@ -47,13 +47,13 @@ export const ContextMenu = ({ menu, onClose }: IContextMenuProps) => {
 
   const addNode = useCanvasStore((state) => state.addNode);
   const setReferenceSearchPosition = useCanvasStore((state) => state.setReferenceSearchPosition);
-  const setNodeStatus = useCanvasStore((state) => state.setNodeStatus);
+  const markNodeStatus = useCanvasStore((state) => state.markNodeStatus);
   const duplicateNode = useCanvasStore((state) => state.duplicateNode);
   const deleteNode = useCanvasStore((state) => state.deleteNode);
   const deleteEdge = useCanvasStore((state) => state.deleteEdge);
   const setOpenCommentsNodeId = useCanvasStore((state) => state.setOpenCommentsNodeId);
   const setEditingNodeId = useCanvasStore((state) => state.setEditingNodeId);
-  const setNodeAnswer = useCanvasStore((state) => state.setNodeAnswer);
+  const markNodeAnswer = useCanvasStore((state) => state.markNodeAnswer);
 
   const targetExists = useCanvasStore((state) => {
     if (menu.type === 'node') return state.nodes.some((node) => node.id === menu.nodeId);
@@ -148,47 +148,42 @@ export const ContextMenu = ({ menu, onClose }: IContextMenuProps) => {
         ]
       : [];
 
-  const renderVerdictItems = (
-    nodeId: string,
-    { status, isAnswer }: ICanvasNodeData,
-    validatedParent: boolean,
-  ): ReactNode[] => [
-    <MenuItem
-      key="mark-valid"
-      icon={CheckCircle}
-      label={status === 'valid' ? t.platform.canvas.context.unmarkValid : t.platform.canvas.context.markValid}
-      shortcut="Y"
-      onClick={close(() => setNodeStatus(nodeId, 'valid'))}
-      accent="emerald"
-      disabled={status !== 'valid' && !validatedParent}
-      hint={t.platform.canvas.context.needsValidParent}
-    />,
-    <MenuItem
-      key="mark-invalid"
-      icon={XCircle}
-      label={status === 'invalid' ? t.platform.canvas.context.unmarkInvalid : t.platform.canvas.context.markInvalid}
-      shortcut="X"
-      onClick={close(() => setNodeStatus(nodeId, 'invalid'))}
-      accent="red"
-    />,
-    <MenuItem
-      key="mark-answer"
-      icon={Flag}
-      label={isAnswer ? t.platform.canvas.context.unmarkAnswer : t.platform.canvas.context.markAnswer}
-      shortcut="A"
-      onClick={close(() => setNodeAnswer(nodeId))}
-      disabled={!isAnswer && !validatedParent}
-      hint={t.platform.canvas.context.needsValidParent}
-    />,
-  ];
+  const renderVerdictItems = (nodeId: string, { status, isAnswer }: ICanvasNodeData): ReactNode[] => {
+    const verdict = isAnswer ? null : status;
+
+    return [
+      <MenuItem
+        key="mark-valid"
+        icon={CheckCircle}
+        label={verdict === 'valid' ? t.platform.canvas.context.unmarkValid : t.platform.canvas.context.markValid}
+        shortcut="Y"
+        onClick={close(() => markNodeStatus(nodeId, 'valid'))}
+        accent="emerald"
+      />,
+      <MenuItem
+        key="mark-invalid"
+        icon={XCircle}
+        label={verdict === 'invalid' ? t.platform.canvas.context.unmarkInvalid : t.platform.canvas.context.markInvalid}
+        shortcut="X"
+        onClick={close(() => markNodeStatus(nodeId, 'invalid'))}
+        accent="red"
+      />,
+      <MenuItem
+        key="mark-answer"
+        icon={Flag}
+        label={isAnswer ? t.platform.canvas.context.unmarkAnswer : t.platform.canvas.context.markAnswer}
+        shortcut="A"
+        onClick={close(() => markNodeAnswer(nodeId))}
+      />,
+    ];
+  };
 
   const renderCanvasNodeItems = (nodeId: string, data: ICanvasNodeData, canDelete: boolean): ReactNode[] => {
-    const { nodes, edges } = useCanvasStore.getState();
     const { canEditCanvas, canComment } = usePermissionsStore.getState();
 
     return joinSections({
       actions: [
-        ...(canEditCanvas ? renderVerdictItems(nodeId, data, hasValidatedParent(nodeId, nodes, edges)) : []),
+        ...(canEditCanvas ? renderVerdictItems(nodeId, data) : []),
         ...(canComment
           ? [
               <MenuItem

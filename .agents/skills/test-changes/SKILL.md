@@ -46,7 +46,7 @@ Notion page: Testing, https://app.notion.com/p/39b666ffe87681868a74f91835867c26
 ## E2E specifics
 
 - Use `test` (signed-in worker account, one seeded workspace per test) or `guestTest`. A journey that ends the session or deletes the account makes its own throwaway account.
-- Seed through `tests/e2e/utils/admin.ts`; keep nodes inside x 350 to 1000 and y 150 to 700; marking a node valid or as the answer needs an edge from the question node.
+- Seed through `tests/e2e/utils/admin.ts`; keep nodes inside x 350 to 1000 and y 150 to 700.
 - Await `expectSaved(page)` before a reload; arm `waitForPreferencesSave(page)` or `waitForOnboardingSave(page)` before the click; select rich text with `doubleClickWord`.
 - Locate by role, accessible name, placeholder or the existing `data-*` hooks; every visible string comes from `COPY.<full.path>`. Scope toast lookups to the Toaster region.
 - Do not edit `src/` while e2e runs: Fast Refresh breaks the canvas specs.

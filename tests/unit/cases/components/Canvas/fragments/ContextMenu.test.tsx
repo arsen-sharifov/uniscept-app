@@ -194,7 +194,7 @@ describe('ContextMenu', () => {
     });
   });
 
-  describe('GIVEN an owner opening the menu on a node without a validated parent', () => {
+  describe('GIVEN an owner opening the menu on a node nothing leads to', () => {
     beforeEach(() => {
       usePermissionsStore.getState().setAccess('ws-1', 'user-1', FULL_ACCESS);
       useCanvasStore.getState().loadCanvas(THREAD_ID, { nodes: [canvasNode('n1')], edges: [], authors: {} });
@@ -214,35 +214,30 @@ describe('ContextMenu', () => {
           'menuitem',
         ]);
         expect(screen.getAllByRole('menuitem').map((item) => item.textContent)).toEqual([
-          `${TRANSLATIONS.platform.canvas.context.markValid}${TRANSLATIONS.platform.canvas.context.needsValidParent}`,
+          `${TRANSLATIONS.platform.canvas.context.markValid}Y`,
           `${TRANSLATIONS.platform.canvas.context.markInvalid}X`,
-          `${TRANSLATIONS.platform.canvas.context.markAnswer}${TRANSLATIONS.platform.canvas.context.needsValidParent}`,
+          `${TRANSLATIONS.platform.canvas.context.markAnswer}A`,
           TRANSLATIONS.platform.canvas.context.comment,
           TRANSLATIONS.platform.canvas.context.duplicate,
           `${TRANSLATIONS.platform.canvas.context.delete}⌫`,
         ]);
       });
 
-      test('THEN the verdicts that need a validated parent are disabled with their hint and stay focusable', () => {
-        expect(menuItem(TRANSLATIONS.platform.canvas.context.markValid)).not.toHaveAttribute('disabled');
-        expect(menuItem(TRANSLATIONS.platform.canvas.context.markValid)).toHaveAttribute('aria-disabled', 'true');
-        expect(menuItem(TRANSLATIONS.platform.canvas.context.markValid)).toHaveAttribute(
-          'title',
-          TRANSLATIONS.platform.canvas.context.needsValidParent,
-        );
-        expect(menuItem(TRANSLATIONS.platform.canvas.context.markAnswer)).toHaveAttribute('aria-disabled', 'true');
+      test('THEN every verdict and the answer are available without conditions', () => {
+        expect(menuItem(TRANSLATIONS.platform.canvas.context.markValid)).toHaveAttribute('aria-disabled', 'false');
         expect(menuItem(TRANSLATIONS.platform.canvas.context.markInvalid)).toHaveAttribute('aria-disabled', 'false');
+        expect(menuItem(TRANSLATIONS.platform.canvas.context.markAnswer)).toHaveAttribute('aria-disabled', 'false');
       });
     });
 
-    describe('WHEN the disabled valid verdict is clicked', () => {
+    describe('WHEN the node is marked valid', () => {
       beforeEach(() => {
         fireEvent.click(menuItem(TRANSLATIONS.platform.canvas.context.markValid));
       });
 
-      test('THEN the node keeps its status and the menu stays open', () => {
-        expect(storedNode('n1')).toMatchObject({ data: { status: null } });
-        expect(onClose).not.toHaveBeenCalled();
+      test('THEN the node carries the valid verdict and the menu closes', () => {
+        expect(storedNode('n1')?.data.status).toBe('valid');
+        expect(onClose).toHaveBeenCalledOnce();
       });
     });
 
@@ -291,11 +286,11 @@ describe('ContextMenu', () => {
     });
   });
 
-  describe('GIVEN an owner opening the menu on a valid answer under the question', () => {
+  describe('GIVEN an owner opening the menu on the answer under the question', () => {
     beforeEach(() => {
       usePermissionsStore.getState().setAccess('ws-1', 'user-1', FULL_ACCESS);
       useCanvasStore.getState().loadCanvas(THREAD_ID, {
-        nodes: [questionNode('q'), canvasNode('n1', { status: 'valid', isAnswer: true })],
+        nodes: [questionNode('q'), canvasNode('n1', { isAnswer: true })],
         edges: [canvasEdge('e1', 'q', 'n1')],
         authors: {},
       });
@@ -303,10 +298,33 @@ describe('ContextMenu', () => {
     });
 
     describe('WHEN the menu appears', () => {
-      test('THEN the verdicts offer to be undone and are all enabled', () => {
-        expect(menuItem(TRANSLATIONS.platform.canvas.context.unmarkValid)).toBeEnabled();
+      test('THEN both verdicts and unmarking the answer are offered and enabled', () => {
+        expect(menuItem(TRANSLATIONS.platform.canvas.context.markValid)).toBeEnabled();
         expect(menuItem(TRANSLATIONS.platform.canvas.context.markInvalid)).toBeEnabled();
         expect(menuItem(TRANSLATIONS.platform.canvas.context.unmarkAnswer)).toBeEnabled();
+      });
+    });
+
+    describe('WHEN the answer is marked valid', () => {
+      beforeEach(() => {
+        fireEvent.click(menuItem(TRANSLATIONS.platform.canvas.context.markValid));
+      });
+
+      test('THEN a confirmation is pending, the node stays as it was and the menu closes', () => {
+        expect(useCanvasStore.getState().pendingAnswerChange).toStrictEqual({ nodeId: 'n1', change: 'valid' });
+        expect(storedNode('n1')?.data).toMatchObject({ status: null, isAnswer: true });
+        expect(onClose).toHaveBeenCalled();
+      });
+    });
+
+    describe('WHEN the answer is marked invalid', () => {
+      beforeEach(() => {
+        fireEvent.click(menuItem(TRANSLATIONS.platform.canvas.context.markInvalid));
+      });
+
+      test('THEN a confirmation is pending and the node stays as it was', () => {
+        expect(useCanvasStore.getState().pendingAnswerChange).toStrictEqual({ nodeId: 'n1', change: 'invalid' });
+        expect(storedNode('n1')?.data).toMatchObject({ status: null, isAnswer: true });
       });
     });
 
@@ -315,18 +333,30 @@ describe('ContextMenu', () => {
         fireEvent.click(menuItem(TRANSLATIONS.platform.canvas.context.unmarkAnswer));
       });
 
-      test('THEN the node is no longer the answer', () => {
-        expect(storedNode('n1')?.data.isAnswer).toBe(false);
+      test('THEN a confirmation is pending and the node is still the answer', () => {
+        expect(useCanvasStore.getState().pendingAnswerChange).toStrictEqual({ nodeId: 'n1', change: 'unmark' });
+        expect(storedNode('n1')?.data.isAnswer).toBe(true);
       });
     });
+  });
 
-    describe('WHEN the valid verdict is removed', () => {
-      beforeEach(() => {
-        fireEvent.click(menuItem(TRANSLATIONS.platform.canvas.context.unmarkValid));
+  describe('GIVEN an owner opening the menu on an answer saved with a valid verdict earlier', () => {
+    beforeEach(() => {
+      usePermissionsStore.getState().setAccess('ws-1', 'user-1', FULL_ACCESS);
+      useCanvasStore.getState().loadCanvas(THREAD_ID, {
+        nodes: [canvasNode('n1', { status: 'valid', isAnswer: true })],
+        edges: [],
+        authors: {},
       });
+      render(<ContextMenu menu={nodeMenu('n1')} onClose={onClose} />);
+    });
 
-      test('THEN the node loses its verdict', () => {
-        expect(storedNode('n1')?.data.status).toBeNull();
+    describe('WHEN the menu appears', () => {
+      test('THEN the valid verdict is offered to be set, not undone', () => {
+        expect(menuItem(TRANSLATIONS.platform.canvas.context.markValid)).toBeEnabled();
+        expect(
+          screen.queryByRole('menuitem', { name: new RegExp(TRANSLATIONS.platform.canvas.context.unmarkValid) }),
+        ).not.toBeInTheDocument();
       });
     });
   });

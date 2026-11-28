@@ -286,11 +286,11 @@
           },
           "validPath": {
             "label": "Marcar válido",
-            "description": "Marque los nodos seleccionados como camino válido."
+            "description": "Marque los nodos seleccionados como válidos: la afirmación se sostiene."
           },
           "invalidPath": {
             "label": "Marcar inválido",
-            "description": "Marque los nodos seleccionados como camino inválido."
+            "description": "Marque los nodos seleccionados como inválidos: la afirmación no se sostiene."
           },
           "answer": {
             "label": "Respuesta",
@@ -319,7 +319,6 @@
         "answerBadge": "Respuesta",
         "validBadge": "Válido",
         "invalidBadge": "Inválido",
-        "affectedBadge": "Afectada",
         "placeholder": "Nuevo nodo",
         "showMore": "Mostrar más",
         "showLess": "Mostrar menos",
@@ -412,11 +411,17 @@
         "unmarkInvalid": "Quitar inválido",
         "markAnswer": "Marcar como respuesta",
         "unmarkAnswer": "Quitar respuesta",
-        "needsValidParent": "Requiere la pregunta o un paso válido antes",
         "comment": "Comentar",
         "duplicate": "Duplicar",
         "delete": "Eliminar",
         "deleteNotAllowed": "Solo su autor o el propietario del espacio pueden eliminarlo"
+      },
+      "answerChange": {
+        "validTitle": "¿Marcar la respuesta como válida?",
+        "invalidTitle": "¿Marcar la respuesta como inválida?",
+        "unmarkTitle": "¿Quitar la respuesta?",
+        "message": "Este nodo dejará de ser la respuesta y el hilo dejará de estar resuelto.",
+        "cancel": "Cancelar"
       },
       "deleteBlocked": {
         "foreignNodes": "No se ha eliminado nada. Algunos nodos seleccionados solo los pueden eliminar su autor o el propietario del espacio.",
@@ -503,7 +508,7 @@
       "steps": {
         "baseIntro": {
           "title": "Qué es un lienzo",
-          "body": "Un hilo se construye alrededor de una sola pregunta, y su lienzo es donde la resuelve: los nodos contienen afirmaciones, los enlaces muestran qué se deduce de qué, y los veredictos marcan qué caminos se sostienen. Construyamos uno juntos."
+          "body": "Un hilo se construye alrededor de una sola pregunta, y su lienzo es donde la resuelve: los nodos contienen afirmaciones, los enlaces muestran qué se deduce de qué, y los veredictos marcan qué afirmaciones se sostienen. Construyamos uno juntos."
         },
         "baseWorkspace": {
           "title": "Cree un espacio de trabajo",
@@ -539,7 +544,7 @@
         },
         "baseDirection": {
           "title": "La dirección importa",
-          "body": "Un enlace va de un nodo a lo que se construye sobre él: de la pregunta a sus respuestas, de una afirmación a lo que se deduce de ella. Rechace un nodo, y todo lo que descansa sobre él queda en duda."
+          "body": "Un enlace va de un nodo a lo que se construye sobre él: de la pregunta a sus respuestas, de una afirmación a lo que se deduce de ella. El veredicto de un nodo nunca cambia los demás."
         },
         "baseObjection": {
           "title": "Añada una objeción",
@@ -551,7 +556,7 @@
         },
         "baseValid": {
           "title": "Marque la rama que se sostiene",
-          "body": "Elija la herramienta Marcar válido y haga clic en la afirmación que cree. Se ilumina todo el camino al que pertenece."
+          "body": "Elija la herramienta Marcar válido y haga clic en la afirmación que cree. Válido significa que la afirmación se sostiene, y no cambia ningún otro nodo."
         },
         "baseInvalid": {
           "title": "Marque la que no se sostiene",
@@ -563,11 +568,11 @@
         },
         "baseAnswerTool": {
           "title": "Elija la herramienta Respuesta",
-          "body": "Un veredicto dice que un camino se sostiene. La respuesta dice qué nodo cierra la pregunta. Son cosas distintas, y la respuesta tiene que estar enlazada con la pregunta directamente o a través de un nodo válido."
+          "body": "Un veredicto dice que una afirmación se sostiene. La respuesta dice qué nodo cierra la pregunta. Son cosas distintas, y cualquier afirmación del lienzo puede ser la respuesta."
         },
         "baseAnswer": {
           "title": "Marque la respuesta",
-          "body": "Haga clic en un nodo de un camino válido. Desde ahora el hilo cuenta como resuelto. Más tarde puede mover la respuesta a otro nodo."
+          "body": "Haga clic en la afirmación que elige. Desde ahora el hilo cuenta como resuelto. Más tarde puede mover la respuesta a otro nodo."
         },
         "baseResolvedMark": {
           "title": "Los hilos resueltos llevan una marca",
@@ -795,11 +800,11 @@
         },
         "toolsValid": {
           "title": "Marcar válido",
-          "body": "Un veredicto sobre el camino que llega a este nodo: ese paso se sostiene. Tecla Y."
+          "body": "Un veredicto sobre este nodo: la afirmación se sostiene. Tecla Y."
         },
         "toolsInvalid": {
           "title": "Marcar inválido",
-          "body": "El veredicto contrario: el paso no se sostiene, y todo lo que descansa sobre él queda en duda. Tecla X."
+          "body": "El veredicto contrario: la afirmación no se sostiene. No cambia ningún otro nodo. Tecla X."
         },
         "toolsAnswer": {
           "title": "Respuesta",
@@ -847,7 +852,7 @@
         },
         "exampleDropFilter": {
           "title": "De acuerdo",
-          "body": "Nadie quiere café amargo. Marco mi opción de goteo con Marcar inválido, y la razón que tiene debajo también queda en duda."
+          "body": "Nadie quiere café amargo. Marco mi opción de goteo con Marcar inválido. La razón que tiene debajo sigue igual."
         },
         "exampleWaste": {
           "title": "Una cosa más",
@@ -859,7 +864,7 @@
         },
         "exampleValid": {
           "title": "Lo que queda se sostiene",
-          "body": "Con Marcar válido confirmo la rama de la superautomática y sus dos razones. El camino desde la pregunta se ilumina."
+          "body": "Con Marcar válido confirmo la rama de la superautomática y sus dos razones. Cada veredicto se queda en su propio nodo."
         },
         "exampleAnswer": {
           "title": "Nuestra respuesta",
@@ -972,9 +977,9 @@
           "badgeConnector": "Conector",
           "connectorUnlock": "Trace 15 conexiones en un mismo lienzo.",
           "badgeCritic": "Crítico",
-          "criticUnlock": "Marque un camino como inválido.",
+          "criticUnlock": "Marque una afirmación como inválida.",
           "badgeWeaver": "Tejedor",
-          "weaverUnlock": "Mezcle caminos válidos e inválidos en un lienzo.",
+          "weaverUnlock": "Mezcle afirmaciones válidas e inválidas en un lienzo.",
           "badgeVerdict": "Veredicto",
           "verdictUnlock": "Marque un nodo como respuesta final.",
           "badgeVoice": "Voz",

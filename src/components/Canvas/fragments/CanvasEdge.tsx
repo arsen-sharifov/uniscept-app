@@ -4,6 +4,8 @@ import type { TCanvasEdge } from '@interfaces';
 
 import { getCanvasEdgePath } from '@/lib/canvas';
 
+import { EDGE_ARROW_MARKER_ID } from '../consts';
+
 export const CanvasEdge = ({
   id,
   source: sourceId,
@@ -19,7 +21,6 @@ export const CanvasEdge = ({
   style,
   data,
 }: EdgeProps<TCanvasEdge>) => {
-  const tone = data?.tone ?? 'default';
   const bidirectional = data?.bidirectional === true;
 
   const path = getCanvasEdgePath({
@@ -32,7 +33,7 @@ export const CanvasEdge = ({
     bidirectional,
   });
 
-  const markerRef = `url(#canvas-arrow-${tone})`;
+  const markerRef = `url(#${EDGE_ARROW_MARKER_ID})`;
 
   return (
     <g
@@ -41,7 +42,6 @@ export const CanvasEdge = ({
       data-target={targetId}
       data-source-handle={sourceHandleId ?? sourcePosition}
       data-target-handle={targetHandleId ?? targetPosition}
-      data-tone={tone}
       data-bidirectional={bidirectional || undefined}
     >
       <BaseEdge

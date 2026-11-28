@@ -11,7 +11,7 @@ import { TRANSLATIONS } from '@mocks/i18n';
 import { PRELOAD_ERROR } from '@mocks/richTextEditor';
 import { EDIT_ACCESS, READONLY_ACCESS } from '@mocks/roles';
 import { Canvas } from '@/components/Canvas';
-import { OPEN_COMMENTS_Z_INDEX } from '@/components/Canvas/consts';
+import { EDGE_STROKE, OPEN_COMMENTS_Z_INDEX } from '@/components/Canvas/consts';
 import { preloadRichTextEditor } from '@/components/RichTextEditor';
 import { resetQueue } from '@/lib/canvas';
 import { useCanvasStore, usePermissionsStore } from '@/lib/stores';
@@ -213,7 +213,7 @@ describe('Canvas', () => {
     });
   });
 
-  describe('GIVEN a refuted node in a bidirectional pair that also points on to a third node', () => {
+  describe('GIVEN a node marked invalid in a bidirectional pair that also points on to a third node', () => {
     beforeEach(() => {
       vi.mocked(getCanvasContent).mockResolvedValue({
         nodes: [canvasNode('a'), canvasNode('b', { status: 'invalid' }), canvasNode('c')],
@@ -237,17 +237,19 @@ describe('Canvas', () => {
         });
       });
 
-      test('THEN the pair is drawn once as a bidirectional edge in the stronger of its two tones', () => {
+      test('THEN the pair is drawn once as a bidirectional edge and every line stays neutral', () => {
         expect(flowEdges.current).toEqual([
           expect.objectContaining({
             id: 'ab',
-            className: 'edge-tone-invalid edge-bidirectional',
-            data: expect.objectContaining({ tone: 'invalid', bidirectional: true }),
+            className: 'edge-bidirectional',
+            style: expect.objectContaining({ stroke: EDGE_STROKE }),
+            data: { bidirectional: true },
           }),
           expect.objectContaining({
             id: 'ac',
-            className: 'edge-tone-tainted',
-            data: expect.objectContaining({ tone: 'tainted', bidirectional: false }),
+            className: '',
+            style: expect.objectContaining({ stroke: EDGE_STROKE }),
+            data: { bidirectional: false },
           }),
         ]);
       });

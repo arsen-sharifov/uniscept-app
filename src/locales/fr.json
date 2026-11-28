@@ -286,11 +286,11 @@
           },
           "validPath": {
             "label": "Marquer valide",
-            "description": "Marquer les nœuds cliqués comme chemin valide."
+            "description": "Marquer les nœuds cliqués comme valides : l'affirmation tient."
           },
           "invalidPath": {
             "label": "Marquer invalide",
-            "description": "Marquer les nœuds cliqués comme chemin invalide."
+            "description": "Marquer les nœuds cliqués comme invalides : l'affirmation ne tient pas."
           },
           "answer": {
             "label": "Réponse",
@@ -319,7 +319,6 @@
         "answerBadge": "Réponse",
         "validBadge": "Valide",
         "invalidBadge": "Invalide",
-        "affectedBadge": "Affectée",
         "placeholder": "Nouveau nœud",
         "showMore": "Afficher plus",
         "showLess": "Afficher moins",
@@ -412,11 +411,17 @@
         "unmarkInvalid": "Désmarquer comme invalide",
         "markAnswer": "Marquer comme réponse",
         "unmarkAnswer": "Retirer la réponse",
-        "needsValidParent": "Nécessite la question ou une étape valide en amont",
         "comment": "Commenter",
         "duplicate": "Dupliquer",
         "delete": "Supprimer",
         "deleteNotAllowed": "Seuls son auteur ou le propriétaire de l'espace peuvent le supprimer"
+      },
+      "answerChange": {
+        "validTitle": "Marquer la réponse comme valide ?",
+        "invalidTitle": "Marquer la réponse comme invalide ?",
+        "unmarkTitle": "Retirer la réponse ?",
+        "message": "Ce nœud ne sera plus la réponse, et le fil ne sera plus résolu.",
+        "cancel": "Annuler"
       },
       "deleteBlocked": {
         "foreignNodes": "Rien n'a été supprimé. Certains nœuds sélectionnés ne peuvent être supprimés que par leur auteur ou le propriétaire de l'espace.",
@@ -503,7 +508,7 @@
       "steps": {
         "baseIntro": {
           "title": "Ce qu'est un canevas",
-          "body": "Un fil se construit autour d'une seule question, et son canevas est l'endroit où vous la travaillez : les nœuds portent des affirmations, les liens montrent ce qui découle de quoi, et les verdicts marquent les chemins qui tiennent. Construisons-en un ensemble."
+          "body": "Un fil se construit autour d'une seule question, et son canevas est l'endroit où vous la travaillez : les nœuds portent des affirmations, les liens montrent ce qui découle de quoi, et les verdicts marquent les affirmations qui tiennent. Construisons-en un ensemble."
         },
         "baseWorkspace": {
           "title": "Créez un espace de travail",
@@ -539,7 +544,7 @@
         },
         "baseDirection": {
           "title": "Le sens compte",
-          "body": "Un lien va d'un nœud vers ce qui se construit dessus : de la question vers ses réponses, d'une affirmation vers ce qui en découle. Rejetez un nœud, et tout ce qui repose dessus devient douteux."
+          "body": "Un lien va d'un nœud vers ce qui se construit dessus : de la question vers ses réponses, d'une affirmation vers ce qui en découle. Le verdict d'un nœud ne change jamais les autres."
         },
         "baseObjection": {
           "title": "Ajoutez une objection",
@@ -551,7 +556,7 @@
         },
         "baseValid": {
           "title": "Marquez la branche qui tient",
-          "body": "Prenez l'outil Marquer valide et cliquez sur l'affirmation que vous croyez. Tout le chemin auquel elle appartient s'allume."
+          "body": "Prenez l'outil Marquer valide et cliquez sur l'affirmation que vous croyez. Valide signifie que l'affirmation tient, et cela ne change aucun autre nœud."
         },
         "baseInvalid": {
           "title": "Marquez celle qui ne tient pas",
@@ -563,11 +568,11 @@
         },
         "baseAnswerTool": {
           "title": "Prenez l'outil Réponse",
-          "body": "Un verdict dit qu'un chemin tient. La réponse dit quel nœud clôt la question. Ce sont deux choses différentes, et la réponse doit être reliée à la question directement ou par un nœud valide."
+          "body": "Un verdict dit qu'une affirmation tient. La réponse dit quel nœud clôt la question. Ce sont deux choses différentes, et toute affirmation du canevas peut être la réponse."
         },
         "baseAnswer": {
           "title": "Marquez la réponse",
-          "body": "Cliquez sur un nœud d'un chemin valide. Le fil est désormais considéré comme résolu. Vous pourrez déplacer la réponse vers un autre nœud plus tard."
+          "body": "Cliquez sur l'affirmation retenue. Le fil est désormais considéré comme résolu. Vous pourrez déplacer la réponse vers un autre nœud plus tard."
         },
         "baseResolvedMark": {
           "title": "Les fils résolus reçoivent une coche",
@@ -795,11 +800,11 @@
         },
         "toolsValid": {
           "title": "Marquer valide",
-          "body": "Un verdict sur le chemin qui mène à ce nœud : cette étape tient. Touche Y."
+          "body": "Un verdict sur ce nœud : l'affirmation tient. Touche Y."
         },
         "toolsInvalid": {
           "title": "Marquer invalide",
-          "body": "Le verdict inverse : l'étape ne tient pas, et tout ce qui repose dessus devient douteux. Touche X."
+          "body": "Le verdict inverse : l'affirmation ne tient pas. Cela ne change aucun autre nœud. Touche X."
         },
         "toolsAnswer": {
           "title": "Réponse",
@@ -847,7 +852,7 @@
         },
         "exampleDropFilter": {
           "title": "D'accord",
-          "body": "Personne ne veut d'un café amer. Je marque mon option cafetière avec Marquer invalide, et la raison en dessous devient douteuse elle aussi."
+          "body": "Personne ne veut d'un café amer. Je marque mon option cafetière avec Marquer invalide. La raison en dessous reste telle quelle."
         },
         "exampleWaste": {
           "title": "Autre chose",
@@ -859,7 +864,7 @@
         },
         "exampleValid": {
           "title": "Ce qui reste tient",
-          "body": "Avec Marquer valide, je confirme la branche de la machine à grain et ses deux raisons. Le chemin depuis la question s'allume."
+          "body": "Avec Marquer valide, je confirme la branche de la machine à grain et ses deux raisons. Chaque verdict reste sur son propre nœud."
         },
         "exampleAnswer": {
           "title": "Notre réponse",
@@ -972,9 +977,9 @@
           "badgeConnector": "Connecteur",
           "connectorUnlock": "Tracez 15 connexions sur un même canevas.",
           "badgeCritic": "Critique",
-          "criticUnlock": "Marquez un chemin comme invalide.",
+          "criticUnlock": "Marquez une affirmation comme invalide.",
           "badgeWeaver": "Tisserand",
-          "weaverUnlock": "Mêlez chemins valides et invalides sur un même canevas.",
+          "weaverUnlock": "Mêlez affirmations valides et invalides sur un même canevas.",
           "badgeVerdict": "Verdict",
           "verdictUnlock": "Marquez un nœud comme réponse finale.",
           "badgeVoice": "Voix",

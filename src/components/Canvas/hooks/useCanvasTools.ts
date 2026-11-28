@@ -98,15 +98,15 @@ export const useCanvasTools = (): IUseCanvasToolsResult => {
           break;
 
         case ECanvasTool.ValidPath:
-          store.setNodeStatus(node.id, 'valid');
+          store.markNodeStatus(node.id, 'valid');
           break;
 
         case ECanvasTool.InvalidPath:
-          store.setNodeStatus(node.id, 'invalid');
+          store.markNodeStatus(node.id, 'invalid');
           break;
 
         case ECanvasTool.Answer:
-          if (node.type === ECanvasNodeType.Canvas) store.setNodeAnswer(node.id);
+          if (node.type === ECanvasNodeType.Canvas) store.markNodeAnswer(node.id);
           break;
 
         case ECanvasTool.Connect: {

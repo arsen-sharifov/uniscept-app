@@ -286,11 +286,11 @@
           },
           "validPath": {
             "label": "Mark valid",
-            "description": "Tag clicked nodes as a valid path."
+            "description": "Mark clicked nodes as valid: the statement holds."
           },
           "invalidPath": {
             "label": "Mark invalid",
-            "description": "Tag clicked nodes as an invalid path."
+            "description": "Mark clicked nodes as invalid: the statement does not hold."
           },
           "answer": {
             "label": "Answer",
@@ -319,7 +319,6 @@
         "answerBadge": "Answer",
         "validBadge": "Valid",
         "invalidBadge": "Invalid",
-        "affectedBadge": "Affected",
         "placeholder": "New node",
         "showMore": "Show more",
         "showLess": "Show less",
@@ -412,11 +411,17 @@
         "unmarkInvalid": "Unmark invalid",
         "markAnswer": "Mark as answer",
         "unmarkAnswer": "Unmark answer",
-        "needsValidParent": "Needs the question or a valid step before it",
         "comment": "Comment",
         "duplicate": "Duplicate",
         "delete": "Delete",
         "deleteNotAllowed": "Only its author or the workspace owner can delete it"
+      },
+      "answerChange": {
+        "validTitle": "Mark the answer valid?",
+        "invalidTitle": "Mark the answer invalid?",
+        "unmarkTitle": "Unmark the answer?",
+        "message": "This node will no longer be the answer, and the thread will no longer be resolved.",
+        "cancel": "Cancel"
       },
       "deleteBlocked": {
         "foreignNodes": "Nothing was deleted. Some selected nodes can only be deleted by their author or the workspace owner.",
@@ -503,7 +508,7 @@
       "steps": {
         "baseIntro": {
           "title": "What a canvas is",
-          "body": "A thread is built around one question, and its canvas is where you work it out: nodes hold claims, links show what follows from what, and verdicts mark which paths hold up. Let's build one together."
+          "body": "A thread is built around one question, and its canvas is where you work it out: nodes hold claims, links show what follows from what, and verdicts mark which claims hold. Let's build one together."
         },
         "baseWorkspace": {
           "title": "Create a workspace",
@@ -539,7 +544,7 @@
         },
         "baseDirection": {
           "title": "Direction matters",
-          "body": "A link points from a node to what builds on it: from the question to its answers, from a claim to what follows from it. Reject a node, and everything built on it turns doubtful."
+          "body": "A link points from a node to what builds on it: from the question to its answers, from a claim to what follows from it. A verdict on one node never changes the others."
         },
         "baseObjection": {
           "title": "Add an objection",
@@ -551,7 +556,7 @@
         },
         "baseValid": {
           "title": "Mark the branch that holds",
-          "body": "Pick the Mark valid tool and click the claim you believe. The whole path it belongs to lights up."
+          "body": "Pick the Mark valid tool and click the claim you believe. Valid means the statement holds, and it changes no other node."
         },
         "baseInvalid": {
           "title": "Mark the one that does not",
@@ -563,11 +568,11 @@
         },
         "baseAnswerTool": {
           "title": "Pick the Answer tool",
-          "body": "A verdict says a path holds. The answer says which node closes the question. They are different things, and the answer has to connect to the question directly or through a valid node."
+          "body": "A verdict says a claim holds. The answer says which node closes the question. They are different things, and any claim on the canvas can be the answer."
         },
         "baseAnswer": {
           "title": "Mark the answer",
-          "body": "Click a node on a valid path. The thread counts as resolved from now on. You can move the answer to another node later."
+          "body": "Click the claim you settle on. The thread counts as resolved from now on. You can move the answer to another node later."
         },
         "baseResolvedMark": {
           "title": "Resolved threads get a check",
@@ -795,11 +800,11 @@
         },
         "toolsValid": {
           "title": "Mark valid",
-          "body": "A verdict on the path into this node: that step holds. Key Y."
+          "body": "A verdict on this node: the statement holds. Key Y."
         },
         "toolsInvalid": {
           "title": "Mark invalid",
-          "body": "The opposite verdict: the step does not hold, and everything that rests on it becomes doubtful. Key X."
+          "body": "The opposite verdict: the statement does not hold. It changes no other node. Key X."
         },
         "toolsAnswer": {
           "title": "Answer",
@@ -847,7 +852,7 @@
         },
         "exampleDropFilter": {
           "title": "Fair enough",
-          "body": "Nobody wants stale coffee. I mark my filter option with Mark invalid, and the reason under it turns doubtful too."
+          "body": "Nobody wants stale coffee. I mark my filter option with Mark invalid. The reason under it stays as it was."
         },
         "exampleWaste": {
           "title": "One more thing",
@@ -859,7 +864,7 @@
         },
         "exampleValid": {
           "title": "What's left holds up",
-          "body": "With Mark valid I confirm the bean-to-cup branch and both reasons under it. The path from the question lights up."
+          "body": "With Mark valid I confirm the bean-to-cup branch and both reasons under it. Each verdict stays on its own node."
         },
         "exampleAnswer": {
           "title": "Our answer",
@@ -972,9 +977,9 @@
           "badgeConnector": "Connector",
           "connectorUnlock": "Draw 15 connections on one canvas.",
           "badgeCritic": "Critic",
-          "criticUnlock": "Mark a path as invalid.",
+          "criticUnlock": "Mark a claim as invalid.",
           "badgeWeaver": "Weaver",
-          "weaverUnlock": "Mix valid and invalid paths on one canvas.",
+          "weaverUnlock": "Mix valid and invalid claims on one canvas.",
           "badgeVerdict": "Verdict",
           "verdictUnlock": "Mark a node as the final answer.",
           "badgeVoice": "Voice",

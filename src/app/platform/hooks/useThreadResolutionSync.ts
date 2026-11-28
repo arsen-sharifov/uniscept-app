@@ -12,14 +12,14 @@ export const useThreadResolutionSync = (setNavItems: Dispatch<SetStateAction<TNa
   useEffect(() => {
     const initial = useCanvasStore.getState();
     let lastThreadId = initial.threadId;
-    let lastResolved = isThreadResolved(initial.nodes, initial.edges);
+    let lastResolved = isThreadResolved(initial.nodes);
 
     return useCanvasStore.subscribe((state, previous) => {
-      const { threadId, nodes, edges } = state;
+      const { threadId, nodes } = state;
       if (!threadId) return;
-      if (threadId === lastThreadId && nodes === previous.nodes && edges === previous.edges) return;
+      if (threadId === lastThreadId && nodes === previous.nodes) return;
 
-      const resolved = isThreadResolved(nodes, edges);
+      const resolved = isThreadResolved(nodes);
       if (threadId === lastThreadId && resolved === lastResolved) return;
 
       lastThreadId = threadId;

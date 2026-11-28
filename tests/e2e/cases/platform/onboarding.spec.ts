@@ -388,8 +388,8 @@ test.describe('the example guide', () => {
         await expect(getNode(page, COPY.platform.onboarding.example.nodes.capsule)).toContainText(
           COPY.platform.canvas.node.invalidBadge,
         );
-        await expect(getNode(page, COPY.platform.onboarding.example.nodes.oneButton)).toContainText(
-          COPY.platform.canvas.node.affectedBadge,
+        await expect(getNode(page, COPY.platform.onboarding.example.nodes.oneButton)).not.toContainText(
+          COPY.platform.canvas.node.invalidBadge,
         );
         await expect(getNode(page, COPY.platform.onboarding.example.nodes.filter)).toContainText(
           COPY.platform.canvas.node.invalidBadge,

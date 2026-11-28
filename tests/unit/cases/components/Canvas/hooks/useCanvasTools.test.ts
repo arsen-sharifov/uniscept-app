@@ -351,6 +351,60 @@ describe('useCanvasTools', () => {
     });
   });
 
+  describe('GIVEN an editor with the invalid-path tool over the answer', () => {
+    beforeEach(() => {
+      usePermissionsStore.getState().setAccess('ws-1', 'user-1', EDIT_ACCESS);
+      useCanvasStore.getState().loadCanvas(THREAD_ID, {
+        nodes: [canvasNode('answer', { isAnswer: true })],
+        edges: [],
+        authors: {},
+      });
+      useCanvasStore.getState().setActiveTool(ECanvasTool.InvalidPath);
+
+      harness = renderHook(() => ({ tools: useCanvasTools(), flow: useStoreApi() }), {
+        wrapper: ReactFlowProvider,
+      }).result;
+    });
+
+    describe('WHEN they click the answer', () => {
+      beforeEach(() => {
+        act(() => harness.current.tools.onNodeClick(pointerEvent(), canvasNode('answer')));
+      });
+
+      test('THEN the confirmation opens and the answer stays as it was', () => {
+        expect(useCanvasStore.getState().pendingAnswerChange).toStrictEqual({ nodeId: 'answer', change: 'invalid' });
+        expect(useCanvasStore.getState().nodes[0]?.data).toMatchObject({ status: null, isAnswer: true });
+      });
+    });
+  });
+
+  describe('GIVEN an editor with the answer tool over the answer', () => {
+    beforeEach(() => {
+      usePermissionsStore.getState().setAccess('ws-1', 'user-1', EDIT_ACCESS);
+      useCanvasStore.getState().loadCanvas(THREAD_ID, {
+        nodes: [canvasNode('answer', { isAnswer: true })],
+        edges: [],
+        authors: {},
+      });
+      useCanvasStore.getState().setActiveTool(ECanvasTool.Answer);
+
+      harness = renderHook(() => ({ tools: useCanvasTools(), flow: useStoreApi() }), {
+        wrapper: ReactFlowProvider,
+      }).result;
+    });
+
+    describe('WHEN they click the answer', () => {
+      beforeEach(() => {
+        act(() => harness.current.tools.onNodeClick(pointerEvent(), canvasNode('answer')));
+      });
+
+      test('THEN unmarking waits for a confirmation and the node is still the answer', () => {
+        expect(useCanvasStore.getState().pendingAnswerChange).toStrictEqual({ nodeId: 'answer', change: 'unmark' });
+        expect(useCanvasStore.getState().nodes[0]?.data).toMatchObject({ isAnswer: true });
+      });
+    });
+  });
+
   describe('GIVEN an editor with the answer tool on a validated branch', () => {
     beforeEach(() => {
       usePermissionsStore.getState().setAccess('ws-1', 'user-1', EDIT_ACCESS);

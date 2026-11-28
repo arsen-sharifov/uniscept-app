@@ -20,12 +20,14 @@ import {
   type ICanvasNodeData,
   type ICanvasSnapshot,
   type IComment,
+  type IPendingAnswerChange,
   type IReferenceNodeData,
   type IRichTextDocument,
   type TCanvasAuthors,
   type TCanvasNode,
   type TCanvasOperation,
   type TNodeStatus,
+  type TNodeVerdict,
   type TReferenceNode,
 } from '@interfaces';
 
@@ -36,7 +38,6 @@ import {
   detectPositionChanges,
   diffHistoryStates,
   emitCanvasOperation,
-  hasValidatedParent,
   isCanvasNodeData,
   isHandleId,
   isSameHistoryState,
@@ -59,6 +60,7 @@ interface ICanvasState extends ICanvasHistoryState {
   referenceSearchPosition: XYPosition | null;
   editingNodeId: string | null;
   openCommentsNodeId: string | null;
+  pendingAnswerChange: IPendingAnswerChange | null;
   middlePan: boolean;
   fitRequest: number;
   fitOptions: ICanvasFitOptions;
@@ -84,6 +86,10 @@ interface ICanvasStore extends ICanvasState {
   setPendingConnection: (nodeId: string | null) => void;
   setNodeStatus: (id: string, status: TNodeStatus) => void;
   setNodeAnswer: (id: string) => void;
+  markNodeStatus: (id: string, status: TNodeVerdict) => void;
+  markNodeAnswer: (id: string) => void;
+  confirmAnswerChange: () => void;
+  cancelAnswerChange: () => void;
   updateNodeLabel: (id: string, label: string, richLabel?: IRichTextDocument) => void;
   addComment: (nodeId: string, text: string, richText?: IRichTextDocument) => void;
   updateComment: (nodeId: string, commentId: string, text: string, richText?: IRichTextDocument) => void;
@@ -100,6 +106,7 @@ const CLEARED_OVERLAYS = {
   referenceSearchPosition: null,
   editingNodeId: null,
   openCommentsNodeId: null,
+  pendingAnswerChange: null,
 } as const;
 
 const EMPTY_CANVAS_STATE: Omit<ICanvasState, 'threadId' | 'hydrated' | 'fitRequest' | 'fitOptions'> = {
@@ -146,6 +153,12 @@ export const useCanvasStore = create<ICanvasStore>()(
               : node,
           ),
         });
+
+      const isAnswerNode = (id: string): boolean => {
+        const target = get().nodes.find((node) => node.id === id);
+
+        return target?.type === ECanvasNodeType.Canvas && isCanvasNodeData(target.data) && target.data.isAnswer;
+      };
 
       const findComment = (nodeId: string, commentId: string): IComment | undefined => {
         const target = get().nodes.find((node) => node.id === nodeId);
@@ -445,18 +458,19 @@ export const useCanvasStore = create<ICanvasStore>()(
         setNodeStatus: (id, status) => {
           if (!usePermissionsStore.getState().canEditCanvas) return;
 
-          const { nodes, edges } = get();
-          const target = nodes.find((node) => node.id === id);
+          const target = get().nodes.find((node) => node.id === id);
           if (target?.type !== ECanvasNodeType.Canvas || !isCanvasNodeData(target.data)) return;
 
-          const nextStatus: TNodeStatus = target.data.status === status ? null : status;
-          if (nextStatus === 'valid' && !hasValidatedParent(id, nodes, edges)) return;
+          const { isAnswer } = target.data;
+          const nextStatus: TNodeStatus = !isAnswer && target.data.status === status ? null : status;
 
           patchCanvasNodes(
             (nodeId) => nodeId === id,
-            () => ({ status: nextStatus }),
+            () => ({ status: nextStatus, isAnswer: false }),
           );
-          emitCanvasOperation({ type: 'updateNodeStatus', id, status: nextStatus });
+          if (nextStatus !== target.data.status)
+            emitCanvasOperation({ type: 'updateNodeStatus', id, status: nextStatus });
+          if (isAnswer) emitCanvasOperation({ type: 'updateNodeAnswer', id, isAnswer: false });
         },
 
         setNodeAnswer: (id) => {
@@ -467,8 +481,7 @@ export const useCanvasStore = create<ICanvasStore>()(
           if (target?.type !== ECanvasNodeType.Canvas || !isCanvasNodeData(target.data)) return;
 
           const nextValue = !target.data.isAnswer;
-          if (nextValue && !hasValidatedParent(id, currentNodes, get().edges)) return;
-
+          const clearsVerdict = nextValue && target.data.status !== null;
           const answerFor = (nodeId: string) => nodeId === id && nextValue;
           const changedIds = new Set(
             currentNodes
@@ -478,12 +491,44 @@ export const useCanvasStore = create<ICanvasStore>()(
 
           patchCanvasNodes(
             (nodeId) => changedIds.has(nodeId),
-            (_, nodeId) => ({ isAnswer: answerFor(nodeId) }),
+            (_, nodeId) => ({ isAnswer: answerFor(nodeId), ...(clearsVerdict && nodeId === id && { status: null }) }),
           );
+          if (clearsVerdict) emitCanvasOperation({ type: 'updateNodeStatus', id, status: null });
           changedIds.forEach((changedId) =>
             emitCanvasOperation({ type: 'updateNodeAnswer', id: changedId, isAnswer: answerFor(changedId) }),
           );
         },
+
+        markNodeStatus: (id, status) => {
+          if (!usePermissionsStore.getState().canEditCanvas) return;
+          if (isAnswerNode(id)) {
+            set({ pendingAnswerChange: { nodeId: id, change: status } });
+
+            return;
+          }
+          get().setNodeStatus(id, status);
+        },
+
+        markNodeAnswer: (id) => {
+          if (!usePermissionsStore.getState().canEditCanvas) return;
+          if (isAnswerNode(id)) {
+            set({ pendingAnswerChange: { nodeId: id, change: 'unmark' } });
+
+            return;
+          }
+          get().setNodeAnswer(id);
+        },
+
+        confirmAnswerChange: () => {
+          const pending = get().pendingAnswerChange;
+          set({ pendingAnswerChange: null });
+          if (!pending || !isAnswerNode(pending.nodeId)) return;
+
+          if (pending.change === 'unmark') get().setNodeAnswer(pending.nodeId);
+          else get().setNodeStatus(pending.nodeId, pending.change);
+        },
+
+        cancelAnswerChange: () => set({ pendingAnswerChange: null }),
 
         updateNodeLabel: (id, label, richLabel) => {
           const target = get().nodes.find((node) => node.id === id);

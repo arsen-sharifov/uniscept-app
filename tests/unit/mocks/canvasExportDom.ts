@@ -23,8 +23,8 @@ export const EXPORT_FIXTURE = {
   washColor: 'rgba(220, 38, 38, 0.07)',
   iconFill: 'rgb(1, 2, 3)',
   blobUrl: 'blob:export',
-  sidedEdgePath: 'data-edge-id="e1" data-tone="valid" d="M240,110 ',
-  unsidedEdgePath: 'data-edge-id="e1" data-tone="valid" d="M140,140 ',
+  sidedEdgePath: 'data-edge-id="e1" d="M240,110 ',
+  unsidedEdgePath: 'data-edge-id="e1" d="M140,140 ',
   frame: { width: 656, height: 196 },
 } as const;
 
@@ -264,7 +264,6 @@ const exportEdge = ({ id, source, target, sided, bidirectional }: IUnitExportSce
     'data-export-edge': id,
     'data-source': source,
     'data-target': target,
-    'data-tone': 'valid',
     'data-bidirectional': String(bidirectional),
     ...sides,
   });

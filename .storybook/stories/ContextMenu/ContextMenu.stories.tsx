@@ -55,7 +55,7 @@ export const NodeMenu: Story = {
     docs: {
       description: {
         story:
-          'Right-click on a regular reasoning node — status toggles, mark as answer (`A`), comment shortcut, duplicate, and delete. This fixture has no validated parent, so the valid and answer entries render disabled with their hint.',
+          'Right-click on a regular reasoning node — status toggles, mark as answer (`A`), comment shortcut, duplicate, and delete. Every verdict and the answer are offered without conditions, even though nothing leads to this node.',
       },
     },
   },

@@ -19,6 +19,8 @@ import { useCanvasStore, usePermissionsStore } from '@/lib/stores';
 
 const onOperation = vi.fn();
 
+const storedNode = (id: string) => useCanvasStore.getState().nodes.find((node) => node.id === id);
+
 const unsubscribers: Array<() => void> = [];
 
 afterEach(() => {
@@ -1109,7 +1111,7 @@ describe('canvasStore', () => {
     });
   });
 
-  describe('GIVEN a canvas with a question node and a validated chain', () => {
+  describe('GIVEN a canvas with a question node, a chain under it and a node nothing leads to', () => {
     beforeEach(() => {
       usePermissionsStore.getState().setAccess('ws-1', 'user-1', EDIT_ACCESS);
       useCanvasStore.getState().loadCanvas(THREAD_ID, {
@@ -1136,16 +1138,16 @@ describe('canvasStore', () => {
       });
     });
 
-    describe('WHEN an orphan node is marked valid', () => {
+    describe('WHEN the node nothing leads to is marked valid', () => {
       beforeEach(() => {
         useCanvasStore.getState().setNodeStatus('n3', 'valid');
       });
 
-      test('THEN nothing changes and nothing is emitted', () => {
+      test('THEN it is marked valid without a path from the question', () => {
         expect(useCanvasStore.getState().nodes.find((node) => node.id === 'n3')).toMatchObject({
-          data: { status: null },
+          data: { status: 'valid' },
         });
-        expect(onOperation).not.toHaveBeenCalled();
+        expect(onOperation).toHaveBeenCalledExactlyOnceWith({ type: 'updateNodeStatus', id: 'n3', status: 'valid' });
       });
     });
 
@@ -1165,12 +1167,12 @@ describe('canvasStore', () => {
       });
     });
 
-    describe('WHEN an orphan node is marked invalid', () => {
+    describe('WHEN the node nothing leads to is marked invalid', () => {
       beforeEach(() => {
         useCanvasStore.getState().setNodeStatus('n3', 'invalid');
       });
 
-      test('THEN the status applies without a validated parent', () => {
+      test('THEN the status applies', () => {
         expect(useCanvasStore.getState().nodes.find((node) => node.id === 'n3')).toMatchObject({
           data: { status: 'invalid' },
         });
@@ -1178,7 +1180,7 @@ describe('canvasStore', () => {
       });
     });
 
-    describe('WHEN an eligible node is marked as the answer', () => {
+    describe('WHEN a node in the chain is marked as the answer', () => {
       beforeEach(() => {
         useCanvasStore.getState().setNodeAnswer('n2');
       });
@@ -1194,7 +1196,7 @@ describe('canvasStore', () => {
       });
     });
 
-    describe('WHEN the answer moves to another eligible node', () => {
+    describe('WHEN the answer moves to another node', () => {
       beforeEach(() => {
         useCanvasStore.getState().setNodeAnswer('n2');
         useCanvasStore.getState().setNodeAnswer('n1');
@@ -1219,20 +1221,20 @@ describe('canvasStore', () => {
       });
     });
 
-    describe('WHEN an orphan node is marked as the answer', () => {
+    describe('WHEN the node nothing leads to is marked as the answer', () => {
       beforeEach(() => {
         useCanvasStore.getState().setNodeAnswer('n3');
       });
 
-      test('THEN nothing changes and nothing is emitted', () => {
+      test('THEN it becomes the answer without any other condition', () => {
         expect(useCanvasStore.getState().nodes.find((node) => node.id === 'n3')).toMatchObject({
-          data: { isAnswer: false },
+          data: { isAnswer: true },
         });
-        expect(onOperation).not.toHaveBeenCalled();
+        expect(onOperation).toHaveBeenCalledExactlyOnceWith({ type: 'updateNodeAnswer', id: 'n3', isAnswer: true });
       });
     });
 
-    describe('WHEN the answer is toggled off after its parent lost validation', () => {
+    describe('WHEN the answer is toggled off after the node above it lost its verdict', () => {
       beforeEach(() => {
         useCanvasStore.getState().setNodeAnswer('n2');
         useCanvasStore.getState().setNodeStatus('n1', 'valid');
@@ -1240,7 +1242,7 @@ describe('canvasStore', () => {
         useCanvasStore.getState().setNodeAnswer('n2');
       });
 
-      test('THEN the answer clears despite the missing validated parent', () => {
+      test('THEN the answer clears', () => {
         expect(useCanvasStore.getState().nodes.find((node) => node.id === 'n2')).toMatchObject({
           data: { isAnswer: false },
         });
@@ -1255,6 +1257,272 @@ describe('canvasStore', () => {
 
       test('THEN it stays and nothing is emitted', () => {
         expect(useCanvasStore.getState().nodes.find((node) => node.id === 'q')).toBeDefined();
+        expect(onOperation).not.toHaveBeenCalled();
+      });
+    });
+  });
+
+  describe('GIVEN an editor on a canvas with their own answer, a valid node and an invalid node', () => {
+    beforeEach(() => {
+      usePermissionsStore.getState().setAccess('ws-1', 'user-1', EDIT_ACCESS);
+      useCanvasStore.getState().loadCanvas(THREAD_ID, {
+        nodes: [
+          questionNode('q'),
+          canvasNode('answer', { isAnswer: true, createdBy: 'user-1' }),
+          canvasNode('good', { status: 'valid' }),
+          canvasNode('wrong', { status: 'invalid' }),
+        ],
+        edges: [canvasEdge('e-qa', 'q', 'answer')],
+        authors: {},
+      });
+      unsubscribers.push(subscribeCanvasOperations(onOperation));
+    });
+
+    describe('WHEN they ask to mark the answer valid', () => {
+      beforeEach(() => {
+        useCanvasStore.getState().markNodeStatus('answer', 'valid');
+      });
+
+      test('THEN a confirmation is pending for the answer', () => {
+        expect(useCanvasStore.getState().pendingAnswerChange).toStrictEqual({ nodeId: 'answer', change: 'valid' });
+      });
+
+      test('THEN the answer stays untouched and nothing is emitted', () => {
+        expect(storedNode('answer')).toMatchObject({ data: { status: null, isAnswer: true } });
+        expect(onOperation).not.toHaveBeenCalled();
+      });
+    });
+
+    describe('WHEN they ask to mark the answer invalid', () => {
+      beforeEach(() => {
+        useCanvasStore.getState().markNodeStatus('answer', 'invalid');
+      });
+
+      test('THEN a confirmation is pending and nothing changes yet', () => {
+        expect(useCanvasStore.getState().pendingAnswerChange).toStrictEqual({ nodeId: 'answer', change: 'invalid' });
+        expect(storedNode('answer')).toMatchObject({ data: { status: null, isAnswer: true } });
+        expect(onOperation).not.toHaveBeenCalled();
+      });
+    });
+
+    describe('WHEN they ask to unmark the answer', () => {
+      beforeEach(() => {
+        useCanvasStore.getState().markNodeAnswer('answer');
+      });
+
+      test('THEN a confirmation is pending and nothing changes yet', () => {
+        expect(useCanvasStore.getState().pendingAnswerChange).toStrictEqual({ nodeId: 'answer', change: 'unmark' });
+        expect(storedNode('answer')).toMatchObject({ data: { isAnswer: true } });
+        expect(onOperation).not.toHaveBeenCalled();
+      });
+    });
+
+    describe('WHEN they ask twice to mark the valid node invalid', () => {
+      beforeEach(() => {
+        useCanvasStore.getState().markNodeStatus('good', 'invalid');
+        useCanvasStore.getState().markNodeStatus('good', 'invalid');
+      });
+
+      test('THEN the verdict toggles at once without a confirmation', () => {
+        expect(storedNode('good')).toMatchObject({ data: { status: null } });
+        expect(useCanvasStore.getState().pendingAnswerChange).toBeNull();
+        expect(onOperation.mock.calls.map(([operation]) => operation)).toStrictEqual([
+          { type: 'updateNodeStatus', id: 'good', status: 'invalid' },
+          { type: 'updateNodeStatus', id: 'good', status: null },
+        ]);
+      });
+    });
+
+    describe('WHEN they mark the invalid node as the answer', () => {
+      beforeEach(() => {
+        useCanvasStore.getState().markNodeAnswer('wrong');
+      });
+
+      test('THEN it becomes the answer at once without its verdict and the old answer clears', () => {
+        expect(useCanvasStore.getState().pendingAnswerChange).toBeNull();
+        expect(storedNode('wrong')).toMatchObject({ data: { status: null, isAnswer: true } });
+        expect(storedNode('answer')).toMatchObject({ data: { isAnswer: false } });
+      });
+
+      test('THEN the verdict reset and both answer changes are emitted', () => {
+        expect(onOperation.mock.calls.map(([operation]) => operation)).toStrictEqual([
+          { type: 'updateNodeStatus', id: 'wrong', status: null },
+          { type: 'updateNodeAnswer', id: 'answer', isAnswer: false },
+          { type: 'updateNodeAnswer', id: 'wrong', isAnswer: true },
+        ]);
+      });
+    });
+
+    describe('WHEN they mark the valid node as the answer', () => {
+      beforeEach(() => {
+        useCanvasStore.getState().markNodeAnswer('good');
+      });
+
+      test('THEN the answer replaces its valid verdict', () => {
+        expect(storedNode('good')).toMatchObject({ data: { status: null, isAnswer: true } });
+      });
+    });
+
+    describe('WHEN marking the answer valid is confirmed', () => {
+      beforeEach(() => {
+        useCanvasStore.getState().markNodeStatus('answer', 'valid');
+        useCanvasStore.getState().confirmAnswerChange();
+      });
+
+      test('THEN it is valid, no longer the answer, and no confirmation is pending', () => {
+        expect(storedNode('answer')).toMatchObject({ data: { status: 'valid', isAnswer: false } });
+        expect(useCanvasStore.getState().pendingAnswerChange).toBeNull();
+      });
+
+      test('THEN a status and an answer operation are emitted', () => {
+        expect(onOperation.mock.calls.map(([operation]) => operation)).toStrictEqual([
+          { type: 'updateNodeStatus', id: 'answer', status: 'valid' },
+          { type: 'updateNodeAnswer', id: 'answer', isAnswer: false },
+        ]);
+      });
+    });
+
+    describe('WHEN marking the answer invalid is confirmed', () => {
+      beforeEach(() => {
+        useCanvasStore.getState().markNodeStatus('answer', 'invalid');
+        useCanvasStore.getState().confirmAnswerChange();
+      });
+
+      test('THEN it is invalid and no longer the answer', () => {
+        expect(storedNode('answer')).toMatchObject({ data: { status: 'invalid', isAnswer: false } });
+      });
+
+      test('THEN a status and an answer operation are emitted', () => {
+        expect(onOperation.mock.calls.map(([operation]) => operation)).toStrictEqual([
+          { type: 'updateNodeStatus', id: 'answer', status: 'invalid' },
+          { type: 'updateNodeAnswer', id: 'answer', isAnswer: false },
+        ]);
+      });
+    });
+
+    describe('WHEN unmarking the answer is confirmed', () => {
+      beforeEach(() => {
+        useCanvasStore.getState().markNodeAnswer('answer');
+        useCanvasStore.getState().confirmAnswerChange();
+      });
+
+      test('THEN the node has no verdict and is no longer the answer', () => {
+        expect(storedNode('answer')).toMatchObject({ data: { status: null, isAnswer: false } });
+        expect(onOperation).toHaveBeenCalledExactlyOnceWith({
+          type: 'updateNodeAnswer',
+          id: 'answer',
+          isAnswer: false,
+        });
+      });
+    });
+
+    describe('WHEN a confirmed change of the answer is undone', () => {
+      beforeEach(() => {
+        useCanvasStore.getState().markNodeStatus('answer', 'invalid');
+        useCanvasStore.getState().confirmAnswerChange();
+        onOperation.mockClear();
+        useCanvasStore.getState().undo();
+      });
+
+      test('THEN one step brings back the answer without a verdict', () => {
+        expect(storedNode('answer')).toMatchObject({ data: { status: null, isAnswer: true } });
+      });
+
+      test('THEN both changes are replayed', () => {
+        expect(onOperation.mock.calls.map(([operation]) => operation)).toStrictEqual([
+          { type: 'updateNodeStatus', id: 'answer', status: null },
+          { type: 'updateNodeAnswer', id: 'answer', isAnswer: true },
+        ]);
+      });
+    });
+
+    describe('WHEN the pending change is cancelled', () => {
+      beforeEach(() => {
+        useCanvasStore.getState().markNodeStatus('answer', 'valid');
+        useCanvasStore.getState().cancelAnswerChange();
+      });
+
+      test('THEN nothing is pending, the answer stays and nothing is emitted', () => {
+        expect(useCanvasStore.getState().pendingAnswerChange).toBeNull();
+        expect(storedNode('answer')).toMatchObject({ data: { status: null, isAnswer: true } });
+        expect(onOperation).not.toHaveBeenCalled();
+      });
+    });
+
+    describe('WHEN the answer is deleted before the change is confirmed', () => {
+      beforeEach(() => {
+        useCanvasStore.getState().markNodeAnswer('answer');
+        useCanvasStore.getState().deleteNode('answer');
+        onOperation.mockClear();
+        useCanvasStore.getState().confirmAnswerChange();
+      });
+
+      test('THEN the confirmation does nothing', () => {
+        expect(useCanvasStore.getState().pendingAnswerChange).toBeNull();
+        expect(onOperation).not.toHaveBeenCalled();
+      });
+    });
+
+    describe('WHEN all overlays close while a change is pending', () => {
+      beforeEach(() => {
+        useCanvasStore.getState().markNodeStatus('answer', 'invalid');
+        useCanvasStore.getState().closeAllOverlays();
+      });
+
+      test('THEN nothing is pending', () => {
+        expect(useCanvasStore.getState().pendingAnswerChange).toBeNull();
+      });
+    });
+  });
+
+  describe('GIVEN an editor on a canvas whose answer was saved as invalid earlier', () => {
+    beforeEach(() => {
+      usePermissionsStore.getState().setAccess('ws-1', 'user-1', EDIT_ACCESS);
+      useCanvasStore.getState().loadCanvas(THREAD_ID, {
+        nodes: [canvasNode('answer', { isAnswer: true, status: 'invalid' })],
+        edges: [],
+        authors: {},
+      });
+      unsubscribers.push(subscribeCanvasOperations(onOperation));
+    });
+
+    describe('WHEN marking it invalid is confirmed', () => {
+      beforeEach(() => {
+        useCanvasStore.getState().markNodeStatus('answer', 'invalid');
+        useCanvasStore.getState().confirmAnswerChange();
+      });
+
+      test('THEN it keeps the invalid verdict and only the answer is cleared', () => {
+        expect(storedNode('answer')).toMatchObject({ data: { status: 'invalid', isAnswer: false } });
+        expect(onOperation).toHaveBeenCalledExactlyOnceWith({
+          type: 'updateNodeAnswer',
+          id: 'answer',
+          isAnswer: false,
+        });
+      });
+    });
+  });
+
+  describe('GIVEN a viewer on a canvas with an answer', () => {
+    beforeEach(() => {
+      usePermissionsStore.getState().setAccess('ws-1', 'user-1', READONLY_ACCESS);
+      useCanvasStore.getState().loadCanvas(THREAD_ID, {
+        nodes: [canvasNode('answer', { isAnswer: true })],
+        edges: [],
+        authors: {},
+      });
+      unsubscribers.push(subscribeCanvasOperations(onOperation));
+    });
+
+    describe('WHEN they ask to change or unmark the answer', () => {
+      beforeEach(() => {
+        useCanvasStore.getState().markNodeStatus('answer', 'invalid');
+        useCanvasStore.getState().markNodeAnswer('answer');
+      });
+
+      test('THEN no confirmation opens and nothing changes', () => {
+        expect(useCanvasStore.getState().pendingAnswerChange).toBeNull();
+        expect(storedNode('answer')).toMatchObject({ data: { status: null, isAnswer: true } });
         expect(onOperation).not.toHaveBeenCalled();
       });
     });

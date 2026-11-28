@@ -236,17 +236,17 @@ test.describe('node context menu', () => {
       });
     });
 
-    test.describe('WHEN the context menu opens without a validated parent in place', () => {
+    test.describe('WHEN the context menu opens on a node nothing leads to', () => {
       test.beforeEach(async ({ page }) => {
         await openNodeMenu(page, getNode(page, 'Original idea'));
       });
 
-      test('THEN marking the node valid is refused with a hint', async ({ page }) => {
+      test('THEN marking the node valid is available without conditions', async ({ page }) => {
         const menu = page.getByRole('menu', { name: COPY.platform.canvas.context.ariaLabel });
         const markValid = menu.getByRole('menuitem', { name: new RegExp(COPY.platform.canvas.context.markValid) });
 
-        await expect(markValid).toBeDisabled();
-        await expect(markValid).toContainText(COPY.platform.canvas.context.needsValidParent);
+        await expect(markValid).toBeEnabled();
+        await expect(markValid).toHaveAttribute('aria-disabled', 'false');
       });
     });
   });

@@ -10,8 +10,9 @@ import {
   type THeroTone,
 } from '@interfaces';
 
-import { computeEdgeTones as computeCanvasEdgeTones, computeEffectiveStatuses, isAffected } from '@/lib/canvas/utils';
 import { groupBy } from '@/lib/utils';
+
+import { computeCascadeEdgeTones, computeCascadeStatuses, isAffected } from './cascade';
 
 const toCanvasNodes = (claims: IHeroClaim[], refutedIds: ReadonlySet<string>): TCanvasNode[] =>
   claims.map((claim) => ({
@@ -42,14 +43,14 @@ export const computeClaimStatuses = (
   claims: IHeroClaim[],
   edges: IHeroEdge[],
   refutedIds: ReadonlySet<string>,
-): Map<string, TEffectiveStatus> => computeEffectiveStatuses(toCanvasNodes(claims, refutedIds), toCanvasEdges(edges));
+): Map<string, TEffectiveStatus> => computeCascadeStatuses(toCanvasNodes(claims, refutedIds), toCanvasEdges(edges));
 
 export const computeEdgeTones = (
   claims: IHeroClaim[],
   edges: IHeroEdge[],
   refutedIds: ReadonlySet<string>,
   statuses: Map<string, TEffectiveStatus>,
-): Map<string, TEdgeTone> => computeCanvasEdgeTones(toCanvasNodes(claims, refutedIds), toCanvasEdges(edges), statuses);
+): Map<string, TEdgeTone> => computeCascadeEdgeTones(toCanvasNodes(claims, refutedIds), toCanvasEdges(edges), statuses);
 
 const walkDepths = (
   frontier: string[],

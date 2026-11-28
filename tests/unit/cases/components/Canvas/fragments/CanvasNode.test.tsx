@@ -152,25 +152,24 @@ describe('CanvasNode', () => {
     });
   });
 
-  describe('GIVEN a freshly dropped node that is eligible for the active tool', () => {
+  describe('GIVEN a freshly dropped node', () => {
     beforeEach(() => {
       usePermissionsStore.getState().setAccess('ws-1', 'user-1', FULL_ACCESS);
       useCanvasStore.getState().loadCanvas(THREAD_ID, {
-        nodes: [canvasNode('n1', { isNew: true, eligibleHint: true })],
+        nodes: [canvasNode('n1', { isNew: true })],
         edges: [],
         authors: {},
       });
       render(
         <ReactFlowProvider>
-          <CanvasNode {...nodeProps(canvasNode('n1', { isNew: true, eligibleHint: true }))} />
+          <CanvasNode {...nodeProps(canvasNode('n1', { isNew: true }))} />
         </ReactFlowProvider>,
       );
     });
 
     describe('WHEN it renders', () => {
-      test('THEN it plays the drop animation inside the eligibility halo without any band', () => {
+      test('THEN it plays the drop animation without any band', () => {
         expect(nodeCard()).toHaveClass('animate-node-drop');
-        expect(nodeCard()?.querySelector('[aria-hidden].border-dashed')).toBeInTheDocument();
         expect(nodeCard()).toHaveAttribute('data-tour-state', 'unmarked');
         expect(nodeCard()).toHaveAttribute('data-tour-linked', 'false');
       });

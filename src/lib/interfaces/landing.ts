@@ -1,9 +1,13 @@
 import type { ReactNode } from 'react';
 
-import type { TEdgeTone, TEffectiveStatus, TNodeStatus } from './canvas';
+import type { TNodeStatus } from './canvas';
 import type { TTranslations } from './i18n';
 
 export type TLandingTranslations = TTranslations['landing'];
+
+export type TEffectiveStatus = TNodeStatus | 'tainted' | 'tainted-valid';
+
+export type TEdgeTone = 'default' | 'valid' | 'answer' | 'invalid' | 'tainted';
 
 export type THeroClaimId = 'q' | 'p1' | 'p2' | 'p3' | 'p5' | 'c1' | 'c2';
 

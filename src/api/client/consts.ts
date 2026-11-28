@@ -10,7 +10,7 @@ export const REFERENCE_TARGET_SELECT = 'id, label, thread_id, threads!inner(id, 
 
 export const REFERENCE_TARGET_COUNT_SELECT = 'id, threads!inner(workspace_id)';
 
-export const ANSWERED_THREAD_SELECT = 'thread_id, threads!inner(workspace_id)';
+export const ANSWERED_THREAD_SELECT = 'thread_id, status, threads!inner(workspace_id)';
 
 export const RESOLUTION_NODE_SELECT =
   'id, thread_id, type, position_x, position_y, label, status, is_answer, source_node_id, created_by, created_at, updated_at';

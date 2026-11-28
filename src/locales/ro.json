@@ -286,11 +286,11 @@
           },
           "validPath": {
             "label": "Marcați valid",
-            "description": "Marcați nodurile selectate ca traseu valid."
+            "description": "Marcați nodurile selectate ca valide: afirmația rezistă."
           },
           "invalidPath": {
             "label": "Marcați invalid",
-            "description": "Marcați nodurile selectate ca traseu invalid."
+            "description": "Marcați nodurile selectate ca invalide: afirmația nu rezistă."
           },
           "answer": {
             "label": "Răspuns",
@@ -319,7 +319,6 @@
         "answerBadge": "Răspuns",
         "validBadge": "Valid",
         "invalidBadge": "Invalid",
-        "affectedBadge": "Afectat",
         "placeholder": "Nod nou",
         "showMore": "Afișați mai mult",
         "showLess": "Afișați mai puțin",
@@ -412,11 +411,17 @@
         "unmarkInvalid": "Demarcați invalid",
         "markAnswer": "Marcați ca răspuns",
         "unmarkAnswer": "Demarcați răspunsul",
-        "needsValidParent": "Necesită întrebarea sau un pas valid înainte",
         "comment": "Comentariu",
         "duplicate": "Duplicați",
         "delete": "Ștergeți",
         "deleteNotAllowed": "Doar autorul sau proprietarul spațiului îl poate șterge"
+      },
+      "answerChange": {
+        "validTitle": "Marcați răspunsul ca valid?",
+        "invalidTitle": "Marcați răspunsul ca invalid?",
+        "unmarkTitle": "Demarcați răspunsul?",
+        "message": "Acest nod nu va mai fi răspunsul, iar firul nu va mai fi rezolvat.",
+        "cancel": "Anulați"
       },
       "deleteBlocked": {
         "foreignNodes": "Nu s-a șters nimic. Unele noduri selectate pot fi șterse doar de autorul lor sau de proprietarul spațiului.",
@@ -503,7 +508,7 @@
       "steps": {
         "baseIntro": {
           "title": "Ce este o pânză",
-          "body": "Un fir se construiește în jurul unei singure întrebări, iar pânza lui este locul unde o lămuriți: nodurile conțin afirmații, legăturile arată ce decurge din ce, iar verdictele marchează căile care rezistă. Să construim una împreună."
+          "body": "Un fir se construiește în jurul unei singure întrebări, iar pânza lui este locul unde o lămuriți: nodurile conțin afirmații, legăturile arată ce decurge din ce, iar verdictele marchează afirmațiile care rezistă. Să construim una împreună."
         },
         "baseWorkspace": {
           "title": "Creați un spațiu de lucru",
@@ -539,7 +544,7 @@
         },
         "baseDirection": {
           "title": "Direcția contează",
-          "body": "O legătură pornește de la un nod spre ce se construiește pe el: de la întrebare spre răspunsuri, de la o afirmație spre ce decurge din ea. Respingeți un nod și tot ce se sprijină pe el devine îndoielnic."
+          "body": "O legătură pornește de la un nod spre ce se construiește pe el: de la întrebare spre răspunsuri, de la o afirmație spre ce decurge din ea. Verdictul unui nod nu le schimbă niciodată pe celelalte."
         },
         "baseObjection": {
           "title": "Adăugați o obiecție",
@@ -551,7 +556,7 @@
         },
         "baseValid": {
           "title": "Marcați ramura care rezistă",
-          "body": "Alegeți instrumentul Marcați valid și dați clic pe afirmația în care credeți. Se aprinde toată calea din care face parte."
+          "body": "Alegeți instrumentul Marcați valid și dați clic pe afirmația în care credeți. Valid înseamnă că afirmația rezistă și nu schimbă niciun alt nod."
         },
         "baseInvalid": {
           "title": "Marcați-o pe cea care nu rezistă",
@@ -563,11 +568,11 @@
         },
         "baseAnswerTool": {
           "title": "Alegeți instrumentul Răspuns",
-          "body": "Un verdict spune că o cale rezistă. Răspunsul spune care nod închide întrebarea. Sunt lucruri diferite, iar răspunsul trebuie să fie legat de întrebare direct sau printr-un nod valid."
+          "body": "Un verdict spune că o afirmație rezistă. Răspunsul spune care nod închide întrebarea. Sunt lucruri diferite, iar orice afirmație de pe pânză poate fi răspunsul."
         },
         "baseAnswer": {
           "title": "Marcați răspunsul",
-          "body": "Dați clic pe un nod de pe o cale validă. De acum firul este considerat rezolvat. Puteți muta răspunsul pe alt nod mai târziu."
+          "body": "Dați clic pe afirmația la care v-ați oprit. De acum firul este considerat rezolvat. Puteți muta răspunsul pe alt nod mai târziu."
         },
         "baseResolvedMark": {
           "title": "Firele rezolvate primesc o bifă",
@@ -795,11 +800,11 @@
         },
         "toolsValid": {
           "title": "Marcați valid",
-          "body": "Un verdict asupra căii care intră în acest nod: pasul rezistă. Tasta Y."
+          "body": "Un verdict asupra acestui nod: afirmația rezistă. Tasta Y."
         },
         "toolsInvalid": {
           "title": "Marcați invalid",
-          "body": "Verdictul opus: pasul nu rezistă, iar tot ce se sprijină pe el devine îndoielnic. Tasta X."
+          "body": "Verdictul opus: afirmația nu rezistă. Nu schimbă niciun alt nod. Tasta X."
         },
         "toolsAnswer": {
           "title": "Răspuns",
@@ -847,7 +852,7 @@
         },
         "exampleDropFilter": {
           "title": "Ai dreptate",
-          "body": "Nimeni nu vrea cafea stătută. Îmi marchez varianta cu cafetiera cu Marcați invalid, iar argumentul de sub ea devine și el îndoielnic."
+          "body": "Nimeni nu vrea cafea stătută. Îmi marchez varianta cu cafetiera cu Marcați invalid. Argumentul de sub ea rămâne cum era."
         },
         "exampleWaste": {
           "title": "Încă ceva",
@@ -859,7 +864,7 @@
         },
         "exampleValid": {
           "title": "Ce a rămas rezistă",
-          "body": "Cu Marcați valid confirm ramura cu espressorul automat și ambele argumente de sub ea. Calea de la întrebare se aprinde."
+          "body": "Cu Marcați valid confirm ramura cu espressorul automat și ambele argumente de sub ea. Fiecare verdict rămâne pe nodul lui."
         },
         "exampleAnswer": {
           "title": "Răspunsul nostru",
@@ -972,9 +977,9 @@
           "badgeConnector": "Conector",
           "connectorUnlock": "Trasați 15 conexiuni pe o pânză.",
           "badgeCritic": "Critic",
-          "criticUnlock": "Marcați o cale ca invalidă.",
+          "criticUnlock": "Marcați o afirmație ca invalidă.",
           "badgeWeaver": "Țesător",
-          "weaverUnlock": "Combinați căi valide și invalide pe o pânză.",
+          "weaverUnlock": "Combinați afirmații valide și invalide pe o pânză.",
           "badgeVerdict": "Verdict",
           "verdictUnlock": "Marcați un nod ca răspuns final.",
           "badgeVoice": "Voce",

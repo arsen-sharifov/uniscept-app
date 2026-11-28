@@ -3,7 +3,6 @@ import { describe, expect, test, vi } from 'vitest';
 import { ECanvasNodeType } from '@interfaces';
 import {
   ANSWERED_THREAD_SELECT,
-  RESOLUTION_NODE_SELECT,
   createThread,
   deleteThread,
   deleteThreads,
@@ -13,72 +12,39 @@ import {
   ROWS_PER_PAGE,
   updateThreadName,
 } from '@api/client';
-import { canvasEdgeRow, canvasNodeRow, threadRow } from '@mocks/rows';
+import { threadRow } from '@mocks/rows';
 import { NO_ROW_ERROR, positionReads, primeSupabase } from '@mocks/supabase';
 
 vi.mock('@/lib/supabase', () => import('@mocks/supabase'));
 
 describe('getThreads', () => {
-  describe('GIVEN two threads where only one holds an answer backed by valid claims', () => {
+  describe('GIVEN two threads where only one holds an answer', () => {
     describe('WHEN the threads are fetched', () => {
-      test('THEN only that thread is resolved and only its canvas is loaded without formatting', async () => {
-        const { queries } = primeSupabase([
+      test('THEN only that thread is resolved and no canvas is loaded', async () => {
+        const { client } = primeSupabase([
           { data: [threadRow(), threadRow({ id: 'th-2', name: 'Second', position: 1 })] },
-          { data: [{ thread_id: 'th-2' }, { thread_id: 'th-2' }] },
-          {
-            data: [
-              canvasNodeRow({ id: 'q', thread_id: 'th-2', type: ECanvasNodeType.Question }),
-              canvasNodeRow({ id: 'p', thread_id: 'th-2', status: 'valid' }),
-              canvasNodeRow({ id: 'a', thread_id: 'th-2', is_answer: true }),
-            ],
-          },
-          {
-            data: [
-              canvasEdgeRow({ id: 'q-p', thread_id: 'th-2', source_node_id: 'q', target_node_id: 'p' }),
-              canvasEdgeRow({ id: 'p-a', thread_id: 'th-2', source_node_id: 'p', target_node_id: 'a' }),
-            ],
-          },
+          { data: [{ thread_id: 'th-2', status: null }] },
         ]);
-        const nodesFilter = vi.spyOn(queries[2]!, 'in');
-        const nodesSelect = vi.spyOn(queries[2]!, 'select');
-        const edgesFilter = vi.spyOn(queries[3]!, 'in');
 
         await expect(getThreads('ws-1')).resolves.toEqual([
           expect.objectContaining({ id: 'th-1', resolved: false }),
           expect.objectContaining({ id: 'th-2', name: 'Second', resolved: true }),
         ]);
-        expect(nodesFilter).toHaveBeenCalledExactlyOnceWith('thread_id', ['th-2']);
-        expect(nodesSelect).toHaveBeenCalledExactlyOnceWith(RESOLUTION_NODE_SELECT);
-        expect(edgesFilter).toHaveBeenCalledExactlyOnceWith('thread_id', ['th-2']);
+        expect(client.from).toHaveBeenCalledTimes(2);
       });
     });
   });
 
-  describe('GIVEN several answered threads whose canvas rows arrive interleaved', () => {
+  describe('GIVEN several answered threads whose answers carry different verdicts', () => {
     describe('WHEN the threads are fetched', () => {
-      test('THEN one node read and one edge read serve every thread and each thread is judged on its own canvas', async () => {
-        const { client } = primeSupabase([
+      test('THEN each thread is resolved unless its own answer is marked invalid', async () => {
+        primeSupabase([
           { data: [threadRow(), threadRow({ id: 'th-2' }), threadRow({ id: 'th-3' }), threadRow({ id: 'th-4' })] },
-          { data: [{ thread_id: 'th-1' }, { thread_id: 'th-2' }, { thread_id: 'th-3' }, { thread_id: 'th-1' }] },
           {
             data: [
-              canvasNodeRow({ id: 'q1', thread_id: 'th-1', type: ECanvasNodeType.Question }),
-              canvasNodeRow({ id: 'q2', thread_id: 'th-2', type: ECanvasNodeType.Question }),
-              canvasNodeRow({ id: 'q3', thread_id: 'th-3', type: ECanvasNodeType.Question }),
-              canvasNodeRow({ id: 'p1', thread_id: 'th-1', status: 'valid' }),
-              canvasNodeRow({ id: 'a2', thread_id: 'th-2', status: 'invalid', is_answer: true }),
-              canvasNodeRow({ id: 'x3', thread_id: 'th-3', status: 'invalid' }),
-              canvasNodeRow({ id: 'a1', thread_id: 'th-1', is_answer: true }),
-              canvasNodeRow({ id: 'a3', thread_id: 'th-3', is_answer: true }),
-            ],
-          },
-          {
-            data: [
-              canvasEdgeRow({ id: 'x3-a3', thread_id: 'th-3', source_node_id: 'x3', target_node_id: 'a3' }),
-              canvasEdgeRow({ id: 'q1-p1', thread_id: 'th-1', source_node_id: 'q1', target_node_id: 'p1' }),
-              canvasEdgeRow({ id: 'q2-a2', thread_id: 'th-2', source_node_id: 'q2', target_node_id: 'a2' }),
-              canvasEdgeRow({ id: 'p1-a1', thread_id: 'th-1', source_node_id: 'p1', target_node_id: 'a1' }),
-              canvasEdgeRow({ id: 'q3-x3', thread_id: 'th-3', source_node_id: 'q3', target_node_id: 'x3' }),
+              { thread_id: 'th-3', status: 'valid' },
+              { thread_id: 'th-1', status: null },
+              { thread_id: 'th-2', status: 'invalid' },
             ],
           },
         ]);
@@ -86,17 +52,16 @@ describe('getThreads', () => {
         await expect(getThreads('ws-1')).resolves.toEqual([
           expect.objectContaining({ id: 'th-1', resolved: true }),
           expect.objectContaining({ id: 'th-2', resolved: false }),
-          expect.objectContaining({ id: 'th-3', resolved: false }),
+          expect.objectContaining({ id: 'th-3', resolved: true }),
           expect.objectContaining({ id: 'th-4', resolved: false }),
         ]);
-        expect(client.from).toHaveBeenCalledTimes(4);
       });
     });
   });
 
   describe('GIVEN a workspace whose answer lookup must not carry its thread ids', () => {
     describe('WHEN the threads are fetched', () => {
-      test('THEN the answered threads are read through the workspace join without an id list', async () => {
+      test('THEN the answers and their verdicts are read through the workspace join without an id list', async () => {
         const { queries } = primeSupabase([{ data: [threadRow(), threadRow({ id: 'th-2' })] }, { data: [] }]);
         const select = vi.spyOn(queries[1]!, 'select');
         const equals = vi.spyOn(queries[1]!, 'eq');
@@ -114,103 +79,25 @@ describe('getThreads', () => {
     });
   });
 
-  describe('GIVEN more answered threads than one request may carry ids for', () => {
+  describe('GIVEN answers that span more than one page', () => {
     describe('WHEN the threads are fetched', () => {
-      test('THEN the canvas reads split into bounded requests and every thread is still judged on its own canvas', async () => {
-        const threadIds = Array.from({ length: IDS_PER_REQUEST + 1 }, (_, index) => `th-${index}`);
-        const lastId = `th-${IDS_PER_REQUEST}`;
-        const { client, queries } = primeSupabase([
-          { data: threadIds.map((id) => threadRow({ id })) },
-          { data: threadIds.map((id) => ({ thread_id: id })) },
-          {
-            data: threadIds.slice(0, IDS_PER_REQUEST).map((id, index) =>
-              canvasNodeRow({
-                id: `a-${id}`,
-                thread_id: id,
-                is_answer: true,
-                status: index === 0 ? 'invalid' : null,
-              }),
-            ),
-          },
-          { data: [canvasNodeRow({ id: `a-${lastId}`, thread_id: lastId, is_answer: true })] },
-          { data: [] },
-          { data: [] },
-        ]);
-        const nodeFilters = [vi.spyOn(queries[2]!, 'in'), vi.spyOn(queries[3]!, 'in')];
-        const edgeFilters = [vi.spyOn(queries[4]!, 'in'), vi.spyOn(queries[5]!, 'in')];
-        const chunkCalls = [[['thread_id', threadIds.slice(0, IDS_PER_REQUEST)]], [['thread_id', [lastId]]]];
+      test('THEN the answer on the second page still resolves its thread', async () => {
+        const firstPage = Array.from({ length: ROWS_PER_PAGE }, (_, index) => ({
+          thread_id: `other-${index}`,
+          status: 'invalid',
+        }));
 
-        const threads = await getThreads('ws-1');
-
-        expect(threads.filter((thread) => !thread.resolved).map((thread) => thread.id)).toEqual(['th-0']);
-        expect(client.from).toHaveBeenCalledTimes(6);
-        expect(nodeFilters.map((filter) => filter.mock.calls)).toEqual(chunkCalls);
-        expect(edgeFilters.map((filter) => filter.mock.calls)).toEqual(chunkCalls);
-      });
-    });
-  });
-
-  describe('GIVEN an answered thread whose canvas spans more than one page', () => {
-    describe('WHEN the threads are fetched', () => {
-      test('THEN the answer on the second page still resolves the thread', async () => {
-        const firstPage = [
-          canvasNodeRow({ id: 'q', type: ECanvasNodeType.Question }),
-          ...Array.from({ length: ROWS_PER_PAGE - 1 }, (_, index) => canvasNodeRow({ id: `n-${index}` })),
-        ];
-
-        primeSupabase([
-          { data: [threadRow()] },
-          { data: [{ thread_id: 'th-1' }] },
-          { data: firstPage },
-          { data: [canvasEdgeRow({ id: 'q-a', source_node_id: 'q', target_node_id: 'a' })] },
-          { data: [canvasNodeRow({ id: 'a', is_answer: true })] },
-        ]);
+        primeSupabase([{ data: [threadRow()] }, { data: firstPage }, { data: [{ thread_id: 'th-1', status: null }] }]);
 
         await expect(getThreads('ws-1')).resolves.toEqual([expect.objectContaining({ id: 'th-1', resolved: true })]);
       });
     });
   });
 
-  describe('GIVEN an answered thread whose answer was refuted', () => {
+  describe('GIVEN an answered thread whose answer is marked invalid', () => {
     describe('WHEN the threads are fetched', () => {
       test('THEN the thread is not resolved', async () => {
-        primeSupabase([
-          { data: [threadRow()] },
-          { data: [{ thread_id: 'th-1' }] },
-          {
-            data: [
-              canvasNodeRow({ id: 'q', type: ECanvasNodeType.Question }),
-              canvasNodeRow({ id: 'a', status: 'invalid', is_answer: true }),
-            ],
-          },
-          { data: [canvasEdgeRow({ id: 'q-a', source_node_id: 'q', target_node_id: 'a' })] },
-        ]);
-
-        await expect(getThreads('ws-1')).resolves.toEqual([expect.objectContaining({ id: 'th-1', resolved: false })]);
-      });
-    });
-  });
-
-  describe('GIVEN an answered thread whose answer rests on a refuted claim', () => {
-    describe('WHEN the threads are fetched', () => {
-      test('THEN the affected answer leaves the thread unresolved', async () => {
-        primeSupabase([
-          { data: [threadRow()] },
-          { data: [{ thread_id: 'th-1' }] },
-          {
-            data: [
-              canvasNodeRow({ id: 'q', type: ECanvasNodeType.Question }),
-              canvasNodeRow({ id: 'p', status: 'invalid' }),
-              canvasNodeRow({ id: 'a', is_answer: true }),
-            ],
-          },
-          {
-            data: [
-              canvasEdgeRow({ id: 'q-p', source_node_id: 'q', target_node_id: 'p' }),
-              canvasEdgeRow({ id: 'p-a', source_node_id: 'p', target_node_id: 'a' }),
-            ],
-          },
-        ]);
+        primeSupabase([{ data: [threadRow()] }, { data: [{ thread_id: 'th-1', status: 'invalid' }] }]);
 
         await expect(getThreads('ws-1')).resolves.toEqual([expect.objectContaining({ id: 'th-1', resolved: false })]);
       });
@@ -219,7 +106,7 @@ describe('getThreads', () => {
 
   describe('GIVEN threads without any answer node', () => {
     describe('WHEN the threads are fetched', () => {
-      test('THEN no thread is resolved and no canvas is loaded', async () => {
+      test('THEN no thread is resolved', async () => {
         const { client } = primeSupabase([{ data: [threadRow(), threadRow({ id: 'th-2' })] }, { data: [] }]);
 
         await expect(getThreads('ws-1')).resolves.toEqual([
@@ -258,36 +145,6 @@ describe('getThreads', () => {
         primeSupabase([{ data: [threadRow()] }, { error: new Error('answers down') }]);
 
         await expect(getThreads('ws-1')).rejects.toThrow('answers down');
-      });
-    });
-  });
-
-  describe('GIVEN a failing canvas node lookup for an answered thread', () => {
-    describe('WHEN the threads are fetched', () => {
-      test('THEN the error propagates', async () => {
-        primeSupabase([
-          { data: [threadRow()] },
-          { data: [{ thread_id: 'th-1' }] },
-          { error: new Error('nodes down') },
-          { data: [] },
-        ]);
-
-        await expect(getThreads('ws-1')).rejects.toThrow('nodes down');
-      });
-    });
-  });
-
-  describe('GIVEN a failing canvas edge lookup for an answered thread', () => {
-    describe('WHEN the threads are fetched', () => {
-      test('THEN the error propagates', async () => {
-        primeSupabase([
-          { data: [threadRow()] },
-          { data: [{ thread_id: 'th-1' }] },
-          { data: [canvasNodeRow({ is_answer: true })] },
-          { error: new Error('edges down') },
-        ]);
-
-        await expect(getThreads('ws-1')).rejects.toThrow('edges down');
       });
     });
   });

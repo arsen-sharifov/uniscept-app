@@ -72,25 +72,19 @@ describe('useThreadResolutionSync', () => {
         );
       });
 
-      test('THEN the tainted answer leaves the thread unresolved', () => {
-        expect(navItems.current[0]).toEqual(threadItem('t1'));
+      test('THEN the answer still resolves the thread, since a verdict changes no other node', () => {
+        expect(navItems.current[0]).toEqual(threadItem('t1', true));
       });
     });
 
-    describe('WHEN an edge from a refuted node to the answer is removed', () => {
+    describe('WHEN the answer itself is marked invalid', () => {
       beforeEach(() => {
-        act(() =>
-          useCanvasStore.setState({
-            threadId: 't1',
-            nodes: [canvasNode('n0', { status: 'invalid' }), canvasNode('n1', { isAnswer: true })],
-            edges: [canvasEdge('e1', 'n0', 'n1')],
-          }),
-        );
-        act(() => useCanvasStore.setState({ edges: [] }));
+        act(() => useCanvasStore.setState({ threadId: 't1', nodes: [canvasNode('n1', { isAnswer: true })] }));
+        act(() => useCanvasStore.setState({ nodes: [canvasNode('n1', { isAnswer: true, status: 'invalid' })] }));
       });
 
-      test('THEN the edge change alone resolves the thread', () => {
-        expect(navItems.current[0]).toEqual(threadItem('t1', true));
+      test('THEN the resolved mark clears', () => {
+        expect(navItems.current[0]).toEqual(threadItem('t1'));
       });
     });
 

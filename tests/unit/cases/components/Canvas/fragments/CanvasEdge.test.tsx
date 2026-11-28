@@ -12,7 +12,7 @@ const edgePath = () => document.getElementById('e1');
 const reverseOverlay = () => document.querySelector('.canvas-edge-bidi-reverse');
 
 describe('CanvasEdge', () => {
-  describe('GIVEN a one-way edge carrying the invalid tone whose stored handles differ from the sides it is drawn between', () => {
+  describe('GIVEN a one-way edge whose stored handles differ from the sides it is drawn between', () => {
     beforeEach(() => {
       render(
         <svg>
@@ -21,7 +21,7 @@ describe('CanvasEdge', () => {
               ...canvasEdge('e1', 'a', 'b'),
               sourceHandle: 'bottom',
               targetHandle: 'top',
-              data: { tone: 'invalid', bidirectional: false },
+              data: { bidirectional: false },
             })}
           />
         </svg>,
@@ -29,7 +29,7 @@ describe('CanvasEdge', () => {
     });
 
     describe('WHEN it renders', () => {
-      test('THEN the path runs between the sides with the tone arrow at the target only and no reverse overlay', () => {
+      test('THEN the path runs between the sides with the neutral arrow at the target only and no reverse overlay', () => {
         const path = getCanvasEdgePath({
           ...EDGE_GEOMETRY,
           sourceSide: 'right',
@@ -38,17 +38,17 @@ describe('CanvasEdge', () => {
         });
 
         expect(edgePath()).toHaveAttribute('d', path);
-        expect(edgePath()).toHaveAttribute('marker-end', 'url(#canvas-arrow-invalid)');
+        expect(edgePath()).toHaveAttribute('marker-end', 'url(#canvas-arrow)');
         expect(edgePath()).not.toHaveAttribute('marker-start');
         expect(reverseOverlay()).not.toBeInTheDocument();
       });
 
-      test('THEN its group names the endpoints, handles and tone for the export', () => {
+      test('THEN its group names the endpoints and handles for the export without a tone', () => {
         expect(edgeGroup()).toHaveAttribute('data-source', 'a');
         expect(edgeGroup()).toHaveAttribute('data-target', 'b');
         expect(edgeGroup()).toHaveAttribute('data-source-handle', 'bottom');
         expect(edgeGroup()).toHaveAttribute('data-target-handle', 'top');
-        expect(edgeGroup()).toHaveAttribute('data-tone', 'invalid');
+        expect(edgeGroup()).not.toHaveAttribute('data-tone');
         expect(edgeGroup()).not.toHaveAttribute('data-bidirectional');
       });
     });
@@ -58,7 +58,7 @@ describe('CanvasEdge', () => {
     beforeEach(() => {
       render(
         <svg>
-          <CanvasEdge {...edgeProps({ ...canvasEdge('e1', 'a', 'b'), data: { tone: 'valid', bidirectional: true } })} />
+          <CanvasEdge {...edgeProps({ ...canvasEdge('e1', 'a', 'b'), data: { bidirectional: true } })} />
         </svg>,
       );
     });
@@ -72,8 +72,8 @@ describe('CanvasEdge', () => {
           bidirectional: true,
         });
 
-        expect(edgePath()).toHaveAttribute('marker-start', 'url(#canvas-arrow-valid)');
-        expect(edgePath()).toHaveAttribute('marker-end', 'url(#canvas-arrow-valid)');
+        expect(edgePath()).toHaveAttribute('marker-start', 'url(#canvas-arrow)');
+        expect(edgePath()).toHaveAttribute('marker-end', 'url(#canvas-arrow)');
         expect(edgePath()).toHaveAttribute('d', path);
         expect(reverseOverlay()).toHaveAttribute('d', path);
         expect(edgeGroup()).toHaveAttribute('data-bidirectional', 'true');
@@ -116,7 +116,7 @@ describe('CanvasEdge', () => {
     });
 
     describe('WHEN it renders', () => {
-      test('THEN it falls back to the default tone and runs from the bottom to the top', () => {
+      test('THEN it runs from the bottom to the top with the neutral arrow', () => {
         expect(edgePath()).toHaveAttribute(
           'd',
           getCanvasEdgePath({
@@ -126,8 +126,7 @@ describe('CanvasEdge', () => {
             bidirectional: false,
           }),
         );
-        expect(edgePath()).toHaveAttribute('marker-end', 'url(#canvas-arrow-default)');
-        expect(edgeGroup()).toHaveAttribute('data-tone', 'default');
+        expect(edgePath()).toHaveAttribute('marker-end', 'url(#canvas-arrow)');
         expect(edgeGroup()).not.toHaveAttribute('data-source-handle');
       });
     });

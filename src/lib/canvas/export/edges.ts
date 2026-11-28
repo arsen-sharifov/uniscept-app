@@ -39,7 +39,6 @@ const renderExportEdge = (
 
   const path = svgElement('path', {
     [EXPORT_EDGE_ID_ATTRIBUTE]: edge.dataset.exportEdge ?? '',
-    'data-tone': edge.dataset.tone ?? 'default',
     d: getCanvasEdgePath({
       sourceX: source.x,
       sourceY: source.y,

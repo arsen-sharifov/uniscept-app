@@ -26,6 +26,15 @@ export enum ECanvasNodeType {
 
 export type TNodeStatus = 'valid' | 'invalid' | null;
 
+export type TNodeVerdict = Exclude<TNodeStatus, null>;
+
+export type TAnswerChange = TNodeVerdict | 'unmark';
+
+export interface IPendingAnswerChange {
+  nodeId: string;
+  change: TAnswerChange;
+}
+
 export type TNodeBandTone = 'question' | 'reference' | 'answer' | 'valid' | 'invalid' | 'affected' | 'open';
 
 export type THandleId = 'top' | 'right' | 'bottom' | 'left';
@@ -98,8 +107,6 @@ export interface ICanvasNodeData {
   editedAt?: string;
   editedBy?: string;
   isNew?: boolean;
-  eligibleHint?: boolean;
-  effectiveStatus?: TEffectiveStatus;
   [key: string]: unknown;
 }
 
@@ -145,12 +152,7 @@ export interface ICanvasHistoryState {
   edges: Edge[];
 }
 
-export type TValidationAction = 'valid' | 'answer';
-
-export type TEdgeTone = 'default' | 'valid' | 'answer' | 'invalid' | 'tainted';
-
 export interface ICanvasEdgeData extends Record<string, unknown> {
-  tone?: TEdgeTone;
   bidirectional?: boolean;
 }
 
@@ -165,8 +167,6 @@ export interface ICanvasEdgeGeometry {
   targetSide: THandleId;
   bidirectional?: boolean;
 }
-
-export type TEffectiveStatus = TNodeStatus | 'tainted' | 'tainted-valid';
 
 export interface IAlignmentGuide {
   direction: 'vertical' | 'horizontal';

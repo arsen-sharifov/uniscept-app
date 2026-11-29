@@ -34,6 +34,7 @@ export const evaluatedCanvas: ICanvasFixture = {
     createCanvasEdge('e2', 'q', 'a2'),
     createCanvasEdge('e3', 'a1', 'a3'),
     createCanvasEdge('e4', 'a2', 'a3'),
+    { ...createCanvasEdge('e5', 'a3', 'a2', 'top', 'bottom'), data: { kind: 'objection' } },
   ],
 };
 

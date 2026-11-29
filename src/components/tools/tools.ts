@@ -12,6 +12,7 @@ import {
   XCircle,
   ZoomIn,
   ZoomOut,
+  createLucideIcon,
 } from 'lucide-react';
 
 import type { TCanvasToolsTranslations, IToolGroup, IToolItem, TTextFormattingTranslations } from '@interfaces';
@@ -25,6 +26,7 @@ export enum ECanvasTool {
   ZoomOut = 'zoom-out',
   AddNode = 'add-node',
   Connect = 'connect',
+  ConnectObjection = 'connect-objection',
   Delete = 'delete',
   ValidPath = 'valid-path',
   InvalidPath = 'invalid-path',
@@ -35,6 +37,11 @@ export enum ECanvasTool {
 }
 
 const CANVAS_TOOL_VALUES = new Set<string>(Object.values(ECanvasTool));
+
+export const LineToBar = createLucideIcon('LineToBar', [
+  ['path', { d: 'M3 12h14', key: 'line' }],
+  ['path', { d: 'M19 6v12', key: 'bar' }],
+]);
 
 export const isCanvasTool = (value: string): value is ECanvasTool => CANVAS_TOOL_VALUES.has(value);
 
@@ -80,6 +87,13 @@ export const buildCanvasTools = (t: TCanvasToolsTranslations): Record<ECanvasToo
     label: t.items.connect.label,
     description: t.items.connect.description,
     shortcut: 'C',
+  },
+  [ECanvasTool.ConnectObjection]: {
+    id: ECanvasTool.ConnectObjection,
+    icon: LineToBar,
+    label: t.items.connectObjection.label,
+    description: t.items.connectObjection.description,
+    shortcut: 'O',
   },
   [ECanvasTool.Delete]: {
     id: ECanvasTool.Delete,
@@ -154,7 +168,12 @@ export const buildCanvasToolGroups = (t: TCanvasToolsTranslations): IToolGroup[]
     {
       id: 'build',
       label: t.groups.build,
-      tools: [tools[ECanvasTool.AddNode], tools[ECanvasTool.Connect], tools[ECanvasTool.Delete]],
+      tools: [
+        tools[ECanvasTool.AddNode],
+        tools[ECanvasTool.Connect],
+        tools[ECanvasTool.ConnectObjection],
+        tools[ECanvasTool.Delete],
+      ],
     },
     {
       id: 'decide',

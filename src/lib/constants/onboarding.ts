@@ -34,6 +34,7 @@ export const TOUR_ANCHORS: readonly TTourAnchor[] = [
   'toolbarUndo',
   'toolbarAddNode',
   'toolbarConnect',
+  'toolbarConnectObjection',
   'toolbarDelete',
   'toolbarValidPath',
   'toolbarInvalidPath',

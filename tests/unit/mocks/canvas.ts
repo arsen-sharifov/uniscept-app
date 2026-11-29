@@ -17,6 +17,7 @@ import {
   type ICommentEditDraft,
   type ICanvasNodeData,
   type ICanvasSnapshot,
+  type IEdgeKindLabel,
   type INodeReference,
   type IReferenceNodeData,
   type IRichTextDocument,
@@ -29,9 +30,17 @@ import {
   type TReferenceNode,
 } from '@interfaces';
 
+import { LineToBar } from '@/components/tools';
+
 import { FORMATTED_DOCUMENT, FORMATTED_TEXT, TYPED_DRAFT_DOCUMENT } from './richText';
 
 export const THREAD_ID = 'thread-1';
+
+export const OBJECTION_LABEL: IEdgeKindLabel = {
+  copyKey: 'objection',
+  icon: LineToBar,
+  className: 'text-[color:var(--objection)]',
+};
 
 export const Canvas = vi.fn(() => null);
 
@@ -79,6 +88,7 @@ export const createEdgeOp = (id: string): TCanvasOperation => ({
   target: 'node-b',
   sourceHandle: 'right',
   targetHandle: 'left',
+  kind: 'ordinary',
 });
 
 export const createCommentOp = (id: string, richText?: IRichTextDocument): TCanvasOperation => ({
@@ -167,6 +177,11 @@ export const canvasEdge = (id: string, source: string, target: string): Edge => 
   sourceHandle: 'right',
   targetHandle: 'left',
   type: 'default',
+});
+
+export const objectionEdge = (id: string, source: string, target: string): Edge => ({
+  ...canvasEdge(id, source, target),
+  data: { kind: 'objection' },
 });
 
 export const edgeProps = (edge: TCanvasEdge): EdgeProps<TCanvasEdge> =>

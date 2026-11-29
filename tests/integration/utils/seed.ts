@@ -12,6 +12,7 @@ import {
 import type {
   IIntegrationAccount,
   IIntegrationCommentAuthorshipRow,
+  IIntegrationEdgeKindRow,
   IIntegrationEdgeRow,
   IIntegrationFolderRow,
   IIntegrationInvitationRow,
@@ -490,6 +491,18 @@ export const readEdge = async (edgeId: string): Promise<IIntegrationEdgeRow | nu
     .maybeSingle<IIntegrationEdgeRow>();
 
   if (error) throw new Error(`Could not read the edge ${edgeId}: ${error.message}`);
+
+  return data;
+};
+
+export const readEdgeKind = async (edgeId: string): Promise<IIntegrationEdgeKindRow | null> => {
+  const { data, error } = await getAdminClient()
+    .from('canvas_edges')
+    .select('kind')
+    .eq('id', edgeId)
+    .maybeSingle<IIntegrationEdgeKindRow>();
+
+  if (error) throw new Error(`Could not read the kind of the edge ${edgeId}: ${error.message}`);
 
   return data;
 };

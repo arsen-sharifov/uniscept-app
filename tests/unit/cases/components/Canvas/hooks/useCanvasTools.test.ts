@@ -441,6 +441,108 @@ describe('useCanvasTools', () => {
     });
   });
 
+  describe('GIVEN an editor in the objection mode of the connect tool', () => {
+    beforeEach(() => {
+      usePermissionsStore.getState().setAccess('ws-1', 'user-1', EDIT_ACCESS);
+      useCanvasStore.getState().loadCanvas(THREAD_ID, {
+        nodes: [questionNode('q'), nodeAt('a', 0, 0), nodeAt('b', 0, 300)],
+        edges: [],
+        authors: {},
+      });
+      useCanvasStore.getState().setActiveTool(ECanvasTool.ConnectObjection);
+
+      harness = renderHook(() => ({ tools: useCanvasTools(), flow: useStoreApi() }), {
+        wrapper: ReactFlowProvider,
+      }).result;
+    });
+
+    describe('WHEN they click the objecting node and then its target', () => {
+      beforeEach(() => {
+        act(() => harness.current.tools.onNodeClick(pointerEvent(), nodeAt('a', 0, 0)));
+        act(() => harness.current.tools.onNodeClick(pointerEvent(), nodeAt('b', 0, 300)));
+      });
+
+      test('THEN an objection runs from the first node to the second', () => {
+        expect(useCanvasStore.getState().edges).toEqual([
+          expect.objectContaining({ source: 'a', target: 'b', data: { kind: 'objection' } }),
+        ]);
+      });
+    });
+
+    describe('WHEN they drag a connection between the nodes', () => {
+      beforeEach(() => {
+        act(() =>
+          harness.current.tools.onConnect({ source: 'b', target: 'a', sourceHandle: 'top', targetHandle: 'bottom' }),
+        );
+      });
+
+      test('THEN the dragged line is an objection too', () => {
+        expect(useCanvasStore.getState().edges).toEqual([
+          expect.objectContaining({ source: 'b', target: 'a', data: { kind: 'objection' } }),
+        ]);
+      });
+    });
+
+    describe('WHEN a connection candidate starts or ends at the question', () => {
+      test('THEN the question can neither object nor be objected to', () => {
+        expect(
+          harness.current.tools.isValidConnection({ source: 'q', target: 'a', sourceHandle: null, targetHandle: null }),
+        ).toBe(false);
+        expect(
+          harness.current.tools.isValidConnection({ source: 'a', target: 'q', sourceHandle: null, targetHandle: null }),
+        ).toBe(false);
+      });
+    });
+
+    describe('WHEN they click the question first', () => {
+      beforeEach(() => {
+        act(() => harness.current.tools.onNodeClick(pointerEvent(), questionNode('q')));
+      });
+
+      test('THEN no objection starts from it', () => {
+        expect(useCanvasStore.getState().pendingConnection).toBeNull();
+      });
+    });
+  });
+
+  describe('GIVEN an editor in the ordinary connect mode next to the question', () => {
+    beforeEach(() => {
+      usePermissionsStore.getState().setAccess('ws-1', 'user-1', EDIT_ACCESS);
+      useCanvasStore.getState().loadCanvas(THREAD_ID, {
+        nodes: [questionNode('q'), nodeAt('a', 0, 0)],
+        edges: [],
+        authors: {},
+      });
+      useCanvasStore.getState().setActiveTool(ECanvasTool.Connect);
+
+      harness = renderHook(() => ({ tools: useCanvasTools(), flow: useStoreApi() }), {
+        wrapper: ReactFlowProvider,
+      }).result;
+    });
+
+    describe('WHEN a connection candidate starts at the question', () => {
+      test('THEN the ordinary line is allowed', () => {
+        expect(
+          harness.current.tools.isValidConnection({ source: 'q', target: 'a', sourceHandle: null, targetHandle: null }),
+        ).toBe(true);
+      });
+    });
+
+    describe('WHEN they drag a connection from the question', () => {
+      beforeEach(() => {
+        act(() =>
+          harness.current.tools.onConnect({ source: 'q', target: 'a', sourceHandle: 'bottom', targetHandle: 'top' }),
+        );
+      });
+
+      test('THEN the dragged line is ordinary', () => {
+        expect(useCanvasStore.getState().edges).toEqual([
+          expect.objectContaining({ source: 'q', target: 'a', data: { kind: 'ordinary' } }),
+        ]);
+      });
+    });
+  });
+
   describe('GIVEN an editor with the connect tool over two distant nodes', () => {
     beforeEach(() => {
       usePermissionsStore.getState().setAccess('ws-1', 'user-1', EDIT_ACCESS);

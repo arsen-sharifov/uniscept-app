@@ -134,6 +134,7 @@ describe('history', () => {
             target: 'n1',
             sourceHandle: 'right',
             targetHandle: 'left',
+            kind: 'ordinary',
           },
         ]);
       });
@@ -360,6 +361,7 @@ describe('history', () => {
             target: 'canvas',
             sourceHandle: 'right',
             targetHandle: 'left',
+            kind: 'ordinary',
           },
         ]);
       });

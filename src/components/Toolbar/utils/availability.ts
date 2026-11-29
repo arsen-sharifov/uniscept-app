@@ -10,6 +10,7 @@ export const isToolDisabled = (toolId: string, availability: IToolAvailability):
       return !availability.canRedo;
     case ECanvasTool.AddNode:
     case ECanvasTool.Connect:
+    case ECanvasTool.ConnectObjection:
     case ECanvasTool.Delete:
     case ECanvasTool.ValidPath:
     case ECanvasTool.InvalidPath:

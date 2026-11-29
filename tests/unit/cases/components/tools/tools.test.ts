@@ -71,7 +71,10 @@ describe('buildCanvasToolGroups', () => {
         expect(groups).toEqual([
           { id: 'navigate', tools: [ECanvasTool.Select, ECanvasTool.Pan, ECanvasTool.ZoomIn, ECanvasTool.ZoomOut] },
           { id: 'history', tools: [ECanvasTool.Undo, ECanvasTool.Redo] },
-          { id: 'build', tools: [ECanvasTool.AddNode, ECanvasTool.Connect, ECanvasTool.Delete] },
+          {
+            id: 'build',
+            tools: [ECanvasTool.AddNode, ECanvasTool.Connect, ECanvasTool.ConnectObjection, ECanvasTool.Delete],
+          },
           { id: 'decide', tools: [ECanvasTool.ValidPath, ECanvasTool.InvalidPath, ECanvasTool.Answer] },
           { id: 'link', tools: [ECanvasTool.CrossReference] },
         ]);

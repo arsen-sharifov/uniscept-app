@@ -15,6 +15,7 @@ export * from './CommentsButton';
 export * from './CommentsPanelContent';
 export * from './CommentSubmitButton';
 export * from './ContextMenu';
+export * from './EdgeLabel';
 export * from './EdgeMarkers';
 export * from './ExpandToggle';
 export * from './MenuDivider';

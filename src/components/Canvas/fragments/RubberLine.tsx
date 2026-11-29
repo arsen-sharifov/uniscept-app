@@ -4,10 +4,11 @@ import { useEffect, useState } from 'react';
 
 import type { IScreenPoint } from '@interfaces';
 
-import { ECanvasTool } from '@/components/tools';
 import { useCanvasStore } from '@/lib/stores';
 
 import {
+  EDGE_KIND_BY_TOOL,
+  EDGE_KIND_STYLES,
   RUBBER_LINE_DASH_ARRAY,
   RUBBER_LINE_DOT_RADIUS,
   RUBBER_LINE_DOT_STROKE_WIDTH,
@@ -46,7 +47,10 @@ export const RubberLine = () => {
     };
   }, [pendingConnection]);
 
-  if (activeTool !== ECanvasTool.Connect || pendingConnection === null || !cursorScreen || !sourceScreen) return null;
+  const kind = EDGE_KIND_BY_TOOL[activeTool];
+  if (!kind || pendingConnection === null || !cursorScreen || !sourceScreen) return null;
+
+  const stroke = EDGE_KIND_STYLES[kind].rubberStroke;
 
   return (
     <svg aria-hidden className="pointer-events-none fixed inset-0 z-40" width="100%" height="100%">
@@ -55,7 +59,7 @@ export const RubberLine = () => {
         y1={sourceScreen.y}
         x2={cursorScreen.x}
         y2={cursorScreen.y}
-        stroke="var(--accent)"
+        stroke={stroke}
         strokeWidth={RUBBER_LINE_STROKE_WIDTH}
         strokeDasharray={RUBBER_LINE_DASH_ARRAY}
         strokeLinecap="round"
@@ -64,7 +68,7 @@ export const RubberLine = () => {
         cx={cursorScreen.x}
         cy={cursorScreen.y}
         r={RUBBER_LINE_DOT_RADIUS}
-        fill="var(--accent)"
+        fill={stroke}
         className="stroke-[color:var(--surface)]"
         strokeWidth={RUBBER_LINE_DOT_STROKE_WIDTH}
       />

@@ -1,3 +1,5 @@
+import type { TEdgeEnding, TEdgeKind } from '@interfaces';
+
 export interface IUnitExportSceneNode {
   id: string;
   x: number;
@@ -14,6 +16,11 @@ export interface IUnitExportSceneEdge {
   target: string;
   sided: boolean;
   bidirectional: boolean;
+  kind?: TEdgeKind;
+  ending?: TEdgeEnding;
+  isParallel?: boolean;
+  strokeWidth?: number;
+  label?: string;
 }
 
 export interface IUnitExportScene {

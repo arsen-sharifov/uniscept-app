@@ -336,6 +336,7 @@ const runOperation = async (operation: Exclude<TCanvasOperation, { type: 'update
         targetNodeId: operation.target,
         sourceHandle: operation.sourceHandle,
         targetHandle: operation.targetHandle,
+        kind: operation.kind,
       });
 
       return;

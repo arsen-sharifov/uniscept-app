@@ -51,6 +51,7 @@ describe('RubberLine', () => {
       });
 
       test('THEN a line runs from the center of the picked node to the cursor', () => {
+        expect(rubberLine()).toHaveAttribute('stroke', 'var(--accent)');
         expect(rubberLine()).toHaveAttribute('x1', '200');
         expect(rubberLine()).toHaveAttribute('y1', '90');
         expect(rubberLine()).toHaveAttribute('x2', '420');
@@ -79,6 +80,30 @@ describe('RubberLine', () => {
 
       test('THEN no line is drawn', () => {
         expect(rubberLine()).not.toBeInTheDocument();
+      });
+    });
+  });
+
+  describe('GIVEN the objection tool waiting for a target after picking a node on screen', () => {
+    beforeEach(() => {
+      useCanvasStore.getState().setActiveTool(ECanvasTool.ConnectObjection);
+      useCanvasStore.getState().setPendingConnection('n1');
+      render(
+        <>
+          <div className="react-flow__node" data-id="n1" />
+          <RubberLine />
+        </>,
+      );
+    });
+
+    describe('WHEN the pointer moves', () => {
+      beforeEach(() => {
+        fireEvent.mouseMove(window, { clientX: 420, clientY: 300 });
+      });
+
+      test('THEN the line and the cursor dot take the objection color', () => {
+        expect(rubberLine()).toHaveAttribute('stroke', 'var(--objection)');
+        expect(cursorDot()).toHaveAttribute('fill', 'var(--objection)');
       });
     });
   });

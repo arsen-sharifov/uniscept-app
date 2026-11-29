@@ -82,7 +82,15 @@ describe('getCanvasContent', () => {
             },
           ],
           edges: [
-            { id: 'e1', source: 'n1', target: 'n2', sourceHandle: 'right', targetHandle: 'left', type: 'default' },
+            {
+              id: 'e1',
+              source: 'n1',
+              target: 'n2',
+              sourceHandle: 'right',
+              targetHandle: 'left',
+              type: 'default',
+              data: { kind: 'ordinary' },
+            },
           ],
           authors: { 'user-1': { name: 'Arsen', avatarIcon: 'cat' } },
         });

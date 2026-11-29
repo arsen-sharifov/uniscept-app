@@ -280,6 +280,10 @@
             "label": "Connect",
             "description": "Click two nodes to wire them together."
           },
+          "connectObjection": {
+            "label": "Connect as objection",
+            "description": "Click the objecting node, then the point it speaks against. If the objection shows the point is untrue, mark the point invalid. If it is true but the point still stands, answer it with an objection of your own."
+          },
           "delete": {
             "label": "Delete",
             "description": "Click a node or edge to remove it."
@@ -309,6 +313,9 @@
             "description": "Replay the change you just undid."
           }
         }
+      },
+      "edge": {
+        "objection": "Objection"
       },
       "loadError": {
         "title": "Couldn't load this canvas",
@@ -546,9 +553,9 @@
           "title": "Direction matters",
           "body": "A link points from a node to what builds on it: from the question to its answers, from a claim to what follows from it. A verdict on one node never changes the others."
         },
-        "baseObjection": {
-          "title": "Add an objection",
-          "body": "Add a second node that argues against the first claim, and write it the same way. A canvas with only one side proves nothing."
+        "baseSecondClaim": {
+          "title": "Add a competing claim",
+          "body": "Add a second node with another claim about the question, and write it the same way. A canvas with only one side proves nothing."
         },
         "baseSecondLink": {
           "title": "Link it too",
@@ -793,6 +800,10 @@
         "toolsConnect": {
           "title": "Connect",
           "body": "Click the node the reasoning starts from, then the one it leads to. The arrow shows the direction. Key C."
+        },
+        "toolsObjection": {
+          "title": "Connect as objection",
+          "body": "Click the objecting node, then the point it speaks against. The line gets its own color, an Objection label and a bar at the end, and it changes nothing on its own. Key O."
         },
         "toolsDelete": {
           "title": "Delete",

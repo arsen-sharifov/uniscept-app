@@ -40,6 +40,7 @@ export type TTourAnchor =
   | 'toolbarUndo'
   | 'toolbarAddNode'
   | 'toolbarConnect'
+  | 'toolbarConnectObjection'
   | 'toolbarDelete'
   | 'toolbarValidPath'
   | 'toolbarInvalidPath'

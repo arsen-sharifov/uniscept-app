@@ -15,6 +15,7 @@ export const createCanvasEdge = async (input: ICreateCanvasEdgeInput): Promise<v
     target_node_id: input.targetNodeId,
     source_handle: input.sourceHandle,
     target_handle: input.targetHandle,
+    kind: input.kind,
   });
 
   if (error) throw error;

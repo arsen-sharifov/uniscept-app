@@ -11,9 +11,10 @@ import type {
   Viewport,
 } from '@xyflow/react';
 import type { LucideIcon } from 'lucide-react';
-import type { MouseEvent } from 'react';
+import type { CSSProperties, MouseEvent } from 'react';
 
 import type { ISaveState } from './canvasSync';
+import type { TTranslations } from './i18n';
 import type { TDefaultZoom } from './preferences';
 import type { TAvatarIcon } from './profile';
 import type { IRichTextDocument, IRichTextValue } from './richText';
@@ -152,8 +153,51 @@ export interface ICanvasHistoryState {
   edges: Edge[];
 }
 
+export type TEdgeKind = 'ordinary' | 'objection';
+
+export type TEdgeEnding = 'arrow' | 'bar';
+
+export interface IEdgeKindRule {
+  ending: TEdgeEnding;
+  canJoinReverse: boolean;
+  canTouchQuestion: boolean;
+}
+
+export interface IEdgeMarkerAttributes {
+  viewBox: string;
+  markerWidth: number;
+  markerHeight: number;
+  refX: number;
+  refY: number;
+  orient: string;
+  markerUnits: string;
+}
+
+export interface IEdgeEndingMarker {
+  attributes: IEdgeMarkerAttributes;
+  path: string;
+}
+
+export type TEdgeLabelCopyKey = keyof TTranslations['platform']['canvas']['edge'];
+
+export interface IEdgeKindLabel {
+  copyKey: TEdgeLabelCopyKey;
+  icon: LucideIcon;
+  className: string;
+}
+
+export interface IEdgeKindStyle {
+  stroke: string;
+  markerId: string;
+  rubberStroke: string;
+  connectionLineStyle?: CSSProperties;
+  label?: IEdgeKindLabel;
+}
+
 export interface ICanvasEdgeData extends Record<string, unknown> {
+  kind?: TEdgeKind;
   bidirectional?: boolean;
+  isParallel?: boolean;
 }
 
 export type TCanvasEdge = Edge<ICanvasEdgeData>;
@@ -166,6 +210,14 @@ export interface ICanvasEdgeGeometry {
   sourceSide: THandleId;
   targetSide: THandleId;
   bidirectional?: boolean;
+  ending?: TEdgeEnding;
+  isParallel?: boolean;
+}
+
+export interface ICanvasEdgeCurve {
+  path: string;
+  labelX: number;
+  labelY: number;
 }
 
 export interface IAlignmentGuide {
@@ -206,6 +258,7 @@ export interface ICreateCanvasEdgeInput {
   targetNodeId: string;
   sourceHandle: THandleId;
   targetHandle: THandleId;
+  kind: TEdgeKind;
 }
 
 export interface ICreateNodeCommentInput {
@@ -252,6 +305,7 @@ export interface ICanvasEdgeRow {
   target_node_id: string;
   source_handle: THandleId;
   target_handle: THandleId;
+  kind: TEdgeKind;
   created_at: string;
 }
 

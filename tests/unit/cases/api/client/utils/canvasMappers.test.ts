@@ -227,7 +227,7 @@ describe('toCanvasAuthors', () => {
 describe('rowToEdge', () => {
   describe('GIVEN an edge row', () => {
     describe('WHEN it is mapped', () => {
-      test('THEN the endpoints and handles map to the edge shape', () => {
+      test('THEN the endpoints, handles and kind map to the edge shape', () => {
         expect(rowToEdge(canvasEdgeRow())).toEqual({
           id: 'e1',
           source: 'n1',
@@ -235,7 +235,16 @@ describe('rowToEdge', () => {
           sourceHandle: 'right',
           targetHandle: 'left',
           type: 'default',
+          data: { kind: 'ordinary' },
         });
+      });
+    });
+  });
+
+  describe('GIVEN an objection row', () => {
+    describe('WHEN it is mapped', () => {
+      test('THEN the edge keeps its kind', () => {
+        expect(rowToEdge(canvasEdgeRow({ kind: 'objection' }))).toMatchObject({ data: { kind: 'objection' } });
       });
     });
   });

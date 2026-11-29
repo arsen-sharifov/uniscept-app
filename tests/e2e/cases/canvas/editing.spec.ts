@@ -141,6 +141,47 @@ test.describe('node wiring', () => {
         await expect(getEdges(page)).toHaveCount(1);
       });
     });
+
+    test.describe('WHEN the objection mode links them both ways and the page is reloaded', () => {
+      test.beforeEach(async ({ page }) => {
+        await selectTool(page, COPY.platform.canvas.tools.items.connect.label);
+        await getNode(page, 'Cause').click();
+        await getNode(page, 'Effect').click();
+        await selectTool(page, COPY.platform.canvas.tools.items.connectObjection.label);
+        await getNode(page, 'Effect').click();
+        await getNode(page, 'Cause').click();
+        await expect(getEdges(page)).toHaveCount(2);
+        await expectSaved(page);
+        await page.reload();
+        await waitForCanvas(page);
+      });
+
+      test('THEN the ordinary line and the labelled objection are still two separate lines', async ({ page }) => {
+        await expect(getEdges(page)).toHaveCount(2);
+        await expect(page.locator('[data-kind="objection"]')).toHaveCount(1);
+        await expect(page.getByText(COPY.platform.canvas.edge.objection, { exact: true })).toBeVisible();
+      });
+    });
+
+    test.describe('WHEN an objection is drawn, undone, redone and the page is reloaded', () => {
+      test.beforeEach(async ({ page }) => {
+        await selectTool(page, COPY.platform.canvas.tools.items.connectObjection.label);
+        await getNode(page, 'Effect').click();
+        await getNode(page, 'Cause').click();
+        await expect(page.locator('[data-kind="objection"]')).toHaveCount(1);
+        await selectTool(page, COPY.platform.canvas.tools.items.undo.label);
+        await expect(getEdges(page)).toHaveCount(0);
+        await selectTool(page, COPY.platform.canvas.tools.items.redo.label);
+        await expect(getEdges(page)).toHaveCount(1);
+        await expectSaved(page);
+        await page.reload();
+        await waitForCanvas(page);
+      });
+
+      test('THEN the objection is back as an objection', async ({ page }) => {
+        await expect(page.locator('[data-kind="objection"]')).toHaveCount(1);
+      });
+    });
   });
 
   test.describe('GIVEN a canvas with two connected nodes', () => {

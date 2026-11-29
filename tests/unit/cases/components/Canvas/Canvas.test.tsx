@@ -5,15 +5,15 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
 import { getCanvasContent } from '@api/client';
 import { stubAnimationFrame, stubMediaQueries, stubResizeObserver } from '@mocks/browser';
-import { THREAD_ID, canvasEdge, canvasNode } from '@mocks/canvas';
+import { THREAD_ID, canvasEdge, canvasNode, objectionEdge } from '@mocks/canvas';
 import { event } from '@mocks/events';
 import { TRANSLATIONS } from '@mocks/i18n';
 import { PRELOAD_ERROR } from '@mocks/richTextEditor';
 import { EDIT_ACCESS, READONLY_ACCESS } from '@mocks/roles';
 import { Canvas } from '@/components/Canvas';
-import { EDGE_STROKE, OPEN_COMMENTS_Z_INDEX } from '@/components/Canvas/consts';
+import { EDGE_OBJECTION_STROKE, EDGE_STROKE, OPEN_COMMENTS_Z_INDEX } from '@/components/Canvas/consts';
 import { preloadRichTextEditor } from '@/components/RichTextEditor';
-import { resetQueue } from '@/lib/canvas';
+import { PARALLEL_EDGE_INTERACTION_WIDTH, resetQueue } from '@/lib/canvas';
 import { useCanvasStore, usePermissionsStore } from '@/lib/stores';
 
 vi.mock('@api/client', () => import('@mocks/canvasApi'));
@@ -241,15 +241,96 @@ describe('Canvas', () => {
         expect(flowEdges.current).toEqual([
           expect.objectContaining({
             id: 'ab',
-            className: 'edge-bidirectional',
             style: expect.objectContaining({ stroke: EDGE_STROKE }),
-            data: { bidirectional: true },
+            data: { kind: 'ordinary', bidirectional: true, isParallel: false },
           }),
           expect.objectContaining({
             id: 'ac',
-            className: '',
             style: expect.objectContaining({ stroke: EDGE_STROKE }),
-            data: { bidirectional: false },
+            data: { kind: 'ordinary', bidirectional: false, isParallel: false },
+          }),
+        ]);
+      });
+    });
+  });
+
+  describe('GIVEN an ordinary line and an objection running the other way between two nodes', () => {
+    beforeEach(() => {
+      vi.mocked(getCanvasContent).mockResolvedValue({
+        nodes: [canvasNode('a'), canvasNode('b')],
+        edges: [canvasEdge('ab', 'a', 'b'), objectionEdge('ba', 'b', 'a')],
+        authors: {},
+      });
+      flowEdges = renderHook(useEdges, {
+        wrapper: ({ children }: { children: ReactNode }) => (
+          <ReactFlowProvider>
+            <Canvas workspaceId="ws-1" threadId={THREAD_ID} />
+            {children}
+          </ReactFlowProvider>
+        ),
+      }).result;
+    });
+
+    describe('WHEN the canvas loads', () => {
+      beforeEach(async () => {
+        await act(async () => {
+          await vi.advanceTimersByTimeAsync(0);
+        });
+      });
+
+      test('THEN they are drawn as two lines and the objection runs beside in its own color with a bar', () => {
+        expect(flowEdges.current).toEqual([
+          expect.objectContaining({
+            id: 'ab',
+            interactionWidth: PARALLEL_EDGE_INTERACTION_WIDTH,
+            data: { kind: 'ordinary', bidirectional: false, isParallel: false },
+          }),
+          expect.objectContaining({
+            id: 'ba',
+            interactionWidth: PARALLEL_EDGE_INTERACTION_WIDTH,
+            style: expect.objectContaining({ stroke: EDGE_OBJECTION_STROKE }),
+            data: { kind: 'objection', bidirectional: false, isParallel: true },
+          }),
+        ]);
+      });
+    });
+  });
+
+  describe('GIVEN two nodes that object to each other', () => {
+    beforeEach(() => {
+      vi.mocked(getCanvasContent).mockResolvedValue({
+        nodes: [canvasNode('a'), canvasNode('b')],
+        edges: [objectionEdge('ab', 'a', 'b'), objectionEdge('ba', 'b', 'a')],
+        authors: {},
+      });
+      flowEdges = renderHook(useEdges, {
+        wrapper: ({ children }: { children: ReactNode }) => (
+          <ReactFlowProvider>
+            <Canvas workspaceId="ws-1" threadId={THREAD_ID} />
+            {children}
+          </ReactFlowProvider>
+        ),
+      }).result;
+    });
+
+    describe('WHEN the canvas loads', () => {
+      beforeEach(async () => {
+        await act(async () => {
+          await vi.advanceTimersByTimeAsync(0);
+        });
+      });
+
+      test('THEN both objections are drawn apart with a bar each and never merge into one line', () => {
+        expect(flowEdges.current).toEqual([
+          expect.objectContaining({
+            id: 'ab',
+            interactionWidth: PARALLEL_EDGE_INTERACTION_WIDTH,
+            data: { kind: 'objection', bidirectional: false, isParallel: true },
+          }),
+          expect.objectContaining({
+            id: 'ba',
+            interactionWidth: PARALLEL_EDGE_INTERACTION_WIDTH,
+            data: { kind: 'objection', bidirectional: false, isParallel: true },
           }),
         ]);
       });

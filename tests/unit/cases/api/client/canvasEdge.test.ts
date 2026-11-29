@@ -9,7 +9,7 @@ vi.mock('@/lib/supabase', () => import('@mocks/supabase'));
 describe('createCanvasEdge', () => {
   describe('GIVEN a new edge input', () => {
     describe('WHEN the edge is created', () => {
-      test('THEN the payload maps to snake case columns', async () => {
+      test('THEN the payload maps to snake case columns with the kind of the line', async () => {
         const { queries } = primeSupabase([{ data: null }]);
 
         await createCanvasEdge({
@@ -19,6 +19,7 @@ describe('createCanvasEdge', () => {
           targetNodeId: 'n2',
           sourceHandle: 'right',
           targetHandle: 'left',
+          kind: 'objection',
         });
 
         expect(queries[0]!.insert).toHaveBeenCalledExactlyOnceWith({
@@ -28,6 +29,7 @@ describe('createCanvasEdge', () => {
           target_node_id: 'n2',
           source_handle: 'right',
           target_handle: 'left',
+          kind: 'objection',
         });
       });
     });
@@ -46,6 +48,7 @@ describe('createCanvasEdge', () => {
             targetNodeId: 'n2',
             sourceHandle: 'right',
             targetHandle: 'left',
+            kind: 'ordinary',
           }),
         ).rejects.toThrow('db down');
       });

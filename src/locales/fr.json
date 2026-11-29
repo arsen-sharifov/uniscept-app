@@ -280,6 +280,10 @@
             "label": "Connecter",
             "description": "Cliquez sur deux nœuds pour les relier."
           },
+          "connectObjection": {
+            "label": "Connecter comme objection",
+            "description": "Cliquez sur le nœud qui objecte, puis sur l'affirmation qu'il conteste. Si l'objection montre que l'affirmation est fausse, marquez l'affirmation invalide. Si l'objection est juste mais que l'affirmation tient toujours, répondez par votre propre objection."
+          },
           "delete": {
             "label": "Supprimer",
             "description": "Cliquez sur un nœud ou une arête pour la supprimer."
@@ -309,6 +313,9 @@
             "description": "Refaites la modification que vous venez d'annuler."
           }
         }
+      },
+      "edge": {
+        "objection": "Objection"
       },
       "loadError": {
         "title": "Impossible de charger ce canevas",
@@ -546,9 +553,9 @@
           "title": "Le sens compte",
           "body": "Un lien va d'un nœud vers ce qui se construit dessus : de la question vers ses réponses, d'une affirmation vers ce qui en découle. Le verdict d'un nœud ne change jamais les autres."
         },
-        "baseObjection": {
-          "title": "Ajoutez une objection",
-          "body": "Ajoutez un deuxième nœud qui contredit la première affirmation, et écrivez-le de la même façon. Un canevas avec un seul camp ne prouve rien."
+        "baseSecondClaim": {
+          "title": "Ajoutez une affirmation concurrente",
+          "body": "Ajoutez un deuxième nœud avec une autre affirmation sur la question, et écrivez-le de la même façon. Un canevas avec un seul camp ne prouve rien."
         },
         "baseSecondLink": {
           "title": "Reliez-le aussi",
@@ -793,6 +800,10 @@
         "toolsConnect": {
           "title": "Connecter",
           "body": "Cliquez sur le nœud d'où part le raisonnement, puis sur celui où il mène. La flèche montre le sens. Touche C."
+        },
+        "toolsObjection": {
+          "title": "Connecter comme objection",
+          "body": "Cliquez sur le nœud qui objecte, puis sur l'affirmation qu'il conteste. Le lien a sa propre couleur, l'étiquette Objection et une barre au bout, et ne change rien à lui seul. Touche O."
         },
         "toolsDelete": {
           "title": "Supprimer",

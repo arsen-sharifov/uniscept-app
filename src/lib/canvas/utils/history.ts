@@ -11,6 +11,7 @@ import {
 
 import { isSameRichText } from '@/lib/richText';
 
+import { edgeKindOf } from './edges';
 import { isHandleId } from './handles';
 import { isCanvasNodeData, isReferenceNodeData } from './status';
 
@@ -179,6 +180,7 @@ const diffEdges = (
       target: edge.target,
       sourceHandle,
       targetHandle,
+      kind: edgeKindOf(edge),
     });
   });
 };
@@ -248,7 +250,8 @@ const sameEdges = (previous: Edge[], next: Edge[]): boolean =>
       edge.source === other.source &&
       edge.target === other.target &&
       edge.sourceHandle === other.sourceHandle &&
-      edge.targetHandle === other.targetHandle
+      edge.targetHandle === other.targetHandle &&
+      edgeKindOf(edge) === edgeKindOf(other)
     );
   });
 

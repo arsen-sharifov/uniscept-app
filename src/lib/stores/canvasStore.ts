@@ -26,6 +26,7 @@ import {
   type TCanvasAuthors,
   type TCanvasNode,
   type TCanvasOperation,
+  type TEdgeKind,
   type TNodeStatus,
   type TNodeVerdict,
   type TReferenceNode,
@@ -36,7 +37,10 @@ import {
   CANVAS_HISTORY_LIMIT,
   DUPLICATE_NODE_OFFSET,
   detectPositionChanges,
+  DEFAULT_EDGE_KIND,
+  EDGE_KIND_RULES,
   diffHistoryStates,
+  edgeKindOf,
   emitCanvasOperation,
   isCanvasNodeData,
   isHandleId,
@@ -82,7 +86,7 @@ interface ICanvasStore extends ICanvasState {
   deleteNode: (id: string) => void;
   deleteEdge: (id: string) => void;
   deleteElements: (nodeIds: string[], edgeIds: string[]) => void;
-  connectNodes: (connection: Connection) => void;
+  connectNodes: (connection: Connection, kind?: TEdgeKind) => void;
   setPendingConnection: (nodeId: string | null) => void;
   setNodeStatus: (id: string, status: TNodeStatus) => void;
   setNodeAnswer: (id: string) => void;
@@ -407,7 +411,7 @@ export const useCanvasStore = create<ICanvasStore>()(
 
         deleteElements: removeElements,
 
-        connectNodes: (connection) => {
+        connectNodes: (connection, kind = DEFAULT_EDGE_KIND) => {
           const { source, target } = connection;
           const cancel = () => set({ pendingConnection: null });
 
@@ -421,10 +425,17 @@ export const useCanvasStore = create<ICanvasStore>()(
             return cancel();
           }
 
-          const { edges, threadId } = get();
+          const { nodes, edges, threadId } = get();
           if (!threadId) return cancel();
 
-          const isDuplicate = edges.some((edge) => edge.source === source && edge.target === target);
+          const hasQuestionEnd = nodes.some(
+            (node) => (node.id === source || node.id === target) && node.type === ECanvasNodeType.Question,
+          );
+          if (!EDGE_KIND_RULES[kind].canTouchQuestion && hasQuestionEnd) return cancel();
+
+          const isDuplicate = edges.some(
+            (edge) => edge.source === source && edge.target === target && edgeKindOf(edge) === kind,
+          );
           if (isDuplicate) return cancel();
 
           const id = crypto.randomUUID();
@@ -435,6 +446,7 @@ export const useCanvasStore = create<ICanvasStore>()(
             sourceHandle,
             targetHandle,
             type: 'default',
+            data: { kind },
           };
 
           set({
@@ -450,6 +462,7 @@ export const useCanvasStore = create<ICanvasStore>()(
             target,
             sourceHandle,
             targetHandle,
+            kind,
           });
         },
 

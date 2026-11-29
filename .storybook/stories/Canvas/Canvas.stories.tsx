@@ -68,7 +68,7 @@ export const EvaluatedPaths: Story = {
     docs: {
       description: {
         story:
-          'Nodes marked valid or invalid, with comments attached. Every line stays neutral: a verdict changes no other node.',
+          'Nodes marked valid or invalid, with comments attached. Every line stays neutral: a verdict changes no other node. The line in its own color with the Objection label and a bar at its end is an objection, drawn beside the ordinary line between the same two nodes.',
       },
     },
   },

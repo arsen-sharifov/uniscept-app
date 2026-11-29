@@ -26,6 +26,7 @@ export const EDGE_PATH_SELECTOR = '.react-flow__edge-path';
 export const EDITOR_PLACEHOLDER_SELECTOR = '.is-editor-empty[data-placeholder]';
 export const EXPORT_NODE_ID_ATTRIBUTE = 'data-node-id';
 export const EXPORT_EDGE_ID_ATTRIBUTE = 'data-edge-id';
+export const EXPORT_EDGE_LABEL_ATTRIBUTE = 'data-export-edge-label';
 
 export const FILENAME_FORBIDDEN_PATTERN = /[<>:"/\\|?*]/g;
 export const FILENAME_TRAILING_CHARACTERS = '. ';

@@ -228,6 +228,37 @@ describe('createCanvasSvg', () => {
     });
   });
 
+  describe('GIVEN an objection next to an ordinary line between the same two nodes', () => {
+    beforeEach(async () => {
+      root = buildExportCanvas(EXPORT_SCENES.objection);
+      image = await createCanvasSvg(root, EXPORT_THREAD_NAME);
+    });
+
+    describe('WHEN the graph is rendered to SVG', () => {
+      test('THEN the objection is a separate line that ends with a bar and carries its label', () => {
+        expect(image.svg).toContain('data-edge-id="e3"');
+        expect(image.svg).toContain(EXPORT_FIXTURE.objectionLabel);
+        expect(image.svg.match(/<marker /g)).toHaveLength(2);
+        expect(image.svg).toMatch(/data-edge-id="e3"[^>]*marker-end="url\(#bar-\d+\)"/);
+        expect(image.svg).toMatch(/data-edge-id="e1"[^>]*marker-end="url\(#arrow-\d+\)"/);
+      });
+    });
+  });
+
+  describe('GIVEN a line that is drawn thicker because it is selected', () => {
+    beforeEach(async () => {
+      root = buildExportCanvas(EXPORT_SCENES.selected);
+      image = await createCanvasSvg(root, EXPORT_THREAD_NAME);
+    });
+
+    describe('WHEN the graph is rendered to SVG', () => {
+      test('THEN the line keeps its resting width', () => {
+        expect(image.svg).toMatch(/data-edge-id="e1"[^>]*stroke-width="1.75"/);
+        expect(image.svg).not.toContain('stroke-width="2.75"');
+      });
+    });
+  });
+
   describe('GIVEN an edge that points at a node missing from the canvas', () => {
     beforeEach(() => {
       root = buildExportCanvas(EXPORT_SCENES.orphan);

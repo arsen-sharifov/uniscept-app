@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import type { ITourGeometry } from '@interfaces';
 
 import { domRect } from '@mocks/browser';
+import { TOOL_ANCHORS } from '@/components/Toolbar/consts';
 import {
   dismissOverlays,
   findAnchorElement,
@@ -113,6 +114,16 @@ describe('joinAnchors', () => {
     describe('WHEN it is joined into a key and parsed back', () => {
       test('THEN the anchors come back in the same order', () => {
         expect(parseAnchors(joinAnchors(['toolbarHelp', 'toolbar']))).toEqual(['toolbarHelp', 'toolbar']);
+      });
+    });
+  });
+
+  describe('GIVEN the anchors of every toolbar tool', () => {
+    describe('WHEN they are joined into a key and parsed back', () => {
+      test('THEN no tool anchor is dropped as unknown', () => {
+        const toolAnchors = Object.values(TOOL_ANCHORS).filter((anchor) => anchor !== undefined);
+
+        expect(parseAnchors(joinAnchors(toolAnchors))).toEqual(toolAnchors);
       });
     });
   });

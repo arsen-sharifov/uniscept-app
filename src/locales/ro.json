@@ -280,6 +280,10 @@
             "label": "Conectați",
             "description": "Click pe două noduri pentru a le lega."
           },
+          "connectObjection": {
+            "label": "Conectați ca obiecție",
+            "description": "Dați clic pe nodul care obiectează, apoi pe afirmația contestată. Dacă obiecția arată că afirmația nu este adevărată, marcați afirmația invalidă. Dacă obiecția e adevărată, dar afirmația tot rezistă, răspundeți cu o obiecție proprie."
+          },
           "delete": {
             "label": "Ștergeți",
             "description": "Click pe un nod sau o muchie pentru a o elimina."
@@ -309,6 +313,9 @@
             "description": "Reluați modificarea pe care tocmai ați anulat-o."
           }
         }
+      },
+      "edge": {
+        "objection": "Obiecție"
       },
       "loadError": {
         "title": "Pânza nu a putut fi încărcată",
@@ -546,9 +553,9 @@
           "title": "Direcția contează",
           "body": "O legătură pornește de la un nod spre ce se construiește pe el: de la întrebare spre răspunsuri, de la o afirmație spre ce decurge din ea. Verdictul unui nod nu le schimbă niciodată pe celelalte."
         },
-        "baseObjection": {
-          "title": "Adăugați o obiecție",
-          "body": "Adăugați un al doilea nod care contrazice prima afirmație și scrieți-l la fel. O pânză cu o singură parte nu dovedește nimic."
+        "baseSecondClaim": {
+          "title": "Adăugați o altă afirmație",
+          "body": "Adăugați un al doilea nod cu o altă afirmație despre întrebare și scrieți-l la fel. O pânză cu o singură parte nu dovedește nimic."
         },
         "baseSecondLink": {
           "title": "Legați-l și pe acesta",
@@ -793,6 +800,10 @@
         "toolsConnect": {
           "title": "Conectați",
           "body": "Dați clic pe nodul de la care pornește raționamentul, apoi pe cel la care duce. Săgeata arată direcția. Tasta C."
+        },
+        "toolsObjection": {
+          "title": "Conectați ca obiecție",
+          "body": "Dați clic pe nodul care obiectează, apoi pe afirmația contestată. Linia are culoarea ei, eticheta Obiecție și o bară la capăt și nu schimbă nimic de la sine. Tasta O."
         },
         "toolsDelete": {
           "title": "Ștergeți",

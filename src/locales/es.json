@@ -280,6 +280,10 @@
             "label": "Conectar",
             "description": "Haga clic en dos nodos para conectarlos."
           },
+          "connectObjection": {
+            "label": "Conectar como objeción",
+            "description": "Haga clic en el nodo que objeta y luego en la afirmación que rebate. Si la objeción muestra que la afirmación es falsa, marque la afirmación como inválida. Si la objeción es cierta pero la afirmación sigue en pie, respóndala con una objeción propia."
+          },
           "delete": {
             "label": "Eliminar",
             "description": "Haga clic en un nodo o arista para eliminarlo."
@@ -309,6 +313,9 @@
             "description": "Repita el cambio que acaba de deshacer."
           }
         }
+      },
+      "edge": {
+        "objection": "Objeción"
       },
       "loadError": {
         "title": "No se ha podido cargar este lienzo",
@@ -546,9 +553,9 @@
           "title": "La dirección importa",
           "body": "Un enlace va de un nodo a lo que se construye sobre él: de la pregunta a sus respuestas, de una afirmación a lo que se deduce de ella. El veredicto de un nodo nunca cambia los demás."
         },
-        "baseObjection": {
-          "title": "Añada una objeción",
-          "body": "Añada un segundo nodo que argumente contra la primera afirmación y escríbalo igual. Un lienzo con un solo lado no demuestra nada."
+        "baseSecondClaim": {
+          "title": "Añada otra afirmación",
+          "body": "Añada un segundo nodo con otra afirmación sobre la pregunta y escríbalo igual. Un lienzo con un solo lado no demuestra nada."
         },
         "baseSecondLink": {
           "title": "Enlácelo también",
@@ -793,6 +800,10 @@
         "toolsConnect": {
           "title": "Conectar",
           "body": "Haga clic en el nodo del que parte el razonamiento y luego en el nodo al que lleva. La flecha muestra la dirección. Tecla C."
+        },
+        "toolsObjection": {
+          "title": "Conectar como objeción",
+          "body": "Haga clic en el nodo que objeta y luego en la afirmación que rebate. La línea tiene su propio color, la etiqueta Objeción y una barra al final, y por sí sola no cambia nada. Tecla O."
         },
         "toolsDelete": {
           "title": "Eliminar",

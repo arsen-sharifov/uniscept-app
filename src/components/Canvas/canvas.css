@@ -74,24 +74,6 @@
   }
 }
 
-@keyframes edge-flow {
-  from {
-    stroke-dashoffset: 12;
-  }
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-
-@keyframes edge-flow-reverse {
-  from {
-    stroke-dashoffset: 0;
-  }
-  to {
-    stroke-dashoffset: 12;
-  }
-}
-
 .react-flow__node {
   border-radius: 0.75rem;
 }
@@ -105,21 +87,13 @@
   outline-offset: 2px;
 }
 
-.react-flow__edge-path {
-  transition: stroke 200ms ease;
+.react-flow__edge .react-flow__edge-path {
+  stroke-width: 1.75px;
+  transition: stroke-width 150ms ease;
 }
 
 .react-flow__edge:is(:hover, .selected) .react-flow__edge-path {
-  stroke-dasharray: 5 7;
-  animation: edge-flow 1.6s linear infinite;
-}
-
-.react-flow__edge.edge-bidirectional:is(:hover, .selected) .canvas-edge-bidi-reverse {
-  animation-name: edge-flow-reverse;
-}
-
-.react-flow__edge:not(:hover, .selected) .canvas-edge-bidi-reverse {
-  display: none;
+  stroke-width: 2.75px;
 }
 
 [data-canvas-tool='pan'] {
@@ -136,6 +110,7 @@
 
 [data-canvas-tool='add-node'],
 [data-canvas-tool='connect'],
+[data-canvas-tool='connect-objection'],
 [data-canvas-tool='cross-reference'] {
   cursor: crosshair;
 }
@@ -162,6 +137,7 @@
 }
 
 [data-canvas-tool='connect'] .react-flow__node,
+[data-canvas-tool='connect-objection'] .react-flow__node,
 [data-canvas-tool='cross-reference'] .react-flow__node {
   cursor: crosshair;
 }
@@ -186,6 +162,7 @@
 
 [data-canvas-tool='add-node'] .react-flow__edge,
 [data-canvas-tool='connect'] .react-flow__edge,
+[data-canvas-tool='connect-objection'] .react-flow__edge,
 [data-canvas-tool='cross-reference'] .react-flow__edge,
 [data-canvas-tool='valid-path'] .react-flow__edge,
 [data-canvas-tool='invalid-path'] .react-flow__edge,
@@ -200,12 +177,7 @@ body.canvas-middle-pan .react-flow *:not(input, textarea) {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .react-flow__edge-path {
+  .react-flow__edge .react-flow__edge-path {
     transition: none;
-  }
-
-  .react-flow__edge:is(:hover, .selected) .react-flow__edge-path {
-    stroke-dasharray: none;
-    animation: none;
   }
 }

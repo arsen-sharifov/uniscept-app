@@ -36,7 +36,7 @@ export const ReferenceNode = ({ data, selected }: NodeProps<TReferenceNode>) => 
         selected && 'shadow-[var(--shadow-card-hover)] ring-[1.5px] ring-[color:var(--selection)]',
       )}
     >
-      <NodeHandles type="target" revealClassName="group-hover/ref:!opacity-100" />
+      <NodeHandles type="source" revealClassName="group-hover/ref:!opacity-100" />
 
       <div className="flex flex-col gap-1.5 px-4 py-3">
         <NodeBand

@@ -1,10 +1,11 @@
-import { BaseEdge, type EdgeProps, Position } from '@xyflow/react';
+import { BaseEdge, EdgeLabelRenderer, type EdgeProps, Position } from '@xyflow/react';
 
 import type { TCanvasEdge } from '@interfaces';
 
-import { getCanvasEdgePath } from '@/lib/canvas';
+import { DEFAULT_EDGE_KIND, EDGE_KIND_RULES, getCanvasEdgeCurve } from '@/lib/canvas';
 
-import { EDGE_ARROW_MARKER_ID } from '../consts';
+import { EDGE_KIND_STYLES } from '../consts';
+import { EdgeLabel } from './EdgeLabel';
 
 export const CanvasEdge = ({
   id,
@@ -20,10 +21,15 @@ export const CanvasEdge = ({
   targetPosition,
   style,
   data,
+  interactionWidth,
 }: EdgeProps<TCanvasEdge>) => {
+  const kind = data?.kind ?? DEFAULT_EDGE_KIND;
   const bidirectional = data?.bidirectional === true;
+  const isParallel = data?.isParallel === true;
+  const { ending } = EDGE_KIND_RULES[kind];
+  const { markerId, label } = EDGE_KIND_STYLES[kind];
 
-  const path = getCanvasEdgePath({
+  const { path, labelX, labelY } = getCanvasEdgeCurve({
     sourceX,
     sourceY,
     targetX,
@@ -31,9 +37,9 @@ export const CanvasEdge = ({
     sourceSide: sourcePosition ?? Position.Bottom,
     targetSide: targetPosition ?? Position.Top,
     bidirectional,
+    ending,
+    isParallel,
   });
-
-  const markerRef = `url(#${EDGE_ARROW_MARKER_ID})`;
 
   return (
     <g
@@ -42,21 +48,23 @@ export const CanvasEdge = ({
       data-target={targetId}
       data-source-handle={sourceHandleId ?? sourcePosition}
       data-target-handle={targetHandleId ?? targetPosition}
+      data-kind={kind}
+      data-ending={ending}
       data-bidirectional={bidirectional || undefined}
+      data-parallel={isParallel || undefined}
     >
       <BaseEdge
         id={id}
         path={path}
-        markerStart={bidirectional ? markerRef : undefined}
-        markerEnd={markerRef}
+        markerStart={bidirectional ? `url(#${markerId})` : undefined}
+        markerEnd={`url(#${markerId})`}
         style={style}
+        interactionWidth={interactionWidth}
       />
-      {bidirectional && (
-        <path
-          d={path}
-          className="react-flow__edge-path canvas-edge-bidi-reverse"
-          style={{ ...style, fill: 'none', pointerEvents: 'none' }}
-        />
+      {label && (
+        <EdgeLabelRenderer>
+          <EdgeLabel edgeId={id} x={labelX} y={labelY} label={label} />
+        </EdgeLabelRenderer>
       )}
     </g>
   );

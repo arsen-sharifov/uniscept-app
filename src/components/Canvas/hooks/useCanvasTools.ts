@@ -1,20 +1,34 @@
 'use client';
 
-import { type EdgeMouseHandler, type IsValidConnection, type NodeMouseHandler, useReactFlow } from '@xyflow/react';
+import {
+  type EdgeMouseHandler,
+  type IsValidConnection,
+  type NodeMouseHandler,
+  type OnConnect,
+  useReactFlow,
+} from '@xyflow/react';
 import { useRouter } from 'next/navigation';
 import { type MouseEvent, useCallback } from 'react';
 
-import { ECanvasNodeType, type IUseCanvasToolsResult } from '@interfaces';
+import { ECanvasNodeType, type IUseCanvasToolsResult, type TEdgeKind } from '@interfaces';
 
 import { ECanvasTool } from '@/components/tools';
-import { findNearestHandlePair } from '@/lib/canvas';
+import { DEFAULT_EDGE_KIND, EDGE_KIND_RULES, findNearestHandlePair } from '@/lib/canvas';
 import { useCanvasStore, usePermissionsStore } from '@/lib/stores';
 import { canEditNode } from '@/lib/utils';
 
-import { ZOOM_DURATION_MS, ZOOM_MAX, ZOOM_MIN, ZOOM_STEP_FACTOR } from '../consts';
+import { EDGE_KIND_BY_TOOL, ZOOM_DURATION_MS, ZOOM_MAX, ZOOM_MIN, ZOOM_STEP_FACTOR } from '../consts';
 import { buildReferenceTargetUrl } from '../utils';
 
-const isValidConnection: IsValidConnection = (connection) => connection.source !== connection.target;
+const edgeKindFor = (tool: ECanvasTool): TEdgeKind => EDGE_KIND_BY_TOOL[tool] ?? DEFAULT_EDGE_KIND;
+
+const isQuestionNode = (id: string): boolean =>
+  useCanvasStore.getState().nodes.some((node) => node.id === id && node.type === ECanvasNodeType.Question);
+
+const isValidConnection: IsValidConnection = ({ source, target }) =>
+  source !== target &&
+  (EDGE_KIND_RULES[edgeKindFor(useCanvasStore.getState().activeTool)].canTouchQuestion ||
+    (!isQuestionNode(source) && !isQuestionNode(target)));
 
 const clampZoom = (zoom: number): number => Math.min(Math.max(zoom, ZOOM_MIN), ZOOM_MAX);
 
@@ -109,10 +123,14 @@ export const useCanvasTools = (): IUseCanvasToolsResult => {
           if (node.type === ECanvasNodeType.Canvas) store.markNodeAnswer(node.id);
           break;
 
-        case ECanvasTool.Connect: {
+        default: {
+          const kind = EDGE_KIND_BY_TOOL[activeTool];
+          if (!kind) break;
+
           const { pendingConnection, nodes } = store;
 
           if (!pendingConnection) {
+            if (!EDGE_KIND_RULES[kind].canTouchQuestion && node.type === ECanvasNodeType.Question) break;
             store.setPendingConnection(node.id);
             break;
           }
@@ -121,12 +139,15 @@ export const useCanvasTools = (): IUseCanvasToolsResult => {
           if (!sourceNode) break;
 
           const { sourceHandle, targetHandle } = findNearestHandlePair(sourceNode, node);
-          store.connectNodes({
-            source: pendingConnection,
-            target: node.id,
-            sourceHandle,
-            targetHandle,
-          });
+          store.connectNodes(
+            {
+              source: pendingConnection,
+              target: node.id,
+              sourceHandle,
+              targetHandle,
+            },
+            kind,
+          );
           break;
         }
       }
@@ -151,6 +172,11 @@ export const useCanvasTools = (): IUseCanvasToolsResult => {
     [activeTool, router],
   );
 
+  const onConnect: OnConnect = useCallback(
+    (connection) => connectNodes(connection, edgeKindFor(activeTool)),
+    [activeTool, connectNodes],
+  );
+
   const onEdgeClick: EdgeMouseHandler = useCallback(
     (event, edge) => {
       if (handleZoomTool(event)) return;
@@ -166,7 +192,7 @@ export const useCanvasTools = (): IUseCanvasToolsResult => {
     onNodeClick,
     onNodeDoubleClick,
     onEdgeClick,
-    onConnect: connectNodes,
+    onConnect,
     isValidConnection,
   };
 };

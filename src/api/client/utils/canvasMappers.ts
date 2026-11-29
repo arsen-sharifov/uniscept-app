@@ -102,4 +102,5 @@ export const rowToEdge = (row: ICanvasEdgeRow): Edge => ({
   sourceHandle: row.source_handle,
   targetHandle: row.target_handle,
   type: 'default',
+  data: { kind: row.kind },
 });

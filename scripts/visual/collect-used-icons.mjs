@@ -4,6 +4,7 @@ const SOURCE_PATTERN = 'src/**/*.{ts,tsx}';
 const LUCIDE_IMPORT_PATTERN = /import\s*\{([^}]*)\}\s*from\s*['"]lucide-react['"];?/gs;
 const BLOCK_COMMENT_PATTERN = /\/\*[\s\S]*?\*\//g;
 const ICON_MANIFEST_PATH = './.storybook/stories/Icons/product-icon-names.generated.ts';
+const LUCIDE_HELPERS = new Set(['createLucideIcon']);
 
 const collectUsedIcons = async () => {
   const lucideExports = await import('lucide-react');
@@ -15,7 +16,8 @@ const collectUsedIcons = async () => {
       .flatMap(([, imports]) => imports.split(','))
       .map((entry) => entry.replace(BLOCK_COMMENT_PATTERN, '').trim())
       .filter((entry) => entry && !entry.startsWith('type '))
-      .map((entry) => entry.split(/\s+as\s+/)[0].trim());
+      .map((entry) => entry.split(/\s+as\s+/)[0].trim())
+      .filter((importName) => !LUCIDE_HELPERS.has(importName));
   });
   const resolvedImports = [...new Set(iconImports)].map((importName) => ({
     importName,

@@ -47,6 +47,7 @@ const narrate = (copyKey: TTourStepKey, pose: TMascotPose = 'think'): ITourStep 
 const SPEAKER_TOOLS: Partial<Record<ECanvasTool, TTourAnchor>> = {
   [ECanvasTool.AddNode]: 'toolbarAddNode',
   [ECanvasTool.Connect]: 'toolbarConnect',
+  [ECanvasTool.ConnectObjection]: 'toolbarConnectObjection',
   [ECanvasTool.ValidPath]: 'toolbarValidPath',
   [ECanvasTool.InvalidPath]: 'toolbarInvalidPath',
   [ECanvasTool.Answer]: 'toolbarAnswer',
@@ -242,7 +243,7 @@ export const GUIDES: readonly IGuideDefinition[] = [
       },
       narrate('baseDirection'),
       {
-        copyKey: 'baseObjection',
+        copyKey: 'baseSecondClaim',
         anchors: ADD_NODE_ANCHORS,
         openAnchors: CANVAS_OPEN,
         placement: 'left',
@@ -331,6 +332,7 @@ export const GUIDES: readonly IGuideDefinition[] = [
       toolStep('toolsUndo', 'toolbarUndo'),
       toolStep('toolsAdd', 'toolbarAddNode'),
       toolStep('toolsConnect', 'toolbarConnect'),
+      toolStep('toolsObjection', 'toolbarConnectObjection'),
       toolStep('toolsDelete', 'toolbarDelete'),
       toolStep('toolsValid', 'toolbarValidPath'),
       toolStep('toolsInvalid', 'toolbarInvalidPath'),

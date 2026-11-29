@@ -1,14 +1,21 @@
 'use client';
 
 import { Background, ConnectionMode, type Edge, type Node, ReactFlow } from '@xyflow/react';
-import { clsx } from 'clsx';
 import { type MouseEvent as ReactMouseEvent, useCallback, useEffect, useMemo, useState } from 'react';
 
-import { ECanvasNodeType, type IAlignmentGuide, type TDefaultZoom } from '@interfaces';
+import { ECanvasNodeType, type IAlignmentGuide, type TDefaultZoom, type TEdgeKind } from '@interfaces';
 import { DEFAULT_PREFERENCES } from '@constants';
 import { useEscapeKey } from '@hooks';
 import { preloadRichTextEditor } from '@/components/RichTextEditor';
 import { ECanvasTool } from '@/components/tools';
+import {
+  DEFAULT_EDGE_KIND,
+  EDGE_KIND_RULES,
+  PARALLEL_EDGE_INTERACTION_WIDTH,
+  directionKeyOf,
+  edgeKindOf,
+  pairKeyOf,
+} from '@/lib/canvas';
 import { event } from '@/lib/events';
 import { useCanvasStore, usePermissionsStore } from '@/lib/stores';
 
@@ -18,8 +25,8 @@ import {
   BACKGROUND_VARIANT_BY_PATTERN,
   CONNECTION_RADIUS,
   DEFAULT_EDGE_OPTIONS,
-  EDGE_DEFAULT_STROKE_WIDTH,
-  EDGE_STROKE,
+  EDGE_KIND_BY_TOOL,
+  EDGE_KIND_STYLES,
   NODE_DRAG_THRESHOLD,
   OPEN_COMMENTS_Z_INDEX,
   PAN_BUTTONS_ALL,
@@ -130,27 +137,37 @@ export const Canvas = ({
   );
 
   const styledEdges = useMemo(() => {
-    const edgeDirections = new Set(edges.map((edge) => `${edge.source}->${edge.target}`));
-    const rendered = new Set<string>();
+    const kindsByPair = edges.reduce((map, edge) => {
+      const pairKey = pairKeyOf(edge);
+
+      return map.set(pairKey, new Set([...(map.get(pairKey) ?? []), edgeKindOf(edge)]));
+    }, new Map<string, Set<TEdgeKind>>());
+    const directions = new Set(edges.map((edge) => `${edgeKindOf(edge)}:${directionKeyOf(edge)}`));
+    const joined = new Set<string>();
 
     return edges.flatMap<Edge>((edge) => {
-      const pairKey = edge.source < edge.target ? `${edge.source}|${edge.target}` : `${edge.target}|${edge.source}`;
-      if (rendered.has(pairKey)) return [];
-      rendered.add(pairKey);
+      const kind = edgeKindOf(edge);
+      const { canJoinReverse } = EDGE_KIND_RULES[kind];
+      const pairKey = pairKeyOf(edge);
+      const joinKey = `${kind}:${pairKey}`;
+      if (canJoinReverse && joined.has(joinKey)) return [];
+      joined.add(joinKey);
 
-      const bidirectional = edgeDirections.has(`${edge.target}->${edge.source}`);
+      const hasReverse = directions.has(`${kind}:${directionKeyOf({ source: edge.target, target: edge.source })}`);
+      const isMixedPair = (kindsByPair.get(pairKey)?.size ?? 0) > 1;
+      const bidirectional = canJoinReverse && hasReverse;
+      const isParallel = !canJoinReverse && (isMixedPair || hasReverse);
 
       return [
         {
           ...edge,
           type: 'default',
-          className: clsx(bidirectional && 'edge-bidirectional'),
+          ...((isParallel || isMixedPair) && { interactionWidth: PARALLEL_EDGE_INTERACTION_WIDTH }),
           style: {
             ...edge.style,
-            stroke: EDGE_STROKE,
-            strokeWidth: EDGE_DEFAULT_STROKE_WIDTH,
+            stroke: EDGE_KIND_STYLES[kind].stroke,
           },
-          data: { ...edge.data, bidirectional },
+          data: { ...edge.data, kind, bidirectional, isParallel },
         },
       ];
     });
@@ -209,6 +226,7 @@ export const Canvas = ({
         onEdgeClick={onEdgeClick}
         onConnect={onConnect}
         isValidConnection={isValidConnection}
+        connectionLineStyle={EDGE_KIND_STYLES[EDGE_KIND_BY_TOOL[activeTool] ?? DEFAULT_EDGE_KIND].connectionLineStyle}
         connectionMode={ConnectionMode.Loose}
         connectionRadius={CONNECTION_RADIUS}
         minZoom={ZOOM_MIN}

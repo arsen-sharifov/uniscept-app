@@ -8,6 +8,7 @@ import {
   canvasNode,
   comment,
   commentedForeignNode,
+  objectionEdge,
   questionNode,
   referenceNode,
 } from '@mocks/canvas';
@@ -1524,6 +1525,236 @@ describe('canvasStore', () => {
         expect(useCanvasStore.getState().pendingAnswerChange).toBeNull();
         expect(storedNode('answer')).toMatchObject({ data: { status: null, isAnswer: true } });
         expect(onOperation).not.toHaveBeenCalled();
+      });
+    });
+  });
+
+  describe('GIVEN an editor with a claim linked from the question and a claim that speaks against it', () => {
+    beforeEach(() => {
+      usePermissionsStore.getState().setAccess('ws-1', 'user-1', EDIT_ACCESS);
+      useCanvasStore.getState().loadCanvas(THREAD_ID, {
+        nodes: [questionNode('q'), canvasNode('claim'), canvasNode('doubt')],
+        edges: [canvasEdge('e-q', 'q', 'claim')],
+        authors: {},
+      });
+      unsubscribers.push(subscribeCanvasOperations(onOperation));
+    });
+
+    describe('WHEN they connect the doubt to the claim as an objection', () => {
+      beforeEach(() => {
+        useCanvasStore
+          .getState()
+          .connectNodes({ source: 'doubt', target: 'claim', sourceHandle: 'top', targetHandle: 'bottom' }, 'objection');
+      });
+
+      test('THEN the objection runs from the objecting node to its target and keeps its kind', () => {
+        expect(useCanvasStore.getState().edges[1]).toMatchObject({
+          source: 'doubt',
+          target: 'claim',
+          data: { kind: 'objection' },
+        });
+        expect(onOperation).toHaveBeenCalledExactlyOnceWith(
+          expect.objectContaining({ type: 'createEdge', source: 'doubt', target: 'claim', kind: 'objection' }),
+        );
+      });
+
+      test('THEN no verdict changes', () => {
+        expect(useCanvasStore.getState().nodes.map((node) => node.data.status ?? null)).toEqual([null, null, null]);
+      });
+    });
+
+    describe('WHEN they draw an ordinary line and an objection between the same two nodes', () => {
+      beforeEach(() => {
+        useCanvasStore
+          .getState()
+          .connectNodes({ source: 'doubt', target: 'claim', sourceHandle: null, targetHandle: null });
+        useCanvasStore
+          .getState()
+          .connectNodes({ source: 'doubt', target: 'claim', sourceHandle: null, targetHandle: null }, 'objection');
+      });
+
+      test('THEN both lines exist side by side', () => {
+        expect(useCanvasStore.getState().edges.map((edge) => edge.data?.kind)).toEqual([
+          undefined,
+          'ordinary',
+          'objection',
+        ]);
+      });
+    });
+
+    describe('WHEN they draw the same objection twice', () => {
+      beforeEach(() => {
+        useCanvasStore
+          .getState()
+          .connectNodes({ source: 'doubt', target: 'claim', sourceHandle: null, targetHandle: null }, 'objection');
+        useCanvasStore
+          .getState()
+          .connectNodes({ source: 'doubt', target: 'claim', sourceHandle: null, targetHandle: null }, 'objection');
+      });
+
+      test('THEN only one objection is kept', () => {
+        expect(useCanvasStore.getState().edges).toHaveLength(2);
+      });
+    });
+
+    describe('WHEN they try to object to the question or let the question object', () => {
+      beforeEach(() => {
+        useCanvasStore
+          .getState()
+          .connectNodes({ source: 'doubt', target: 'q', sourceHandle: null, targetHandle: null }, 'objection');
+        useCanvasStore
+          .getState()
+          .connectNodes({ source: 'q', target: 'doubt', sourceHandle: null, targetHandle: null }, 'objection');
+      });
+
+      test('THEN no objection is drawn and nothing is emitted', () => {
+        expect(useCanvasStore.getState().edges).toHaveLength(1);
+        expect(onOperation).not.toHaveBeenCalled();
+      });
+    });
+
+    describe('WHEN they undo and redo an objection', () => {
+      beforeEach(() => {
+        useCanvasStore
+          .getState()
+          .connectNodes({ source: 'doubt', target: 'claim', sourceHandle: null, targetHandle: null }, 'objection');
+        useCanvasStore.getState().undo();
+        onOperation.mockClear();
+        useCanvasStore.getState().redo();
+      });
+
+      test('THEN the objection comes back as an objection', () => {
+        expect(useCanvasStore.getState().edges[1]).toMatchObject({ data: { kind: 'objection' } });
+        expect(onOperation).toHaveBeenCalledExactlyOnceWith(
+          expect.objectContaining({ type: 'createEdge', kind: 'objection' }),
+        );
+      });
+    });
+  });
+
+  describe('GIVEN an editor on an answered canvas where a valid node objects to a claim', () => {
+    beforeEach(() => {
+      usePermissionsStore.getState().setAccess('ws-1', 'user-1', EDIT_ACCESS);
+      useCanvasStore.getState().loadCanvas(THREAD_ID, {
+        nodes: [
+          canvasNode('answer', { isAnswer: true }),
+          canvasNode('claim'),
+          canvasNode('doubt', { status: 'valid', createdBy: 'user-1' }),
+        ],
+        edges: [objectionEdge('o1', 'doubt', 'claim')],
+        authors: {},
+      });
+    });
+
+    describe('WHEN they mark the objecting node invalid', () => {
+      beforeEach(() => {
+        useCanvasStore.getState().markNodeStatus('doubt', 'invalid');
+      });
+
+      test('THEN the verdict changes at once and nothing asks or changes the answer', () => {
+        expect(useCanvasStore.getState().pendingAnswerChange).toBeNull();
+        expect(useCanvasStore.getState().nodes.map((node) => [node.id, node.data.status, node.data.isAnswer])).toEqual([
+          ['answer', null, true],
+          ['claim', null, false],
+          ['doubt', 'invalid', false],
+        ]);
+      });
+    });
+
+    describe('WHEN they delete the valid objecting node', () => {
+      beforeEach(() => {
+        useCanvasStore.getState().deleteNode('doubt');
+      });
+
+      test('THEN it is gone with its line and nothing asks or changes the answer', () => {
+        expect(useCanvasStore.getState().pendingAnswerChange).toBeNull();
+        expect(useCanvasStore.getState().edges).toEqual([]);
+        expect(useCanvasStore.getState().nodes.map((node) => [node.id, node.data.isAnswer])).toEqual([
+          ['answer', true],
+          ['claim', false],
+        ]);
+      });
+    });
+
+    describe('WHEN they clear the verdict of the valid objecting node', () => {
+      beforeEach(() => {
+        useCanvasStore.getState().markNodeStatus('doubt', 'valid');
+      });
+
+      test('THEN the verdict is gone at once and nothing asks or changes the answer', () => {
+        expect(useCanvasStore.getState().pendingAnswerChange).toBeNull();
+        expect(useCanvasStore.getState().nodes.map((node) => [node.id, node.data.status, node.data.isAnswer])).toEqual([
+          ['answer', null, true],
+          ['claim', null, false],
+          ['doubt', null, false],
+        ]);
+      });
+    });
+  });
+
+  describe('GIVEN an editor with a claim and a reference to a node on another canvas', () => {
+    beforeEach(() => {
+      usePermissionsStore.getState().setAccess('ws-1', 'user-1', EDIT_ACCESS);
+      useCanvasStore.getState().loadCanvas(THREAD_ID, {
+        nodes: [canvasNode('claim'), referenceNode('ref')],
+        edges: [],
+        authors: {},
+      });
+      unsubscribers.push(subscribeCanvasOperations(onOperation));
+    });
+
+    describe('WHEN the reference objects to the claim and the claim objects back', () => {
+      beforeEach(() => {
+        useCanvasStore
+          .getState()
+          .connectNodes({ source: 'ref', target: 'claim', sourceHandle: null, targetHandle: null }, 'objection');
+        useCanvasStore
+          .getState()
+          .connectNodes({ source: 'claim', target: 'ref', sourceHandle: null, targetHandle: null }, 'objection');
+      });
+
+      test('THEN both objections are drawn and saved', () => {
+        expect(useCanvasStore.getState().edges).toEqual([
+          expect.objectContaining({ source: 'ref', target: 'claim', data: { kind: 'objection' } }),
+          expect.objectContaining({ source: 'claim', target: 'ref', data: { kind: 'objection' } }),
+        ]);
+        expect(onOperation).toHaveBeenCalledWith(
+          expect.objectContaining({ type: 'createEdge', source: 'ref', target: 'claim', kind: 'objection' }),
+        );
+        expect(onOperation).toHaveBeenCalledWith(
+          expect.objectContaining({ type: 'createEdge', source: 'claim', target: 'ref', kind: 'objection' }),
+        );
+      });
+    });
+  });
+
+  describe('GIVEN an editor with an ordinary line and an objection running the other way', () => {
+    beforeEach(() => {
+      usePermissionsStore.getState().setAccess('ws-1', 'user-1', EDIT_ACCESS);
+      useCanvasStore.getState().loadCanvas(THREAD_ID, {
+        nodes: [canvasNode('a'), canvasNode('b')],
+        edges: [canvasEdge('ab', 'a', 'b'), objectionEdge('ba', 'b', 'a')],
+        authors: {},
+      });
+    });
+
+    describe('WHEN they delete the objection', () => {
+      beforeEach(() => {
+        useCanvasStore.getState().deleteEdge('ba');
+      });
+
+      test('THEN the ordinary line stays', () => {
+        expect(useCanvasStore.getState().edges).toEqual([canvasEdge('ab', 'a', 'b')]);
+      });
+    });
+
+    describe('WHEN they delete the ordinary line', () => {
+      beforeEach(() => {
+        useCanvasStore.getState().deleteEdge('ab');
+      });
+
+      test('THEN the objection stays', () => {
+        expect(useCanvasStore.getState().edges).toEqual([objectionEdge('ba', 'b', 'a')]);
       });
     });
   });

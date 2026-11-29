@@ -26,6 +26,11 @@ export interface ICanvasExportContext {
   definitions: Map<string, string>;
 }
 
+export interface ICanvasExportEdge {
+  path: SVGPathElement;
+  labels: SVGGElement[];
+}
+
 export interface IExportCssListScan {
   parts: string[];
   current: string;

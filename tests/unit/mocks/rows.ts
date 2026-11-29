@@ -96,6 +96,7 @@ export const canvasEdgeRow = (overrides?: Partial<ICanvasEdgeRow>): ICanvasEdgeR
   target_node_id: 'n2',
   source_handle: 'right',
   target_handle: 'left',
+  kind: 'ordinary',
   created_at: '2026-01-01T00:00:00Z',
   ...overrides,
 });

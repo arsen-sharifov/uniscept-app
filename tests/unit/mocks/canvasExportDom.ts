@@ -10,6 +10,7 @@ import { DECORATION_MARKUP } from './canvasExportText';
 
 export const EXPORT_FIXTURE = {
   sourceLabel: 'Origin claim',
+  objectionLabel: 'Objection',
   draftLabel: 'Draft label',
   placeholderLabel: 'Describe the claim',
   multilineLabel: 'First line\nSecond line',
@@ -67,6 +68,21 @@ export const EXPORT_SCENES = {
   wide: { ...EXPORT_SCENE, nodes: [SOURCE_NODE, { ...TARGET_NODE, x: 20_000 }] },
   unsided: { ...EXPORT_SCENE, edges: [{ ...FORWARD_EDGE, sided: false }, RETURN_EDGE] },
   orphan: { ...EXPORT_SCENE, edges: [{ ...FORWARD_EDGE, target: 'missing' }, RETURN_EDGE] },
+  objection: {
+    ...EXPORT_SCENE,
+    edges: [
+      FORWARD_EDGE,
+      {
+        ...FORWARD_EDGE,
+        id: 'e3',
+        kind: 'objection' as const,
+        ending: 'bar' as const,
+        isParallel: true,
+        label: EXPORT_FIXTURE.objectionLabel,
+      },
+    ],
+  },
+  selected: { ...EXPORT_SCENE, edges: [{ ...FORWARD_EDGE, strokeWidth: 2.75 }] },
 };
 
 export const SAMPLED_COLOR = 'rgba(250, 250, 245, 1)';
@@ -258,19 +274,32 @@ const exportNode = ({ id, x, y, label, richLabel, editor, card = true }: IUnitEx
   );
 };
 
-const exportEdge = ({ id, source, target, sided, bidirectional }: IUnitExportSceneEdge): SVGGElement => {
+const exportEdge = ({
+  id,
+  source,
+  target,
+  sided,
+  bidirectional,
+  kind,
+  ending,
+  isParallel,
+  strokeWidth = 1.75,
+}: IUnitExportSceneEdge): SVGGElement => {
   const sides: Record<string, string> = sided ? { 'data-source-handle': 'right', 'data-target-handle': 'left' } : {};
   const edge = svgElement('g', {
     'data-export-edge': id,
     'data-source': source,
     'data-target': target,
     'data-bidirectional': String(bidirectional),
+    ...(kind && { 'data-kind': kind }),
+    ...(ending && { 'data-ending': ending }),
+    ...(isParallel && { 'data-parallel': 'true' }),
     ...sides,
   });
   edge.append(
     svgElement('path', {
       class: 'react-flow__edge-path',
-      style: `stroke: ${EXPORT_FIXTURE.edgeStroke}; stroke-width: 1.75`,
+      style: `stroke: ${EXPORT_FIXTURE.edgeStroke}; stroke-width: ${strokeWidth}`,
     }),
   );
 
@@ -280,7 +309,10 @@ const exportEdge = ({ id, source, target, sided, bidirectional }: IUnitExportSce
 export const buildExportCanvas = ({ nodes, edges }: IUnitExportScene = EXPORT_SCENE): HTMLElement => {
   const edgeLayer = svgElement('svg');
   edgeLayer.append(...edges.map(exportEdge));
-  const root = htmlElement('div', {}, [...nodes.map(exportNode), edgeLayer]);
+  const labels = edges.flatMap(({ id, label }) =>
+    label ? [htmlElement('div', { 'data-export-edge-label': id }, [label])] : [],
+  );
+  const root = htmlElement('div', {}, [...nodes.map(exportNode), edgeLayer, ...labels]);
   document.body.append(root);
   onTestFinished(() => root.remove());
 

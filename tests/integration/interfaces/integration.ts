@@ -93,6 +93,10 @@ export interface IIntegrationEdgeRow {
   target_node_id: string;
 }
 
+export interface IIntegrationEdgeKindRow {
+  kind: string;
+}
+
 export interface IIntegrationNodeCommentRow {
   node_id: string;
   text: string;

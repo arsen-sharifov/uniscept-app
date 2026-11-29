@@ -24,6 +24,7 @@ export const DENSE_DISABLED_TOOL_IDS = new Set<string>([
 export const READ_ONLY_DISABLED_TOOL_IDS = new Set<string>([
   ECanvasTool.AddNode,
   ECanvasTool.Connect,
+  ECanvasTool.ConnectObjection,
   ECanvasTool.Delete,
   ECanvasTool.ValidPath,
   ECanvasTool.InvalidPath,

@@ -4,12 +4,16 @@ import type { DateTimeFormatOptions } from 'next-intl';
 
 import type {
   ICanvasSkeletonNode,
+  IEdgeKindStyle,
   IHandlePosition,
   INodeBandStyle,
   TCanvasPattern,
+  TEdgeKind,
   TNodeBandTone,
   TVisibleSaveStatus,
 } from '@interfaces';
+
+import { ECanvasTool, LineToBar } from '@/components/tools';
 
 export const HANDLE_POSITIONS: IHandlePosition[] = [
   { id: 'top', position: Position.Top },
@@ -64,17 +68,36 @@ export const PAN_BUTTONS_MIDDLE: number[] = [MIDDLE_MOUSE_BUTTON];
 
 export const PRO_OPTIONS = { hideAttribution: true } as const;
 
-export const EDGE_DEFAULT_STROKE_WIDTH = 1.75;
-
 export const EDGE_STROKE = 'var(--text-subtle)';
+
+export const EDGE_OBJECTION_STROKE = 'var(--objection)';
 
 export const EDGE_ARROW_MARKER_ID = 'canvas-arrow';
 
+export const EDGE_BAR_MARKER_ID = 'canvas-bar';
+
+export const EDGE_KIND_BY_TOOL: Partial<Record<ECanvasTool, TEdgeKind>> = {
+  [ECanvasTool.Connect]: 'ordinary',
+  [ECanvasTool.ConnectObjection]: 'objection',
+};
+
+export const EDGE_KIND_STYLES: Record<TEdgeKind, IEdgeKindStyle> = {
+  ordinary: { stroke: EDGE_STROKE, markerId: EDGE_ARROW_MARKER_ID, rubberStroke: 'var(--accent)' },
+  objection: {
+    stroke: EDGE_OBJECTION_STROKE,
+    markerId: EDGE_BAR_MARKER_ID,
+    rubberStroke: EDGE_OBJECTION_STROKE,
+    connectionLineStyle: { stroke: EDGE_OBJECTION_STROKE },
+    label: {
+      copyKey: 'objection',
+      icon: LineToBar,
+      className: 'border-[color:var(--objection)]/35 text-[color:var(--objection)]',
+    },
+  },
+};
+
 export const DEFAULT_EDGE_OPTIONS: DefaultEdgeOptions = {
   type: 'default',
-  style: {
-    strokeWidth: EDGE_DEFAULT_STROKE_WIDTH,
-  },
 };
 
 export const ARIA_LABEL_KEY_BY_STATUS: Record<TVisibleSaveStatus, 'errorTitle' | 'offline' | 'retrying'> = {

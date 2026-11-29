@@ -1,4 +1,4 @@
-import type { IReferenceNodeData, THandleId, TNodeStatus } from './canvas';
+import type { IReferenceNodeData, TEdgeKind, THandleId, TNodeStatus } from './canvas';
 import type { IRichTextDocument } from './richText';
 
 export type TSaveStatus = 'idle' | 'saving' | 'retrying' | 'saved' | 'error' | 'offline';
@@ -69,6 +69,7 @@ interface ICreateEdgeOperation extends IThreadScoped {
   target: string;
   sourceHandle: THandleId;
   targetHandle: THandleId;
+  kind: TEdgeKind;
 }
 
 interface IDeleteEdgeOperation extends IIdScoped {

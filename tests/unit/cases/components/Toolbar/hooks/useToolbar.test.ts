@@ -59,6 +59,7 @@ describe('useToolbar', () => {
           [ECanvasTool.Redo]: true,
           [ECanvasTool.AddNode]: false,
           [ECanvasTool.Connect]: false,
+          [ECanvasTool.ConnectObjection]: false,
           [ECanvasTool.Delete]: false,
           [ECanvasTool.ValidPath]: false,
           [ECanvasTool.InvalidPath]: false,

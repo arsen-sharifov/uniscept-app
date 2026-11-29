@@ -86,6 +86,7 @@ A large change sets up new infrastructure or reworks a whole area, like a new te
 
 - Hierarchy: Workspace, Folder (optional, one level), Thread, Canvas. Each thread has exactly one canvas.
 - A canvas holds nodes joined by directional connections (edges in code). Node types: the question node (auto-created, holds the full question; `thread.name` is only a short navigation handle, never synced with it), canvas nodes (reasoning steps, one can be the answer) and reference nodes (point at a node on another canvas of the same workspace).
+- A connection is an ordinary line or an objection, drawn with Connect as objection: its own color, an Objection label and a bar at its target, with no automatic effect. The question can neither object nor be objected to.
 - Verdicts are manual: a person marks any canvas node valid, invalid or the answer at any time. The answer is a verdict of its own: marking a node as the answer replaces its verdict, and marking the answer valid or invalid or unmarking it asks first. A verdict changes no other node, and there is no Affected state. A thread is resolved while it has an answer. One answer per canvas.
 - Roles per workspace: Owner (transfer only), Member, Viewer, custom roles over six permissions.
 - Terms: Thread, never Topic. Sign In, not Login. The mascots are Nodi and Ergo.

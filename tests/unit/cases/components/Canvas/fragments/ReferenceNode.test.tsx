@@ -16,6 +16,7 @@ import {
 import { TRANSLATIONS, translate } from '@mocks/i18n';
 import { router } from '@mocks/navigation';
 import { FULL_ACCESS } from '@mocks/roles';
+import { HANDLE_POSITIONS } from '@/components/Canvas/consts';
 import { ReferenceNode } from '@/components/Canvas/fragments';
 import { useCanvasStore, usePermissionsStore } from '@/lib/stores';
 
@@ -68,6 +69,11 @@ describe('ReferenceNode', () => {
     });
 
     describe('WHEN it renders', () => {
+      test('THEN every handle can start a line from the reference as well as end one on it', () => {
+        expect(document.querySelectorAll('.react-flow__handle.source')).toHaveLength(HANDLE_POSITIONS.length);
+        expect(document.querySelectorAll('.react-flow__handle.target')).toHaveLength(0);
+      });
+
       test('THEN the source node, its workspace and thread show under the reference band', () => {
         expect(screen.getByText(TRANSLATIONS.platform.canvas.reference.badge)).toBeInTheDocument();
         expect(screen.getByText('Origin node')).toBeInTheDocument();

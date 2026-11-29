@@ -280,6 +280,10 @@
             "label": "Ligar",
             "description": "Clique em dois nós para os ligar."
           },
+          "connectObjection": {
+            "label": "Ligar como objeção",
+            "description": "Clique no nó que objeta e depois na afirmação que contesta. Se a objeção mostrar que a afirmação é falsa, marque a afirmação como inválida. Se a objeção for verdadeira mas a afirmação continuar de pé, responda com uma objeção sua."
+          },
           "delete": {
             "label": "Eliminar",
             "description": "Clique num nó ou aresta para o eliminar."
@@ -309,6 +313,9 @@
             "description": "Repita a alteração que acabou de anular."
           }
         }
+      },
+      "edge": {
+        "objection": "Objeção"
       },
       "loadError": {
         "title": "Não foi possível carregar esta tela",
@@ -546,9 +553,9 @@
           "title": "A direção importa",
           "body": "Uma ligação vai de um nó para o que se constrói sobre ele: da pergunta para as respostas, de uma afirmação para o que decorre dela. O veredicto de um nó nunca muda os outros."
         },
-        "baseObjection": {
-          "title": "Adicione uma objeção",
-          "body": "Adicione um segundo nó que argumente contra a primeira afirmação e escreva-o da mesma forma. Uma tela com um só lado não prova nada."
+        "baseSecondClaim": {
+          "title": "Adicione outra afirmação",
+          "body": "Adicione um segundo nó com outra afirmação sobre a pergunta e escreva-o da mesma forma. Uma tela com um só lado não prova nada."
         },
         "baseSecondLink": {
           "title": "Ligue-o também",
@@ -793,6 +800,10 @@
         "toolsConnect": {
           "title": "Ligar",
           "body": "Clique no nó de onde parte o raciocínio e depois naquele a que leva. A seta mostra a direção. Tecla C."
+        },
+        "toolsObjection": {
+          "title": "Ligar como objeção",
+          "body": "Clique no nó que objeta e depois na afirmação que contesta. A linha tem cor própria, a etiqueta Objeção e uma barra no fim, e sozinha não muda nada. Tecla O."
         },
         "toolsDelete": {
           "title": "Eliminar",

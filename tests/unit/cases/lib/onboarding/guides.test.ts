@@ -211,7 +211,7 @@ describe('GUIDES', () => {
           edges: [canvasEdge('e1', 'q', 'n1'), canvasEdge('e2', 'q', 'n2')],
         });
 
-        expect(doneAt('base', 'baseObjection')(pair)).toBe(true);
+        expect(doneAt('base', 'baseSecondClaim')(pair)).toBe(true);
         expect(doneAt('base', 'baseSecondLink')(pair)).toBe(true);
       });
     });
@@ -405,6 +405,7 @@ describe('GUIDES', () => {
           'toolsUndo',
           'toolsAdd',
           'toolsConnect',
+          'toolsObjection',
           'toolsDelete',
           'toolsValid',
           'toolsInvalid',

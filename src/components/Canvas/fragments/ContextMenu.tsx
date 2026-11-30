@@ -136,8 +136,20 @@ export const ContextMenu = ({ menu, onClose }: IContextMenuProps) => {
     });
   };
 
-  const renderQuestionItems = (nodeId: string, canEdit: boolean): ReactNode[] =>
-    canEdit
+  const renderCommentItems = (nodeId: string): ReactNode[] =>
+    usePermissionsStore.getState().canComment
+      ? [
+          <MenuItem
+            key="comment"
+            icon={MessageSquare}
+            label={t.platform.canvas.context.comment}
+            onClick={close(() => setOpenCommentsNodeId(nodeId))}
+          />,
+        ]
+      : [];
+
+  const renderQuestionItems = (nodeId: string, canEdit: boolean): ReactNode[] => [
+    ...(canEdit
       ? [
           <MenuItem
             key="edit-question"
@@ -146,7 +158,9 @@ export const ContextMenu = ({ menu, onClose }: IContextMenuProps) => {
             onClick={close(() => setEditingNodeId(nodeId))}
           />,
         ]
-      : [];
+      : []),
+    ...renderCommentItems(nodeId),
+  ];
 
   const renderVerdictItems = (nodeId: string, { status, isAnswer }: ICanvasNodeData): ReactNode[] => {
     const verdict = isAnswer ? null : status;
@@ -179,22 +193,10 @@ export const ContextMenu = ({ menu, onClose }: IContextMenuProps) => {
   };
 
   const renderCanvasNodeItems = (nodeId: string, data: ICanvasNodeData, canDelete: boolean): ReactNode[] => {
-    const { canEditCanvas, canComment } = usePermissionsStore.getState();
+    const { canEditCanvas } = usePermissionsStore.getState();
 
     return joinSections({
-      actions: [
-        ...(canEditCanvas ? renderVerdictItems(nodeId, data) : []),
-        ...(canComment
-          ? [
-              <MenuItem
-                key="comment"
-                icon={MessageSquare}
-                label={t.platform.canvas.context.comment}
-                onClick={close(() => setOpenCommentsNodeId(nodeId))}
-              />,
-            ]
-          : []),
-      ],
+      actions: [...(canEditCanvas ? renderVerdictItems(nodeId, data) : []), ...renderCommentItems(nodeId)],
       duplicate: canEditCanvas
         ? [
             <MenuItem

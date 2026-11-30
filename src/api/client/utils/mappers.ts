@@ -77,6 +77,8 @@ export const toComment = (row: INodeCommentRow): IComment => ({
   authorId: row.author_id ?? undefined,
   createdAt: row.created_at,
   editedAt: row.edited_at ?? undefined,
+  parentId: row.parent_id ?? undefined,
+  deletedAt: row.deleted_at ?? undefined,
 });
 
 const toNodeThreadMeta = (row: ICanvasNodeWithThreadRow): Omit<INodeReference, 'id' | 'label'> => ({

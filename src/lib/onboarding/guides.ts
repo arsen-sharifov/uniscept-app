@@ -116,7 +116,7 @@ const hasStatus = (status: 'valid' | 'invalid') => (node: Node) =>
 
 const isAnswer = (node: Node) => isCanvasNodeData(node.data) && node.data.isAnswer;
 
-const hasComment = (node: Node) => isCanvasNodeData(node.data) && node.data.comments.length > 0;
+const hasComment = (node: Node) => isCanvasNode(node) && isCanvasNodeData(node.data) && node.data.comments.length > 0;
 
 const hasWorkspace = ({ workspaceCount }: ITourSnapshot) => workspaceCount > 0;
 

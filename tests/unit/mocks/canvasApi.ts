@@ -7,6 +7,8 @@ export const createNodeComment = vi.fn();
 export const deleteCanvasEdge = vi.fn();
 export const deleteCanvasNode = vi.fn();
 export const deleteNodeComment = vi.fn();
+
+export const restoreNodeComment = vi.fn();
 export const getCanvasContent = vi.fn();
 export const getCanvasEdges = vi.fn();
 export const getCanvasNodes = vi.fn();

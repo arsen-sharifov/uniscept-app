@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest';
 
 import type { TExampleAct, TExampleNodeKey, TExampleTarget, TGuideId, TTourStepKey } from '@interfaces';
 import { EXAMPLE_NODES, GUIDE_IDS } from '@constants';
-import { canvasEdge, canvasNode, comment, questionNode, referenceNode } from '@mocks/canvas';
+import { canvasEdge, canvasNode, comment, discussedQuestionNode, questionNode, referenceNode } from '@mocks/canvas';
 import { FULL_TOUR_ACCESS, NO_TOUR_ACCESS, snapshot, withAnchors, withNodes } from '@mocks/onboarding';
 import { ECanvasTool } from '@/components/tools';
 import {
@@ -370,6 +370,12 @@ describe('GUIDES', () => {
         expect(doneAt('canvas', 'commentsWrite')(withNodes(canvasNode('n1', { comments: [comment('c1')] })))).toBe(
           true,
         );
+      });
+    });
+
+    describe('WHEN only the question holds a comment', () => {
+      test('THEN the write step still waits for a comment on a canvas node', () => {
+        expect(doneAt('canvas', 'commentsWrite')(withNodes(discussedQuestionNode('q')))).toBe(false);
       });
     });
   });

@@ -39,10 +39,15 @@ export interface IEditorKeymapBinding {
   bind: (handlers: IEditorKeymapHandlers) => void;
 }
 
+export interface IEditorPlaceholderBinding {
+  extension: Extension;
+  bind: (text?: string) => void;
+}
+
 export interface IEditorExtensionOptions {
-  placeholder?: string;
   maxLength: number;
   keymap: Extension;
+  placeholder?: Extension;
 }
 
 export interface IEditorSurfaceModel {

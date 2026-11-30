@@ -12,6 +12,7 @@ import {
 import type {
   IIntegrationAccount,
   IIntegrationCommentAuthorshipRow,
+  IIntegrationCommentReplyRow,
   IIntegrationEdgeKindRow,
   IIntegrationEdgeRow,
   IIntegrationFolderRow,
@@ -555,10 +556,15 @@ export const readPreferences = async (userId: string): Promise<IIntegrationPrefe
   return data;
 };
 
-export const seedNodeComment = async (nodeId: string, authorId: string, text: string): Promise<string> => {
+export const seedNodeComment = async (
+  nodeId: string,
+  authorId: string,
+  text: string,
+  parentId: string | null = null,
+): Promise<string> => {
   const { data, error } = await getAdminClient()
     .from('node_comments')
-    .insert({ node_id: nodeId, author_id: authorId, text })
+    .insert({ node_id: nodeId, author_id: authorId, text, parent_id: parentId })
     .select('id')
     .single<{ id: string }>();
 
@@ -575,6 +581,18 @@ export const readNodeComment = async (commentId: string): Promise<IIntegrationNo
     .maybeSingle<IIntegrationNodeCommentRow>();
 
   if (error) throw new Error(`Could not read the comment ${commentId}: ${error.message}`);
+
+  return data;
+};
+
+export const readCommentReply = async (commentId: string): Promise<IIntegrationCommentReplyRow | null> => {
+  const { data, error } = await getAdminClient()
+    .from('node_comments')
+    .select('text, parent_id, deleted_at, edited_at')
+    .eq('id', commentId)
+    .maybeSingle<IIntegrationCommentReplyRow>();
+
+  if (error) throw new Error(`Could not read the reply fields of the comment ${commentId}: ${error.message}`);
 
   return data;
 };

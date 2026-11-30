@@ -213,6 +213,94 @@ describe('history', () => {
     });
   });
 
+  describe('GIVEN a node with a comment and a reply to it', () => {
+    const replied: ICanvasHistoryState = {
+      nodes: [canvasNode('n1', { comments: [comment('c1'), comment('r1', { parentId: 'c1' })] })],
+      edges: [],
+    };
+    const empty: ICanvasHistoryState = { nodes: [canvasNode('n1', { comments: [] })], edges: [] };
+    const marked: ICanvasHistoryState = {
+      nodes: [
+        canvasNode('n1', {
+          comments: [
+            comment('c1', { text: '', deletedAt: AUTHORSHIP_TIMES.lastYear }),
+            comment('r1', { parentId: 'c1' }),
+          ],
+        }),
+      ],
+      edges: [],
+    };
+
+    describe('WHEN a step that removes both is diffed', () => {
+      beforeEach(() => {
+        operations = diffHistoryStates(replied, empty, THREAD_ID);
+      });
+
+      test('THEN the reply is deleted before the comment it answers', () => {
+        expect(operations).toEqual([
+          { type: 'deleteComment', id: 'r1' },
+          { type: 'deleteComment', id: 'c1' },
+        ]);
+      });
+    });
+
+    describe('WHEN a step that brings both back is diffed', () => {
+      beforeEach(() => {
+        operations = diffHistoryStates(empty, replied, THREAD_ID);
+      });
+
+      test('THEN the comment is created before the reply that names it', () => {
+        expect(operations).toEqual([
+          { type: 'createComment', id: 'c1', nodeId: 'n1', text: 'Comment c1' },
+          { type: 'createComment', id: 'r1', nodeId: 'n1', text: 'Comment r1', parentId: 'c1' },
+        ]);
+      });
+    });
+
+    describe('WHEN a step that leaves a deleted mark is diffed', () => {
+      beforeEach(() => {
+        operations = diffHistoryStates(replied, marked, THREAD_ID);
+      });
+
+      test('THEN the comment is deleted and the database keeps the mark for its reply', () => {
+        expect(operations).toEqual([{ type: 'deleteComment', id: 'c1' }]);
+      });
+    });
+
+    describe('WHEN a step that takes the mark back is diffed', () => {
+      beforeEach(() => {
+        operations = diffHistoryStates(marked, replied, THREAD_ID);
+      });
+
+      test('THEN the comment is restored from its kept copy', () => {
+        expect(operations).toEqual([{ type: 'restoreComment', id: 'c1', nodeId: 'n1' }]);
+      });
+    });
+
+    describe('WHEN a whole node with a mark is created again', () => {
+      beforeEach(() => {
+        operations = diffHistoryStates({ nodes: [], edges: [] }, marked, THREAD_ID);
+      });
+
+      test('THEN the mark is created without text before the reply and the database keeps its deletion', () => {
+        expect(operations.filter((operation) => operation.type === 'createComment')).toEqual([
+          { type: 'createComment', id: 'c1', nodeId: 'n1', text: '' },
+          { type: 'createComment', id: 'r1', nodeId: 'n1', text: 'Comment r1', parentId: 'c1' },
+        ]);
+      });
+    });
+
+    describe('WHEN the states with and without the mark are compared', () => {
+      beforeEach(() => {
+        isSame = isSameHistoryState(replied, marked);
+      });
+
+      test('THEN they differ', () => {
+        expect(isSame).toBe(false);
+      });
+    });
+  });
+
   describe('GIVEN a node whose label carries formatting', () => {
     describe('WHEN a step that only restyles the label is diffed', () => {
       beforeEach(() => {

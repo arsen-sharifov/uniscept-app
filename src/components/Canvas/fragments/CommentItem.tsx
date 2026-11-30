@@ -1,7 +1,7 @@
 'use client';
 
 import { clsx } from 'clsx';
-import { Pencil, Trash2 } from 'lucide-react';
+import { Pencil, Reply, Trash2 } from 'lucide-react';
 
 import type { IComment, IRichTextDocument, IRichTextValue } from '@interfaces';
 import { useReturnFocus } from '@hooks';
@@ -14,6 +14,7 @@ import { CommentEditor } from './CommentEditor';
 
 interface ICommentItemProps {
   comment: IComment;
+  isReply: boolean;
   canManage: boolean;
   isEditing: boolean;
   draft?: IRichTextDocument;
@@ -22,10 +23,12 @@ interface ICommentItemProps {
   onCancelEdit: () => void;
   onSave: (value: IRichTextValue) => void;
   onDelete: () => void;
+  onReply?: () => void;
 }
 
 export const CommentItem = ({
   comment,
+  isReply,
   canManage,
   isEditing,
   draft,
@@ -34,53 +37,85 @@ export const CommentItem = ({
   onCancelEdit,
   onSave,
   onDelete,
+  onReply,
 }: ICommentItemProps) => {
   const t = useTranslations();
 
   useReturnFocus(isEditing);
 
+  const isDeleted = comment.deletedAt !== undefined;
+  const canChange = canManage && !isDeleted;
+  const hasActions = canChange || onReply !== undefined;
+
   return (
     <article
       className={clsx(
-        'group/comment relative flex flex-col gap-1.5 rounded-lg bg-[color:var(--surface-elevated)] px-3 py-2.5 text-[12.5px] leading-[18px] text-[color:var(--text)] ring-1 transition-shadow duration-150 ring-inset motion-reduce:transition-none',
-        isEditing ? 'ring-[color:var(--border-active)]' : 'ring-[color:var(--border)]',
-        canManage &&
-          !isEditing &&
-          'hover:ring-[color:var(--border-strong)] has-focus-visible:ring-[color:var(--border-strong)]',
+        'group/comment flex flex-col gap-1',
+        isReply ? 'text-[12px] leading-[17px]' : 'text-[12.5px] leading-[18px]',
+        isDeleted ? 'text-[color:var(--text-muted)]' : 'text-[color:var(--text)]',
       )}
     >
-      <AuthorStamp
-        placement="comment"
-        authorId={comment.authorId}
-        createdAt={comment.createdAt}
-        editedAt={comment.editedAt}
-      />
+      <div className="flex min-h-4 items-center gap-1">
+        {isDeleted ? (
+          <div className="flex min-w-0 flex-1 items-center gap-1.5 font-grotesk">
+            <span
+              aria-hidden
+              className="h-4 w-4 shrink-0 rounded-full border border-dashed border-[color:var(--border-strong)]"
+            />
+            <p className="italic">{t.platform.canvas.comments.deleted}</p>
+          </div>
+        ) : (
+          <AuthorStamp
+            placement="comment"
+            authorId={comment.authorId}
+            createdAt={comment.createdAt}
+            editedAt={comment.editedAt}
+            className="flex-1"
+          />
+        )}
 
-      {canManage && (
-        <div
-          className={clsx(
-            'absolute -top-2.5 right-2 z-10 flex items-center rounded-md bg-[color:var(--surface-elevated)] shadow-[var(--shadow-pip)] ring-1 ring-[color:var(--border)] transition-opacity duration-150 motion-reduce:transition-none',
-            isEditing ? 'invisible' : 'opacity-0 group-hover/comment:opacity-100 has-focus-visible:opacity-100',
-          )}
-        >
-          <CommentAction icon={Pencil} label={t.platform.canvas.comments.editAriaLabel} onClick={onEdit} />
-          <CommentAction icon={Trash2} label={t.platform.canvas.comments.deleteAriaLabel} onClick={onDelete} danger />
+        {hasActions && (
+          <div
+            className={clsx(
+              '-my-0.5 flex max-w-0 shrink-0 items-center overflow-hidden opacity-0 transition-opacity duration-150 motion-reduce:transition-none',
+              isEditing
+                ? 'invisible'
+                : 'group-hover/comment:max-w-none group-hover/comment:overflow-visible group-hover/comment:opacity-100 has-focus-visible:max-w-none has-focus-visible:overflow-visible has-focus-visible:opacity-100',
+            )}
+          >
+            {onReply && <CommentAction icon={Reply} label={t.platform.canvas.comments.reply} onClick={onReply} />}
+            {canChange && (
+              <>
+                <CommentAction icon={Pencil} label={t.platform.canvas.comments.editAriaLabel} onClick={onEdit} />
+                <CommentAction
+                  icon={Trash2}
+                  label={t.platform.canvas.comments.deleteAriaLabel}
+                  onClick={onDelete}
+                  danger
+                />
+              </>
+            )}
+          </div>
+        )}
+      </div>
+
+      {!isDeleted && isEditing && (
+        <div className="ml-5.5 rounded-lg bg-[color:var(--surface-elevated)] px-2 py-1 ring-1 ring-[color:var(--border-active)] ring-inset">
+          <CommentEditor
+            comment={comment}
+            draft={draft}
+            onDraftChange={onDraftChange}
+            onSave={onSave}
+            onCancel={onCancelEdit}
+          />
         </div>
       )}
 
-      {isEditing ? (
-        <CommentEditor
-          comment={comment}
-          draft={draft}
-          onDraftChange={onDraftChange}
-          onSave={onSave}
-          onCancel={onCancelEdit}
-        />
-      ) : (
+      {!isDeleted && !isEditing && (
         <RichText
           text={comment.text}
           document={comment.richText}
-          className="min-w-0 font-grotesk break-words whitespace-pre-wrap"
+          className="min-w-0 pl-5.5 font-grotesk break-words whitespace-pre-wrap"
         />
       )}
     </article>

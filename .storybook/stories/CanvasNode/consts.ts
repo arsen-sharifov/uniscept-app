@@ -73,6 +73,21 @@ export const withCommentsNode: TCanvasNode = createCanvasNode(
   ],
 );
 
+export const withRepliesNode: TCanvasNode = createCanvasNode(
+  SB_NODE_ID,
+  0,
+  0,
+  'Should canvas evaluation be voting-based?',
+  null,
+  [
+    createComment('c1', 'Voting distributes responsibility across all canvas members.', STORYBOOK_OTHER_AUTHOR_ID),
+    { ...createComment('c2', ''), deletedAt: STORYBOOK_EDITED_AT },
+    { ...createComment('r1', 'Only if the quorum rules are clear.'), parentId: 'c1' },
+    { ...createComment('r2', 'Agreed, otherwise small teams stall.', STORYBOOK_OTHER_AUTHOR_ID), parentId: 'c1' },
+    { ...createComment('r3', 'The timeline is still worth a look.', STORYBOOK_OTHER_AUTHOR_ID), parentId: 'c2' },
+  ],
+);
+
 export const FORMATTED_LABEL_DOCUMENT: IRichTextDocument = {
   type: 'doc',
   content: [

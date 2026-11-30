@@ -357,7 +357,13 @@
         "editAriaLabel": "Редагувати коментар",
         "editorAriaLabel": "Текст коментаря",
         "saveEdit": "Зберегти зміни",
-        "cancelEdit": "Скасувати редагування"
+        "cancelEdit": "Скасувати редагування",
+        "reply": "Відповісти",
+        "replyPlaceholder": "Напишіть відповідь…",
+        "cancelReply": "Скасувати відповідь",
+        "showReplies": "{count, plural, one {# відповідь} few {# відповіді} many {# відповідей} other {# відповіді}}",
+        "hideReplies": "Сховати відповіді",
+        "deleted": "Коментар видалено"
       },
       "authorship": {
         "justNow": "щойно",

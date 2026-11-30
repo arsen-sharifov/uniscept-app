@@ -15,12 +15,16 @@ import { edgeKindOf } from './edges';
 import { isHandleId } from './handles';
 import { isCanvasNodeData, isReferenceNodeData } from './status';
 
-export const toCreateCommentOperation = ({ id, text, richText }: IComment, nodeId: string): TCanvasOperation => ({
+export const toCreateCommentOperation = (
+  { id, text, richText, parentId }: IComment,
+  nodeId: string,
+): TCanvasOperation => ({
   type: 'createComment',
   id,
   nodeId,
   text,
   ...(richText && { richText }),
+  ...(parentId && { parentId }),
 });
 
 export const toUpdateCommentOperation = (
@@ -133,15 +137,30 @@ const diffNodeUpdates = (
     const previousComments = new Map(previousNode.data.comments.map((comment) => [comment.id, comment]));
     const nextCommentIds = new Set(nextNode.data.comments.map((comment) => comment.id));
 
-    previousNode.data.comments.forEach((comment) => {
-      if (nextCommentIds.has(comment.id)) return;
-      operations.push({ type: 'deleteComment', id: comment.id });
-    });
+    const removedComments = previousNode.data.comments.filter((comment) => !nextCommentIds.has(comment.id));
+    const removedReplies = removedComments.filter((comment) => comment.parentId !== undefined);
+    const removedTopLevel = removedComments.filter((comment) => comment.parentId === undefined);
+
+    [...removedReplies, ...removedTopLevel].forEach((comment) =>
+      operations.push({ type: 'deleteComment', id: comment.id }),
+    );
 
     nextNode.data.comments.forEach((comment) => {
       const previousComment = previousComments.get(comment.id);
       if (!previousComment) {
         operations.push(toCreateCommentOperation(comment, id));
+
+        return;
+      }
+
+      if (comment.deletedAt && !previousComment.deletedAt) {
+        operations.push({ type: 'deleteComment', id: comment.id });
+
+        return;
+      }
+
+      if (!comment.deletedAt && previousComment.deletedAt) {
+        operations.push({ type: 'restoreComment', id: comment.id, nodeId: id });
 
         return;
       }
@@ -212,7 +231,12 @@ const sameComments = (previous: IComment[], next: IComment[]): boolean =>
   previous.every((comment, index) => {
     const other = next[index];
 
-    return comment.id === other?.id && comment.text === other.text && isSameRichText(comment.richText, other.richText);
+    return (
+      comment.id === other?.id &&
+      comment.text === other.text &&
+      comment.deletedAt === other.deletedAt &&
+      isSameRichText(comment.richText, other.richText)
+    );
   });
 
 const sameNodeContent = (previous: Node, next: Node): boolean => {

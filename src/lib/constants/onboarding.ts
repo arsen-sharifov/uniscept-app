@@ -75,6 +75,7 @@ export const TOUR_ANCHOR_SELECTORS: Partial<Record<TTourAnchor, string>> = {
   canvasNodeUnmarked: '[data-tour="canvasNode"][data-tour-state="unmarked"]',
   canvasNodeValid: '[data-tour="canvasNode"][data-tour-state="valid"]',
   canvasNodeLoose: '[data-tour="canvasNode"][data-tour-linked="false"]',
+  canvasNodeComments: '[data-tour="canvasNode"] [data-tour="canvasNodeComments"]',
 };
 
 export const ANCHOR_SEPARATOR = '|';

@@ -18,7 +18,7 @@ import { fromPlainText, parseRichText, toRichTextValue } from '@/lib/richText';
 import { isTypingTarget } from '@/lib/utils';
 
 import { FOCUS_OPTIONS, TOOLBAR_POSITION } from '../consts';
-import { createEditorExtensions, createKeymapBinding, createToolbarTracker } from '../utils';
+import { createEditorExtensions, createKeymapBinding, createPlaceholderBinding, createToolbarTracker } from '../utils';
 
 const readDocument = (editor: Editor): IRichTextDocument => parseRichText(editor.getJSON()) ?? fromPlainText('');
 
@@ -41,7 +41,10 @@ export const useEditorSurface = ({
   const [menuHost, setMenuHost] = useState<HTMLDivElement | null>(null);
   const [toolbarMode, setToolbarMode] = useState<TFormattingToolbarMode>('format');
   const [keymap] = useState(createKeymapBinding);
-  const [extensions] = useState(() => createEditorExtensions({ placeholder, maxLength, keymap: keymap.extension }));
+  const [placeholderBinding] = useState(() => createPlaceholderBinding(placeholder));
+  const [extensions] = useState(() =>
+    createEditorExtensions({ maxLength, keymap: keymap.extension, placeholder: placeholderBinding.extension }),
+  );
   const [content] = useState(() => document ?? fromPlainText(text));
   const [toolbarKey] = useState(() => new PluginKey('richTextToolbar'));
   const [toolbarTracker] = useState(() => createToolbarTracker(toolbarKey));
@@ -135,6 +138,11 @@ export const useEditorSurface = ({
   );
 
   useEffect(() => toolbarTracker.stop, [toolbarTracker]);
+
+  useEffect(() => {
+    placeholderBinding.bind(placeholder);
+    if (editor.isInitialized) editor.view.updateState(editor.state);
+  }, [editor, placeholder, placeholderBinding]);
 
   useEffect(() => {
     if (!autoFocus) return;

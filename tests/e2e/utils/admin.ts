@@ -193,6 +193,12 @@ export const seedNodes = async (threadId: string, createdBy: string, seeds: IE2E
   return data.map((row) => row.id);
 };
 
+export const seedNodeComment = async (nodeId: string, authorId: string, text: string): Promise<void> => {
+  const { error } = await getAdminClient().from('node_comments').insert({ node_id: nodeId, author_id: authorId, text });
+
+  if (error) throw new Error(`Could not seed a comment on ${nodeId}: ${error.message}`);
+};
+
 export const seedReferenceNode = async (
   threadId: string,
   createdBy: string,

@@ -3,6 +3,7 @@ import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { QuestionNode } from '@/components';
 
 import {
+  commentedQuestion,
   defaultQuestion,
   editingQuestion,
   longQuestion,
@@ -61,6 +62,19 @@ export const Default: Story = {
   },
   decorators: [withCanvasStore({ nodes: [defaultQuestion] })],
   render: () => <SingleNodeFlow node={defaultQuestion} />,
+};
+
+export const WithComments: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'The question takes comments like any canvas node: the comment button sits at the end of the QUESTION row and opens the same popover beside the frame, here with one discussion and its folded reply.',
+      },
+    },
+  },
+  decorators: [withCanvasStore({ nodes: [commentedQuestion], openCommentsNodeId: SB_QUESTION_ID })],
+  render: () => <SingleNodeFlow node={commentedQuestion} />,
 };
 
 export const Placeholder: Story = {

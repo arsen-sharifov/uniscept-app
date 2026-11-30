@@ -139,6 +139,21 @@ describe('toComment', () => {
     });
   });
 
+  describe('GIVEN a reply row and a deleted comment row', () => {
+    describe('WHEN they are mapped', () => {
+      test('THEN the reply names the comment it answers and the deleted one keeps its deletion time', () => {
+        expect(toComment(nodeCommentRow({ parent_id: 'c-0' }))).toMatchObject({
+          parentId: 'c-0',
+          deletedAt: undefined,
+        });
+        expect(toComment(nodeCommentRow({ text: '', deleted_at: '2026-01-03T00:00:00Z' }))).toMatchObject({
+          parentId: undefined,
+          deletedAt: '2026-01-03T00:00:00Z',
+        });
+      });
+    });
+  });
+
   describe('GIVEN a comment row with stored formatting', () => {
     describe('WHEN it is mapped', () => {
       test('THEN the formatting is carried over', () => {

@@ -8,6 +8,7 @@ import {
   deleteCanvasEdge,
   deleteCanvasNode,
   deleteNodeComment,
+  restoreNodeComment,
   updateCanvasNodeAnswer,
   updateCanvasNodeLabel,
   updateCanvasNodePositions,
@@ -17,6 +18,8 @@ import {
 import {
   THREAD_ID,
   createCommentOp,
+  createReplyOp,
+  restoreCommentOp,
   createEdgeOp,
   createNodeOp,
   createReferenceNodeOp,
@@ -1135,6 +1138,70 @@ describe('queue', () => {
     });
   });
 
+  describe('GIVEN a comment and a reply to it created in the pending batch', () => {
+    beforeEach(() => {
+      enqueueOperation(createCommentOp('c1'));
+      enqueueOperation(createReplyOp('r1', 'c1'));
+    });
+
+    describe('WHEN the comment is deleted before the flush', () => {
+      beforeEach(async () => {
+        enqueueOperation(deleteCommentOp('c1'));
+        await vi.advanceTimersByTimeAsync(FLUSH_DEBOUNCE_MS);
+      });
+
+      test('THEN both are created and the deletion follows, so the reply keeps the comment it answers', () => {
+        expect(vi.mocked(createNodeComment).mock.calls.map(([input]) => [input.id, input.parentId])).toEqual([
+          ['c1', undefined],
+          ['r1', 'c1'],
+        ]);
+        expect(deleteNodeComment).toHaveBeenCalledExactlyOnceWith('c1');
+        expect(vi.mocked(deleteNodeComment).mock.invocationCallOrder[0]).toBeGreaterThan(
+          vi.mocked(createNodeComment).mock.invocationCallOrder[1]!,
+        );
+      });
+    });
+  });
+
+  describe('GIVEN a comment and a reply whose creates are parked in failed operations', () => {
+    beforeEach(async () => {
+      vi.mocked(createNodeComment).mockRejectedValue(new Error('save failed'));
+      enqueueOperation(createCommentOp('c1'));
+      await vi.advanceTimersByTimeAsync(FLUSH_DEBOUNCE_MS);
+      await vi.advanceTimersByTimeAsync(TOTAL_RETRY_BACKOFF_MS);
+      enqueueOperation(createReplyOp('r1', 'c1'));
+      vi.mocked(createNodeComment).mockReset();
+    });
+
+    describe('WHEN the comment is deleted and the failed operations are retried', () => {
+      beforeEach(async () => {
+        enqueueOperation(deleteCommentOp('c1'));
+        retryFailed();
+        await vi.advanceTimersByTimeAsync(FLUSH_DEBOUNCE_MS);
+      });
+
+      test('THEN the deletion waits behind both creates, so the reply keeps the comment it answers', () => {
+        expect(vi.mocked(createNodeComment).mock.calls.map(([input]) => input.id)).toEqual(['c1', 'r1']);
+        expect(vi.mocked(deleteNodeComment).mock.invocationCallOrder[0]).toBeGreaterThan(
+          vi.mocked(createNodeComment).mock.invocationCallOrder[1]!,
+        );
+      });
+    });
+  });
+
+  describe('GIVEN a comment deleted earlier while it had a reply', () => {
+    describe('WHEN its deletion is undone', () => {
+      beforeEach(async () => {
+        enqueueOperation(restoreCommentOp('c1'));
+        await vi.advanceTimersByTimeAsync(FLUSH_DEBOUNCE_MS);
+      });
+
+      test('THEN the database restores it from its kept copy', () => {
+        expect(restoreNodeComment).toHaveBeenCalledExactlyOnceWith('c1');
+      });
+    });
+  });
+
   describe('GIVEN a comment rewrite parked in failed operations', () => {
     beforeEach(async () => {
       vi.mocked(updateNodeComment).mockRejectedValue(new Error('save failed'));
@@ -1188,6 +1255,18 @@ describe('queue', () => {
       test('THEN the parked create is cancelled and nothing is sent for the comment', () => {
         expect(deleteNodeComment).not.toHaveBeenCalled();
         expect(getSaveState()).toMatchObject({ status: 'saved', failedCount: 0, pendingCount: 0 });
+      });
+    });
+
+    describe('WHEN a reply to it is written', () => {
+      beforeEach(async () => {
+        enqueueOperation(createReplyOp('r1', 'c1'));
+        await vi.advanceTimersByTimeAsync(FLUSH_DEBOUNCE_MS);
+      });
+
+      test('THEN the reply waits with the parked create instead of failing on the missing comment', () => {
+        expect(createNodeComment).not.toHaveBeenCalled();
+        expect(getSaveState()).toMatchObject({ status: 'error', failedCount: 2, pendingCount: 0 });
       });
     });
 

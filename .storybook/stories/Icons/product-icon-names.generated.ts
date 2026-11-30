@@ -88,6 +88,7 @@ export const PRODUCT_ICON_NAMES = [
   'Plus',
   'Rabbit',
   'Redo2',
+  'Reply',
   'Rocket',
   'Rose',
   'RotateCcw',

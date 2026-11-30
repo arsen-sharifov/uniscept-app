@@ -20,7 +20,8 @@ export const CANVAS_NODE_SELECT = `${RESOLUTION_NODE_SELECT}, rich_label, edited
 export const CANVAS_EDGE_SELECT =
   'id, thread_id, source_node_id, target_node_id, source_handle, target_handle, kind, created_at';
 
-export const NODE_COMMENT_SELECT = 'id, node_id, author_id, text, rich_text, created_at, edited_at';
+export const NODE_COMMENT_SELECT =
+  'id, node_id, author_id, text, rich_text, created_at, edited_at, parent_id, deleted_at';
 
 export const THREAD_SELECT = 'id, workspace_id, folder_id, name, position';
 

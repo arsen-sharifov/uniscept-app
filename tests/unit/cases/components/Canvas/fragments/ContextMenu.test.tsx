@@ -571,9 +571,22 @@ describe('ContextMenu', () => {
       });
     });
 
-    describe('WHEN a commenter opens its menu', () => {
+    describe('WHEN a commenter opens its menu and picks Comment', () => {
       beforeEach(() => {
         usePermissionsStore.getState().setAccess('ws-1', 'user-1', COMMENT_ACCESS);
+        render(<ContextMenu menu={nodeMenu('q')} onClose={onClose} />);
+        fireEvent.click(menuItem(TRANSLATIONS.platform.canvas.context.comment));
+      });
+
+      test('THEN the comments of the question open and the menu closes', () => {
+        expect(useCanvasStore.getState().openCommentsNodeId).toBe('q');
+        expect(onClose).toHaveBeenCalledOnce();
+      });
+    });
+
+    describe('WHEN a viewer opens its menu', () => {
+      beforeEach(() => {
+        usePermissionsStore.getState().setAccess('ws-1', 'user-1', READONLY_ACCESS);
         render(<ContextMenu menu={nodeMenu('q')} onClose={onClose} />);
       });
 
@@ -595,9 +608,11 @@ describe('ContextMenu', () => {
         render(<ContextMenu menu={nodeMenu('q')} onClose={onClose} />);
       });
 
-      test('THEN editing the question is not offered', () => {
-        expect(screen.queryByRole('menu')).not.toBeInTheDocument();
-        expect(onClose).toHaveBeenCalledOnce();
+      test('THEN editing the question is not offered, only commenting', () => {
+        expect(
+          screen.queryByRole('menuitem', { name: new RegExp(TRANSLATIONS.platform.canvas.question.editLabel) }),
+        ).not.toBeInTheDocument();
+        expect(menuItem(TRANSLATIONS.platform.canvas.context.comment)).toBeInTheDocument();
       });
     });
   });

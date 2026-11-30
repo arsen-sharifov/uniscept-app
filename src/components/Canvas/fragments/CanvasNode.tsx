@@ -2,19 +2,18 @@
 
 import type { NodeProps } from '@xyflow/react';
 import { clsx } from 'clsx';
-import { useState } from 'react';
 
-import type { ICommentEditDraft, INodeStateBand, IRichTextDocument, TCanvasNode } from '@interfaces';
+import type { INodeStateBand, TCanvasNode } from '@interfaces';
 
 import { useTranslations } from '@/i18n';
-import { findLinkedNodeIds } from '@/lib/canvas';
+import { findLinkedNodeIds, toDiscussions } from '@/lib/canvas';
 import { useCanvasStore, usePermissionsStore } from '@/lib/stores';
 import { canEditNode } from '@/lib/utils';
 
 import { resolveNodeWashStyle } from '../utils';
 import { AuthorStamp } from './AuthorStamp';
 import { CanvasNodeLabel } from './CanvasNodeLabel';
-import { CommentsPanelContent } from './CommentsPanelContent';
+import { CommentsPanel } from './CommentsPanel';
 import { NodeBand } from './NodeBand';
 import { NodeHandles } from './NodeHandles';
 
@@ -25,12 +24,8 @@ export const CanvasNode = ({ id, data, selected, width }: NodeProps<TCanvasNode>
   const canEdit = usePermissionsStore((state) => canEditNode(data.createdBy, state));
   const isPending = useCanvasStore((state) => state.pendingConnection === id);
   const isEditing = useCanvasStore((state) => state.editingNodeId === id && canEdit);
-  const showComments = useCanvasStore((state) => state.openCommentsNodeId === id);
   const isLinked = useCanvasStore((state) => findLinkedNodeIds(state.edges).has(id));
   const clearNewFlag = useCanvasStore((state) => state.clearNewFlag);
-
-  const [commentDraft, setCommentDraft] = useState<IRichTextDocument | null>(null);
-  const [commentEdit, setCommentEdit] = useState<ICommentEditDraft | null>(null);
 
   const isInvalid = status === 'invalid';
 
@@ -68,7 +63,7 @@ export const CanvasNode = ({ id, data, selected, width }: NodeProps<TCanvasNode>
           richLabel={richLabel}
           isEditing={isEditing}
           measured={Boolean(width)}
-          commentCount={comments.length}
+          commentCount={toDiscussions(comments).length}
         />
       </div>
 
@@ -81,24 +76,7 @@ export const CanvasNode = ({ id, data, selected, width }: NodeProps<TCanvasNode>
         className="px-4"
       />
 
-      {showComments && (
-        <div
-          data-export-omit
-          onClick={(event) => event.stopPropagation()}
-          onMouseDown={(event) => event.stopPropagation()}
-          data-tour="canvasCommentsPanel"
-          className="nodrag nokey absolute top-0 left-full z-50 ml-3 flex w-72 flex-col overflow-hidden rounded-xl border border-[color:var(--border)] bg-[color:var(--surface)] font-grotesk text-[color:var(--text)] shadow-[var(--shadow-modal)]"
-        >
-          <CommentsPanelContent
-            nodeId={id}
-            comments={comments}
-            draft={commentDraft}
-            onDraftChange={setCommentDraft}
-            edit={commentEdit}
-            onEditChange={setCommentEdit}
-          />
-        </div>
-      )}
+      <CommentsPanel nodeId={id} comments={comments} />
     </div>
   );
 };

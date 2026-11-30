@@ -16,6 +16,7 @@ import {
   seedAccount,
   seedMember,
   seedMemberWithRole,
+  seedNodeComment,
   seedNodes,
   seedRole,
   seedThread,
@@ -36,7 +37,8 @@ const test = base.extend<{
     await seedMember(workspace.id, account.id, 'viewer');
 
     const thread = await seedThread(workspace.id, 'Shared thread', host.id, { question: 'Can a viewer edit this?' });
-    await seedNodes(thread.id, host.id, [{ label: 'Owner idea', x: 460, y: 440 }]);
+    const [nodeId] = await seedNodes(thread.id, host.id, [{ label: 'Owner idea', x: 460, y: 440 }]);
+    await seedNodeComment(nodeId!, host.id, 'Worth a second look.');
 
     await use(workspace);
 
@@ -100,6 +102,22 @@ test.describe('viewer access', () => {
       test('THEN no label editor opens', async ({ page }) => {
         await expect(getNode(page, 'Owner idea').getByRole('textbox')).toHaveCount(0);
         await expect(getQuestionNode(page)).toBeVisible();
+      });
+    });
+
+    test.describe('WHEN the comments of a node on the shared canvas are opened', () => {
+      test.beforeEach(async ({ page }) => {
+        await getNavItem(page, 'Shared thread').click();
+        await waitForCanvas(page);
+        await getNode(page, 'Owner idea').getByRole('button', { name: COPY.platform.canvas.node.viewComments }).click();
+        await getNode(page, 'Owner idea').getByText('Worth a second look.').hover();
+      });
+
+      test('THEN the comment can be read but not answered', async ({ page }) => {
+        await expect(getNode(page, 'Owner idea')).toContainText('Worth a second look.');
+        await expect(
+          getNode(page, 'Owner idea').getByRole('button', { name: COPY.platform.canvas.comments.reply }),
+        ).toHaveCount(0);
       });
     });
   });

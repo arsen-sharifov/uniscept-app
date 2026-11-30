@@ -54,6 +54,18 @@ export interface IComment {
   authorId?: string;
   createdAt: string;
   editedAt?: string;
+  parentId?: string;
+  deletedAt?: string;
+}
+
+export interface ICommentDiscussion {
+  comment: IComment;
+  replies: IComment[];
+}
+
+export interface ICommentReplyDraft {
+  parentId: string;
+  document?: IRichTextDocument;
 }
 
 export interface ICommentEditDraft {
@@ -266,6 +278,7 @@ export interface ICreateNodeCommentInput {
   nodeId: string;
   text: string;
   richText?: IRichTextDocument;
+  parentId?: string;
 }
 
 export interface ICanvasNodeRow {
@@ -317,6 +330,8 @@ export interface INodeCommentRow {
   rich_text: unknown;
   created_at: string;
   edited_at: string | null;
+  parent_id: string | null;
+  deleted_at: string | null;
 }
 
 export interface IReferenceSearchInput {

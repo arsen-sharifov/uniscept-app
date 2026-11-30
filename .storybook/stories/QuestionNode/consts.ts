@@ -1,6 +1,7 @@
 import type { TCanvasNode } from '@interfaces';
 
-import { createQuestionNode } from '../../utils';
+import { STORYBOOK_OTHER_AUTHOR_ID } from '../../consts';
+import { createComment, createQuestionNode } from '../../utils';
 
 export const SB_QUESTION_ID = 'sb-question-1';
 
@@ -10,6 +11,21 @@ export const defaultQuestion: TCanvasNode = createQuestionNode(
 );
 
 export const placeholderQuestion: TCanvasNode = createQuestionNode(SB_QUESTION_ID, '');
+
+export const commentedQuestion: TCanvasNode = {
+  ...defaultQuestion,
+  data: {
+    ...defaultQuestion.data,
+    comments: [
+      createComment(
+        'c1',
+        'Do we mean every canvas, or only the ones a team decides together?',
+        STORYBOOK_OTHER_AUTHOR_ID,
+      ),
+      { ...createComment('r1', 'Team canvases first, personal ones stay manual.'), parentId: 'c1' },
+    ],
+  },
+};
 
 export const selectedQuestion: TCanvasNode = createQuestionNode(
   SB_QUESTION_ID,

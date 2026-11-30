@@ -3,6 +3,8 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import {
   CANVAS_AUTHORS,
   CANVAS_CONTENT,
+  OWN_REPLIED_COMMENT,
+  REPLIED_THREAD,
   THREAD_ID,
   canvasEdge,
   canvasNode,
@@ -784,6 +786,102 @@ describe('canvasStore', () => {
 
       test('THEN no copy appears and nothing is emitted', () => {
         expect(useCanvasStore.getState().nodes).toHaveLength(2);
+        expect(onOperation).not.toHaveBeenCalled();
+      });
+    });
+  });
+
+  describe('GIVEN a commenter on a node with a discussion', () => {
+    beforeEach(() => {
+      usePermissionsStore.getState().setAccess('ws-1', 'user-1', COMMENT_ACCESS);
+      useCanvasStore.getState().loadCanvas(THREAD_ID, {
+        nodes: [canvasNode('n1', { comments: REPLIED_THREAD })],
+        edges: [],
+        authors: {},
+      });
+      unsubscribers.push(subscribeCanvasOperations(onOperation));
+    });
+
+    describe('WHEN they reply to the opening comment', () => {
+      beforeEach(() => {
+        useCanvasStore.getState().addComment('n1', 'Agreed', undefined, 'c1');
+      });
+
+      test('THEN the reply is added under that comment and saved with it', () => {
+        expect(storedNode('n1')?.data.comments).toEqual([
+          ...REPLIED_THREAD,
+          expect.objectContaining({ text: 'Agreed', authorId: 'user-1', parentId: 'c1' }),
+        ]);
+        expect(onOperation).toHaveBeenCalledExactlyOnceWith(
+          expect.objectContaining({ type: 'createComment', nodeId: 'n1', text: 'Agreed', parentId: 'c1' }),
+        );
+      });
+    });
+
+    describe('WHEN they reply to a reply or to a comment that is gone', () => {
+      beforeEach(() => {
+        useCanvasStore.getState().addComment('n1', 'Nested', undefined, 'r1');
+        useCanvasStore.getState().addComment('n1', 'Lost', undefined, 'c-gone');
+      });
+
+      test('THEN nothing is added and nothing is emitted', () => {
+        expect(storedNode('n1')?.data.comments).toEqual(REPLIED_THREAD);
+        expect(onOperation).not.toHaveBeenCalled();
+      });
+    });
+  });
+
+  describe('GIVEN a commenter whose own comment has a reply', () => {
+    beforeEach(() => {
+      usePermissionsStore.getState().setAccess('ws-1', 'user-1', COMMENT_ACCESS);
+      useCanvasStore.getState().loadCanvas(THREAD_ID, {
+        nodes: [canvasNode('n1', { comments: OWN_REPLIED_COMMENT })],
+        edges: [],
+        authors: {},
+      });
+      unsubscribers.push(subscribeCanvasOperations(onOperation));
+    });
+
+    describe('WHEN they delete the comment', () => {
+      beforeEach(() => {
+        useCanvasStore.getState().deleteComment('n1', 'c1');
+      });
+
+      test('THEN it turns into a deleted mark without text and the reply stays under it', () => {
+        expect(storedNode('n1')?.data.comments).toEqual([
+          { ...OWN_REPLIED_COMMENT[0], text: '', richText: undefined, deletedAt: expect.any(String) },
+          OWN_REPLIED_COMMENT[1],
+        ]);
+        expect(onOperation).toHaveBeenCalledExactlyOnceWith({ type: 'deleteComment', id: 'c1' });
+      });
+    });
+
+    describe('WHEN they delete the comment and undo it', () => {
+      beforeEach(() => {
+        useCanvasStore.getState().deleteComment('n1', 'c1');
+        onOperation.mockClear();
+        useCanvasStore.getState().undo();
+      });
+
+      test('THEN the comment comes back as it was, without an edited mark, restored from its kept copy', () => {
+        expect(storedNode('n1')?.data.comments).toEqual(OWN_REPLIED_COMMENT);
+        expect(onOperation).toHaveBeenCalledExactlyOnceWith({ type: 'restoreComment', id: 'c1', nodeId: 'n1' });
+      });
+    });
+
+    describe('WHEN they delete the comment and then try to rewrite or delete the mark', () => {
+      beforeEach(() => {
+        useCanvasStore.getState().deleteComment('n1', 'c1');
+        onOperation.mockClear();
+        useCanvasStore.getState().updateComment('n1', 'c1', 'Back again');
+        useCanvasStore.getState().deleteComment('n1', 'c1');
+      });
+
+      test('THEN the mark stays as it is and nothing is emitted', () => {
+        expect(storedNode('n1')?.data.comments).toEqual([
+          expect.objectContaining({ text: '', deletedAt: expect.any(String) }),
+          OWN_REPLIED_COMMENT[1],
+        ]);
         expect(onOperation).not.toHaveBeenCalled();
       });
     });

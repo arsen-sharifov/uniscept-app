@@ -145,3 +145,5 @@ export const RELATIVE_TIME_LIMIT_MS = 7 * 24 * 60 * 60 * 1000;
 export const SHORT_DATE_FORMAT: DateTimeFormatOptions = { day: 'numeric', month: 'short' };
 export const SHORT_DATE_WITH_YEAR_FORMAT: DateTimeFormatOptions = { day: 'numeric', month: 'short', year: 'numeric' };
 export const EXACT_TIMESTAMP_FORMAT: DateTimeFormatOptions = { dateStyle: 'medium', timeStyle: 'short' };
+
+export const MAX_REPLIER_AVATARS = 3;

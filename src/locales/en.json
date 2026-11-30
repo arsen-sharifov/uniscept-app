@@ -357,7 +357,13 @@
         "editAriaLabel": "Edit comment",
         "editorAriaLabel": "Comment text",
         "saveEdit": "Save changes",
-        "cancelEdit": "Cancel editing"
+        "cancelEdit": "Cancel editing",
+        "reply": "Reply",
+        "replyPlaceholder": "Write a reply…",
+        "cancelReply": "Cancel reply",
+        "showReplies": "{count, plural, one {# reply} other {# replies}}",
+        "hideReplies": "Hide replies",
+        "deleted": "Comment deleted"
       },
       "authorship": {
         "justNow": "just now",

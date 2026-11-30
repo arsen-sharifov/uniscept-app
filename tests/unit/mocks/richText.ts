@@ -342,6 +342,10 @@ export const OVERLONG_LINK = `https://example.com/${'a'.repeat(MAX_LINK_LENGTH)}
 
 export const OVERSIZED_INSERT = 'x'.repeat(MAX_RICH_TEXT_BYTES);
 
+export const EDITOR_PLACEHOLDER = 'Write here';
+
+export const SWITCHED_EDITOR_PLACEHOLDER = 'Write a note';
+
 export const PADDED_DRAFT_DOCUMENT = textDocument('  Ship it  ');
 
 export const BLANK_DRAFT_DOCUMENT = textDocument('   ');

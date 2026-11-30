@@ -153,6 +153,11 @@ export const VISUAL_CONFIG: IVisualConfig = {
       capture: 'canvasNode',
     },
     {
+      name: 'canvas-node-with-replies',
+      storyId: 'components-canvas-canvasnode--with-replies',
+      capture: 'canvasNode',
+    },
+    {
       name: 'canvas-node-answer',
       storyId: 'components-canvas-canvasnode--answer',
       capture: 'canvasNode',
@@ -160,6 +165,11 @@ export const VISUAL_CONFIG: IVisualConfig = {
     {
       name: 'question-node-default',
       storyId: 'components-canvas-questionnode--default',
+      capture: 'canvasNode',
+    },
+    {
+      name: 'question-node-with-comments',
+      storyId: 'components-canvas-questionnode--with-comments',
       capture: 'canvasNode',
     },
     {

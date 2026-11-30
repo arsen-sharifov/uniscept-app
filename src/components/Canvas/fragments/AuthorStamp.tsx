@@ -1,14 +1,13 @@
 'use client';
 
 import { clsx } from 'clsx';
-import { UserRound } from 'lucide-react';
 
-import { AVATAR_ICON_BY_ID } from '@constants';
 import { SmartTooltip } from '@/components/Tooltip';
 import { useTranslations } from '@/i18n';
 
 import { useCanvasAuthor, useTimestampLabel } from '../hooks';
 import { toShortName } from '../utils';
+import { AuthorAvatar } from './AuthorAvatar';
 
 interface IAuthorStampProps {
   placement: 'node' | 'comment';
@@ -28,7 +27,6 @@ export const AuthorStamp = ({ placement, authorId, createdAt, editedAt, editedBy
 
   const isMember = author.kind === 'member';
   const isInNode = placement === 'node';
-  const AvatarIcon = author.avatarIcon ? AVATAR_ICON_BY_ID[author.avatarIcon] : null;
   const shownName = isMember ? toShortName(author.name) : author.name;
   const isShortened = shownName !== author.name;
   const shown = edited ?? created;
@@ -47,22 +45,7 @@ export const AuthorStamp = ({ placement, authorId, createdAt, editedAt, editedBy
       )}
     >
       <span className="flex min-w-0 items-center gap-1.5">
-        {isMember && (
-          <span
-            aria-hidden
-            className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[color:var(--accent-soft)] font-mono-ui text-[10px] leading-none font-bold text-[color:var(--accent-text)]"
-          >
-            {AvatarIcon ? <AvatarIcon size={10} strokeWidth={2.25} /> : [...author.name][0]?.toUpperCase()}
-          </span>
-        )}
-        {!isMember && (
-          <span
-            aria-hidden
-            className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full border border-dashed border-[color:var(--border-strong)] text-[color:var(--text-label)]"
-          >
-            <UserRound className="h-2.5 w-2.5" strokeWidth={2} />
-          </span>
-        )}
+        <AuthorAvatar authorId={authorId} />
 
         <SmartTooltip
           content={author.name}

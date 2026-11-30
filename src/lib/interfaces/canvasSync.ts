@@ -81,6 +81,7 @@ interface ICreateNodeCommentOperation extends IIdScoped {
   nodeId: string;
   text: string;
   richText?: IRichTextDocument;
+  parentId?: string;
 }
 
 export interface IUpdateNodeCommentOperation extends IIdScoped {
@@ -92,6 +93,11 @@ export interface IUpdateNodeCommentOperation extends IIdScoped {
 
 interface IDeleteNodeCommentOperation extends IIdScoped {
   type: 'deleteComment';
+}
+
+interface IRestoreNodeCommentOperation extends IIdScoped {
+  type: 'restoreComment';
+  nodeId: string;
 }
 
 export type TNodeUpdateOperation =
@@ -106,7 +112,8 @@ export type TCanvasOperation =
   | IDeleteEdgeOperation
   | ICreateNodeCommentOperation
   | IUpdateNodeCommentOperation
-  | IDeleteNodeCommentOperation;
+  | IDeleteNodeCommentOperation
+  | IRestoreNodeCommentOperation;
 
 export type TCanvasOperationListener = (operation: TCanvasOperation) => void;
 

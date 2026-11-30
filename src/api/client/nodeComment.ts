@@ -15,6 +15,7 @@ export const createNodeComment = async (input: ICreateNodeCommentInput): Promise
     author_id: authorId,
     text: input.text,
     rich_text: input.richText ?? null,
+    parent_id: input.parentId ?? null,
   });
 
   if (error) throw error;
@@ -29,6 +30,14 @@ export const updateNodeComment = async (id: string, text: string, richText?: IRi
     .eq('id', id)
     .select('id')
     .single();
+
+  if (error) throw error;
+};
+
+export const restoreNodeComment = async (id: string): Promise<void> => {
+  const supabase = createClient();
+
+  const { error } = await supabase.rpc('restore_node_comment', { p_comment_id: id });
 
   if (error) throw error;
 };

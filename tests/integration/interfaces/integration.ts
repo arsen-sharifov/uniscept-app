@@ -102,6 +102,13 @@ export interface IIntegrationNodeCommentRow {
   text: string;
 }
 
+export interface IIntegrationCommentReplyRow {
+  text: string;
+  parent_id: string | null;
+  deleted_at: string | null;
+  edited_at: string | null;
+}
+
 export interface IIntegrationInvitationRow {
   status: string;
   role_id: string;

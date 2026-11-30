@@ -29,7 +29,7 @@ describe('CommentsButton', () => {
 
     describe('WHEN the button would render', () => {
       beforeEach(() => {
-        render(<CommentsButton nodeId="n1" count={0} />);
+        render(<CommentsButton nodeId="n1" count={0} revealClassName="group-hover/node:opacity-100" />);
       });
 
       test('THEN nothing is shown', () => {
@@ -41,12 +41,15 @@ describe('CommentsButton', () => {
   describe('GIVEN a commenter on a node without comments', () => {
     beforeEach(() => {
       usePermissionsStore.getState().setAccess('ws-1', 'user-1', COMMENT_ACCESS);
-      render(<CommentsButton nodeId="n1" count={0} />);
+      render(<CommentsButton nodeId="n1" count={0} revealClassName="group-hover/node:opacity-100" />);
     });
 
     describe('WHEN the button renders', () => {
-      test('THEN it invites a first comment without a count', () => {
+      test('THEN it invites a first comment without a count and shows on the hover of its node', () => {
         expect(screen.getByRole('button', { name: TRANSLATIONS.platform.canvas.node.addComment }).textContent).toBe('');
+        expect(screen.getByRole('button', { name: TRANSLATIONS.platform.canvas.node.addComment })).toHaveClass(
+          'group-hover/node:opacity-100',
+        );
       });
     });
 
@@ -76,7 +79,7 @@ describe('CommentsButton', () => {
     beforeEach(() => {
       usePermissionsStore.getState().setAccess('ws-1', 'user-1', READONLY_ACCESS);
       useCanvasStore.getState().setOpenCommentsNodeId('n1');
-      render(<CommentsButton nodeId="n1" count={2} />);
+      render(<CommentsButton nodeId="n1" count={2} revealClassName="group-hover/node:opacity-100" />);
     });
 
     describe('WHEN the button renders', () => {

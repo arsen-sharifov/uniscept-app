@@ -357,7 +357,13 @@
         "editAriaLabel": "Editați comentariul",
         "editorAriaLabel": "Textul comentariului",
         "saveEdit": "Salvați modificările",
-        "cancelEdit": "Anulați editarea"
+        "cancelEdit": "Anulați editarea",
+        "reply": "Răspundeți",
+        "replyPlaceholder": "Scrieți un răspuns…",
+        "cancelReply": "Anulați răspunsul",
+        "showReplies": "{count, plural, one {# răspuns} few {# răspunsuri} other {# de răspunsuri}}",
+        "hideReplies": "Ascundeți răspunsurile",
+        "deleted": "Comentariu șters"
       },
       "authorship": {
         "justNow": "chiar acum",

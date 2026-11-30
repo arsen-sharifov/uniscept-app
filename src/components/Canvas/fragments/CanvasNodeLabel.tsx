@@ -53,7 +53,9 @@ export const CanvasNodeLabel = ({ id, label, richLabel, isEditing, measured, com
           />
         )}
 
-        {!isEditing && <CommentsButton nodeId={id} count={commentCount} />}
+        {!isEditing && (
+          <CommentsButton nodeId={id} count={commentCount} revealClassName="group-hover/node:opacity-100" />
+        )}
       </div>
 
       {!isEditing && expandable && <ExpandToggle expanded={expanded} onToggle={toggleExpanded} />}

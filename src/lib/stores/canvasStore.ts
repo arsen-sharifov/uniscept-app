@@ -95,7 +95,7 @@ interface ICanvasStore extends ICanvasState {
   confirmAnswerChange: () => void;
   cancelAnswerChange: () => void;
   updateNodeLabel: (id: string, label: string, richLabel?: IRichTextDocument) => void;
-  addComment: (nodeId: string, text: string, richText?: IRichTextDocument) => void;
+  addComment: (nodeId: string, text: string, richText?: IRichTextDocument, parentId?: string) => void;
   updateComment: (nodeId: string, commentId: string, text: string, richText?: IRichTextDocument) => void;
   deleteComment: (nodeId: string, commentId: string) => void;
   duplicateNode: (id: string) => void;
@@ -597,12 +597,21 @@ export const useCanvasStore = create<ICanvasStore>()(
           toCreateOperations(newNodeId, threadId, position, data).forEach(emitCanvasOperation);
         },
 
-        addComment: (nodeId, text, richText) => {
+        addComment: (nodeId, text, richText, parentId) => {
           const { userId, canComment } = usePermissionsStore.getState();
           if (!userId || !canComment) return;
+          const parent = parentId ? findComment(nodeId, parentId) : undefined;
+          if (parentId && (!parent || parent.parentId)) return;
 
           const id = crypto.randomUUID();
-          const comment: IComment = { id, text, richText, authorId: userId, createdAt: new Date().toISOString() };
+          const comment: IComment = {
+            id,
+            text,
+            richText,
+            authorId: userId,
+            createdAt: new Date().toISOString(),
+            ...(parentId && { parentId }),
+          };
 
           patchCanvasNodes(
             (candidateId) => candidateId === nodeId,
@@ -614,7 +623,8 @@ export const useCanvasStore = create<ICanvasStore>()(
 
         updateComment: (nodeId, commentId, text, richText) => {
           const { canComment, userId } = usePermissionsStore.getState();
-          if (!canComment || findComment(nodeId, commentId)?.authorId !== userId) return;
+          const comment = findComment(nodeId, commentId);
+          if (!canComment || comment?.authorId !== userId || comment.deletedAt) return;
 
           const editedAt = new Date().toISOString();
 
@@ -631,11 +641,24 @@ export const useCanvasStore = create<ICanvasStore>()(
 
         deleteComment: (nodeId, commentId) => {
           const { canComment, userId } = usePermissionsStore.getState();
-          if (!canComment || findComment(nodeId, commentId)?.authorId !== userId) return;
+          const comment = findComment(nodeId, commentId);
+          if (!canComment || comment?.authorId !== userId || comment.deletedAt) return;
+
+          const deletedAt = new Date().toISOString();
+          const toMark = (candidate: IComment): IComment =>
+            candidate.id === commentId ? { ...candidate, text: '', richText: undefined, deletedAt } : candidate;
 
           patchCanvasNodes(
             (id) => id === nodeId,
-            (data) => ({ comments: data.comments.filter((comment) => comment.id !== commentId) }),
+            (data) => {
+              const hasReplies = data.comments.some((candidate) => candidate.parentId === commentId);
+
+              return {
+                comments: hasReplies
+                  ? data.comments.map(toMark)
+                  : data.comments.filter((candidate) => candidate.id !== commentId),
+              };
+            },
           );
           emitCanvasOperation({ type: 'deleteComment', id: commentId });
         },

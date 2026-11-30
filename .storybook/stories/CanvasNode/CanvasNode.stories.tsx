@@ -18,6 +18,7 @@ import {
   selectedNode,
   validNode,
   withCommentsNode,
+  withRepliesNode,
 } from './consts';
 import { SingleNodeFlow } from '../../components';
 import { ARG_CATEGORIES } from '../../consts';
@@ -107,6 +108,19 @@ export const WithComments: Story = {
   },
   decorators: [withCanvasStore({ nodes: [withCommentsNode], openCommentsNodeId: SB_NODE_ID })],
   render: () => <SingleNodeFlow node={withCommentsNode} />,
+};
+
+export const WithReplies: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Comments popover with discussions. Replies fold under the comment they answer behind a reply count, and Reply joins edit and delete in the hover toolbar of an opening comment. A deleted comment that still has replies leaves a muted `Comment deleted` mark without author or time, and the discussion can go on under it.',
+      },
+    },
+  },
+  decorators: [withCanvasStore({ nodes: [withRepliesNode], openCommentsNodeId: SB_NODE_ID })],
+  render: () => <SingleNodeFlow node={withRepliesNode} />,
 };
 
 export const ReadOnlyComments: Story = {

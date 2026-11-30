@@ -1,3 +1,4 @@
+export * from './comments';
 export * from './edges';
 export * from './handles';
 export * from './history';

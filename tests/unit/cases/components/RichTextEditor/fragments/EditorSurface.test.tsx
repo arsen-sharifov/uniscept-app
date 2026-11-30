@@ -1,9 +1,10 @@
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { type RenderResult, act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
 import { listenOnPage } from '@mocks/browser';
 import { TRANSLATIONS } from '@mocks/i18n';
 import {
+  EDITOR_PLACEHOLDER,
   EMPTY_PARAGRAPH_DOCUMENT,
   FORMATTED_DOCUMENT,
   FORMATTED_TEXT,
@@ -12,6 +13,7 @@ import {
   NUMBERED_FROM_THREE_TEXT,
   PLAIN_TEXT,
   PREFIXED_FORMATTED_DOCUMENT,
+  SWITCHED_EDITOR_PLACEHOLDER,
   editorOf,
   stubEditorLayout,
 } from '@mocks/richText';
@@ -390,6 +392,41 @@ describe('EditorSurface', () => {
 
       test('THEN the toolbar closes instead of floating over the canvas', () => {
         expect(screen.queryByRole('toolbar')).not.toBeInTheDocument();
+      });
+    });
+  });
+
+  describe('GIVEN an empty composer that shows its placeholder', () => {
+    let view: RenderResult;
+
+    beforeEach(async () => {
+      view = render(
+        <EditorSurface
+          text=""
+          ariaLabel="Draft"
+          placeholder={EDITOR_PLACEHOLDER}
+          maxLength={100}
+          onSubmit={onSubmit}
+        />,
+      );
+      await vi.waitUntil(() => editorOf(editorBox()).isInitialized);
+    });
+
+    describe('WHEN the placeholder changes while it stays open, as after a language switch', () => {
+      beforeEach(() => {
+        view.rerender(
+          <EditorSurface
+            text=""
+            ariaLabel="Draft"
+            placeholder={SWITCHED_EDITOR_PLACEHOLDER}
+            maxLength={100}
+            onSubmit={onSubmit}
+          />,
+        );
+      });
+
+      test('THEN the empty line prompts with the new placeholder', () => {
+        expect(editorBox().querySelector('p')).toHaveAttribute('data-placeholder', SWITCHED_EDITOR_PLACEHOLDER);
       });
     });
   });

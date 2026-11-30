@@ -6,6 +6,7 @@ import { stubResizeObserver } from '@mocks/browser';
 import {
   CANVAS_AUTHORS,
   THREAD_ID,
+  discussedQuestionNode,
   foreignQuestionNode,
   formattedQuestionNode,
   nodeProps,
@@ -16,7 +17,7 @@ import {
 } from '@mocks/canvas';
 import { TRANSLATIONS } from '@mocks/i18n';
 import { editorOf, stubEditorLayout } from '@mocks/richText';
-import { FULL_ACCESS, READONLY_ACCESS } from '@mocks/roles';
+import { COMMENT_ACCESS, FULL_ACCESS, READONLY_ACCESS } from '@mocks/roles';
 import { QuestionNode } from '@/components/Canvas/fragments';
 import { preloadRichTextEditor } from '@/components/RichTextEditor';
 import { MAX_NODE_LABEL_LENGTH, subscribeCanvasOperations } from '@/lib/canvas';
@@ -146,7 +147,9 @@ describe('QuestionNode', () => {
           'text-[color:var(--text-subtle)]',
         );
         expect(screen.getByText(TRANSLATIONS.platform.canvas.question.placeholder)).not.toHaveClass('line-clamp-8');
-        expect(screen.queryByRole('button')).not.toBeInTheDocument();
+        expect(
+          screen.queryByRole('button', { name: TRANSLATIONS.platform.canvas.node.showMore }),
+        ).not.toBeInTheDocument();
       });
     });
   });
@@ -302,6 +305,36 @@ describe('QuestionNode', () => {
       test('THEN editing ends without writing the unchanged label', () => {
         expect(useCanvasStore.getState().editingNodeId).toBeNull();
         expect(onOperation).not.toHaveBeenCalled();
+      });
+    });
+  });
+
+  describe('GIVEN a commenter on a question with a discussion', () => {
+    beforeEach(() => {
+      usePermissionsStore.getState().setAccess('ws-1', 'user-1', COMMENT_ACCESS);
+      useCanvasStore.getState().loadCanvas(THREAD_ID, {
+        nodes: [discussedQuestionNode('q')],
+        edges: [],
+        authors: CANVAS_AUTHORS,
+      });
+      render(
+        <ReactFlowProvider>
+          <QuestionNode {...nodeProps(discussedQuestionNode('q'))} />
+        </ReactFlowProvider>,
+      );
+    });
+
+    describe('WHEN its comments are opened', () => {
+      beforeEach(() => {
+        fireEvent.click(screen.getByRole('button', { name: TRANSLATIONS.platform.canvas.node.viewComments }));
+      });
+
+      test('THEN the button counts the discussions and the comments open beside the question', () => {
+        expect(screen.getByRole('button', { name: TRANSLATIONS.platform.canvas.node.viewComments })).toHaveTextContent(
+          '2',
+        );
+        expect(useCanvasStore.getState().openCommentsNodeId).toBe('q');
+        expect(screen.getByText('Open question')).toBeInTheDocument();
       });
     });
   });

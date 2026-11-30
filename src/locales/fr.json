@@ -357,7 +357,13 @@
         "editAriaLabel": "Modifier le commentaire",
         "editorAriaLabel": "Texte du commentaire",
         "saveEdit": "Enregistrer les modifications",
-        "cancelEdit": "Annuler la modification"
+        "cancelEdit": "Annuler la modification",
+        "reply": "Répondre",
+        "replyPlaceholder": "Écrivez une réponse…",
+        "cancelReply": "Annuler la réponse",
+        "showReplies": "{count, plural, one {# réponse} other {# réponses}}",
+        "hideReplies": "Masquer les réponses",
+        "deleted": "Commentaire supprimé"
       },
       "authorship": {
         "justNow": "à l'instant",

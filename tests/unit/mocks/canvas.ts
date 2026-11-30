@@ -14,7 +14,9 @@ import { vi } from 'vitest';
 import {
   ECanvasNodeType,
   type IComment,
+  type ICommentDiscussion,
   type ICommentEditDraft,
+  type ICommentReplyDraft,
   type ICanvasNodeData,
   type ICanvasSnapshot,
   type IEdgeKindLabel,
@@ -98,6 +100,16 @@ export const createCommentOp = (id: string, richText?: IRichTextDocument): TCanv
   text: `Comment ${id}`,
   ...(richText && { richText }),
 });
+
+export const createReplyOp = (id: string, parentId: string): TCanvasOperation => ({
+  type: 'createComment',
+  id,
+  nodeId: 'node-a',
+  text: `Reply ${id}`,
+  parentId,
+});
+
+export const restoreCommentOp = (id: string): TCanvasOperation => ({ type: 'restoreComment', id, nodeId: 'node-a' });
 
 export const deleteNodeOp = (id: string): TCanvasOperation => ({ type: 'deleteNode', id });
 
@@ -289,6 +301,52 @@ export const OWN_COMMENT_PAIR: IComment[] = [
   comment('c1', { authorId: 'user-1', text: 'Mine' }),
   comment('c3', { authorId: 'user-1', text: 'Mine too' }),
 ];
+
+const OPEN_QUESTION = comment('c1', { authorId: 'user-2', text: 'Open question' });
+
+const OWN_REMARK = comment('c2', { authorId: 'user-1', text: 'Mine' });
+
+const FIRST_ANSWER = comment('r1', { authorId: 'user-1', text: 'First answer', parentId: 'c1' });
+
+const SECOND_ANSWER = comment('r2', { authorId: 'user-2', text: 'Second answer', parentId: 'c1' });
+
+export const REPLIED_THREAD: IComment[] = [OPEN_QUESTION, OWN_REMARK, FIRST_ANSWER, SECOND_ANSWER];
+
+export const OPEN_DISCUSSION: ICommentDiscussion = { comment: OPEN_QUESTION, replies: [FIRST_ANSWER, SECOND_ANSWER] };
+
+export const QUIET_DISCUSSION: ICommentDiscussion = { comment: OWN_REMARK, replies: [] };
+
+export const CROWDED_DISCUSSION: ICommentDiscussion = {
+  comment: OPEN_QUESTION,
+  replies: [
+    FIRST_ANSWER,
+    SECOND_ANSWER,
+    comment('r4', { authorId: 'user-1', text: 'Third answer', parentId: 'c1' }),
+    comment('r5', { authorId: 'user-3', text: 'Fourth answer', parentId: 'c1' }),
+    comment('r6', { authorId: 'user-4', text: 'Fifth answer', parentId: 'c1' }),
+  ],
+};
+
+export const DELETED_MARK_THREAD: IComment[] = [
+  comment('d1', { authorId: 'user-1', text: '', deletedAt: AUTHORED_AT }),
+  comment('d2', { authorId: 'user-1', text: '', deletedAt: AUTHORED_AT }),
+  comment('c4', { authorId: 'user-2', text: 'Still open' }),
+  comment('r3', { authorId: 'user-2', text: 'Still relevant', parentId: 'd1' }),
+];
+
+export const OWN_REPLIED_COMMENT: IComment[] = [
+  comment('c1', { authorId: 'user-1', text: 'Mine' }),
+  comment('r1', { authorId: 'user-2', text: 'Answer', parentId: 'c1' }),
+];
+
+export const discussedQuestionNode = (id: string): TCanvasNode => ({
+  ...questionNode(id),
+  data: { ...questionNode(id).data, comments: REPLIED_THREAD },
+});
+
+export const FIRST_COMMENT_REPLY: ICommentReplyDraft = { parentId: 'c1' };
+
+export const TYPED_COMMENT_REPLY: ICommentReplyDraft = { parentId: 'c1', document: TYPED_DRAFT_DOCUMENT };
 
 export const FIRST_COMMENT_EDIT: ICommentEditDraft = { commentId: 'c1' };
 

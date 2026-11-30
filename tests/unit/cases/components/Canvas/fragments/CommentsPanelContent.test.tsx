@@ -5,15 +5,19 @@ import type { IComment } from '@interfaces';
 
 import {
   CANVAS_AUTHORS,
+  DELETED_MARK_THREAD,
   FIRST_COMMENT_EDIT,
+  FIRST_COMMENT_REPLY,
   MIXED_COMMENT_THREAD,
   OWN_COMMENT_PAIR,
+  REPLIED_THREAD,
   THREAD_ID,
+  TYPED_COMMENT_REPLY,
   UNFINISHED_COMMENT_EDIT,
   VANISHED_COMMENT_EDIT,
   canvasNode,
 } from '@mocks/canvas';
-import { TRANSLATIONS } from '@mocks/i18n';
+import { TRANSLATIONS, translate } from '@mocks/i18n';
 import {
   BLANK_DRAFT_DOCUMENT,
   FORMATTED_DOCUMENT,
@@ -35,6 +39,10 @@ const onDraftChange = vi.fn();
 
 const onEditChange = vi.fn();
 
+const onReplyChange = vi.fn();
+
+const onReplyDraftChange = vi.fn();
+
 const storedComments = () =>
   useCanvasStore.getState().nodes.find((node) => node.id === 'n1')?.data.comments as IComment[] | undefined;
 
@@ -45,6 +53,10 @@ const commentEditor = () =>
 
 const editButtons = () =>
   screen.queryAllByRole('button', { name: TRANSLATIONS.platform.canvas.comments.editAriaLabel });
+
+const replyButtons = () => screen.queryAllByRole('button', { name: TRANSLATIONS.platform.canvas.comments.reply });
+
+const replyBox = () => screen.getByRole('textbox', { name: TRANSLATIONS.platform.canvas.comments.replyPlaceholder });
 
 const deleteButtons = () =>
   screen.queryAllByRole('button', { name: TRANSLATIONS.platform.canvas.comments.deleteAriaLabel });
@@ -80,6 +92,9 @@ describe('CommentsPanelContent', () => {
           onDraftChange={onDraftChange}
           edit={null}
           onEditChange={onEditChange}
+          reply={null}
+          onReplyChange={onReplyChange}
+          onReplyDraftChange={onReplyDraftChange}
         />,
       );
       await screen.findByRole('textbox', { name: TRANSLATIONS.platform.canvas.node.addCommentPlaceholder });
@@ -189,6 +204,9 @@ describe('CommentsPanelContent', () => {
           onDraftChange={onDraftChange}
           edit={FIRST_COMMENT_EDIT}
           onEditChange={onEditChange}
+          reply={null}
+          onReplyChange={onReplyChange}
+          onReplyDraftChange={onReplyDraftChange}
         />,
       );
       await screen.findByRole('textbox', { name: TRANSLATIONS.platform.canvas.comments.editorAriaLabel });
@@ -291,6 +309,9 @@ describe('CommentsPanelContent', () => {
           onDraftChange={onDraftChange}
           edit={FIRST_COMMENT_EDIT}
           onEditChange={onEditChange}
+          reply={null}
+          onReplyChange={onReplyChange}
+          onReplyDraftChange={onReplyDraftChange}
         />,
       );
       await screen.findByRole('textbox', { name: TRANSLATIONS.platform.canvas.comments.editorAriaLabel });
@@ -316,6 +337,9 @@ describe('CommentsPanelContent', () => {
           onDraftChange={onDraftChange}
           edit={UNFINISHED_COMMENT_EDIT}
           onEditChange={onEditChange}
+          reply={null}
+          onReplyChange={onReplyChange}
+          onReplyDraftChange={onReplyDraftChange}
         />,
       );
       await screen.findByRole('textbox', { name: TRANSLATIONS.platform.canvas.comments.editorAriaLabel });
@@ -339,6 +363,9 @@ describe('CommentsPanelContent', () => {
           onDraftChange={onDraftChange}
           edit={VANISHED_COMMENT_EDIT}
           onEditChange={onEditChange}
+          reply={null}
+          onReplyChange={onReplyChange}
+          onReplyDraftChange={onReplyDraftChange}
         />,
       );
       await screen.findByRole('textbox', { name: TRANSLATIONS.platform.canvas.node.addCommentPlaceholder });
@@ -366,6 +393,9 @@ describe('CommentsPanelContent', () => {
           onDraftChange={onDraftChange}
           edit={null}
           onEditChange={onEditChange}
+          reply={null}
+          onReplyChange={onReplyChange}
+          onReplyDraftChange={onReplyDraftChange}
         />,
       );
       await screen.findByRole('textbox', { name: TRANSLATIONS.platform.canvas.node.addCommentPlaceholder });
@@ -396,6 +426,9 @@ describe('CommentsPanelContent', () => {
           onDraftChange={onDraftChange}
           edit={null}
           onEditChange={onEditChange}
+          reply={null}
+          onReplyChange={onReplyChange}
+          onReplyDraftChange={onReplyDraftChange}
         />,
       );
       await screen.findByRole('textbox', { name: TRANSLATIONS.platform.canvas.node.addCommentPlaceholder });
@@ -426,6 +459,9 @@ describe('CommentsPanelContent', () => {
           onDraftChange={onDraftChange}
           edit={null}
           onEditChange={onEditChange}
+          reply={null}
+          onReplyChange={onReplyChange}
+          onReplyDraftChange={onReplyDraftChange}
         />,
       );
       await screen.findByRole('textbox', { name: TRANSLATIONS.platform.canvas.node.addCommentPlaceholder });
@@ -458,6 +494,9 @@ describe('CommentsPanelContent', () => {
             onDraftChange={onDraftChange}
             edit={null}
             onEditChange={onEditChange}
+            reply={null}
+            onReplyChange={onReplyChange}
+            onReplyDraftChange={onReplyDraftChange}
           />,
         );
       });
@@ -486,6 +525,9 @@ describe('CommentsPanelContent', () => {
             onDraftChange={onDraftChange}
             edit={null}
             onEditChange={onEditChange}
+            reply={null}
+            onReplyChange={onReplyChange}
+            onReplyDraftChange={onReplyDraftChange}
           />,
         );
       });
@@ -495,6 +537,203 @@ describe('CommentsPanelContent', () => {
         expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
         expect(editButtons()).toHaveLength(0);
         expect(deleteButtons()).toHaveLength(0);
+      });
+    });
+  });
+
+  describe('GIVEN a commenter reading a discussion with two replies', () => {
+    beforeEach(async () => {
+      usePermissionsStore.getState().setAccess('ws-1', 'user-1', COMMENT_ACCESS);
+      useCanvasStore.getState().loadCanvas(THREAD_ID, {
+        nodes: [canvasNode('n1', { comments: REPLIED_THREAD })],
+        edges: [],
+        authors: CANVAS_AUTHORS,
+      });
+      render(
+        <CommentsPanelContent
+          nodeId="n1"
+          comments={REPLIED_THREAD}
+          draft={null}
+          onDraftChange={onDraftChange}
+          edit={null}
+          onEditChange={onEditChange}
+          reply={null}
+          onReplyChange={onReplyChange}
+          onReplyDraftChange={onReplyDraftChange}
+        />,
+      );
+      await screen.findByRole('textbox', { name: TRANSLATIONS.platform.canvas.node.addCommentPlaceholder });
+    });
+
+    describe('WHEN the panel renders', () => {
+      test('THEN the header counts the discussions and the replies wait behind their count', () => {
+        expect(screen.getByText(TRANSLATIONS.platform.canvas.node.commentsHeader)).toHaveTextContent(
+          `${TRANSLATIONS.platform.canvas.node.commentsHeader}2`,
+        );
+        expect(
+          screen.getByRole('button', { name: translate('platform.canvas.comments.showReplies', { count: 2 }) }),
+        ).toHaveAttribute('aria-expanded', 'false');
+        expect(screen.queryByText('First answer')).not.toBeInTheDocument();
+      });
+
+      test('THEN a reply is offered on each opening comment only', () => {
+        expect(replyButtons()).toHaveLength(2);
+      });
+    });
+
+    describe('WHEN the replies are opened', () => {
+      beforeEach(() => {
+        fireEvent.click(
+          screen.getByRole('button', { name: translate('platform.canvas.comments.showReplies', { count: 2 }) }),
+        );
+      });
+
+      test('THEN both replies show under the comment and the toggle hides them again', () => {
+        expect(screen.getByText('First answer')).toBeInTheDocument();
+        expect(screen.getByText('Second answer')).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: TRANSLATIONS.platform.canvas.comments.hideReplies })).toHaveAttribute(
+          'aria-expanded',
+          'true',
+        );
+        expect(replyButtons()).toHaveLength(2);
+      });
+    });
+
+    describe('WHEN a reply to the opening comment is started', () => {
+      beforeEach(() => {
+        fireEvent.click(replyButtons()[0]!);
+      });
+
+      test('THEN the panel asks to reply to that comment', () => {
+        expect(onReplyChange).toHaveBeenCalledExactlyOnceWith({ parentId: 'c1' });
+      });
+    });
+  });
+
+  describe('GIVEN a commenter in the middle of a reply', () => {
+    beforeEach(async () => {
+      usePermissionsStore.getState().setAccess('ws-1', 'user-1', COMMENT_ACCESS);
+      useCanvasStore.getState().loadCanvas(THREAD_ID, {
+        nodes: [canvasNode('n1', { comments: REPLIED_THREAD })],
+        edges: [],
+        authors: CANVAS_AUTHORS,
+      });
+      render(
+        <CommentsPanelContent
+          nodeId="n1"
+          comments={REPLIED_THREAD}
+          draft={null}
+          onDraftChange={onDraftChange}
+          edit={null}
+          onEditChange={onEditChange}
+          reply={TYPED_COMMENT_REPLY}
+          onReplyChange={onReplyChange}
+          onReplyDraftChange={onReplyDraftChange}
+        />,
+      );
+      await screen.findByRole('textbox', { name: TRANSLATIONS.platform.canvas.comments.replyPlaceholder });
+    });
+
+    describe('WHEN the panel renders', () => {
+      test('THEN the replies are open and the reply box under them holds the draft', () => {
+        expect(screen.getByText('First answer')).toBeInTheDocument();
+        expect(replyBox()).toHaveTextContent('Draft');
+      });
+    });
+
+    describe('WHEN the reply is sent with Enter', () => {
+      beforeEach(() => {
+        fireEvent.keyDown(replyBox(), { key: 'Enter' });
+      });
+
+      test('THEN the reply is added under the comment and the reply box closes', () => {
+        expect(storedComments()?.at(-1)).toMatchObject({ text: 'Draft', authorId: 'user-1', parentId: 'c1' });
+        expect(onReplyChange).toHaveBeenCalledExactlyOnceWith(null);
+      });
+    });
+
+    describe('WHEN the reply is cancelled', () => {
+      beforeEach(() => {
+        fireEvent.click(screen.getByRole('button', { name: TRANSLATIONS.platform.canvas.comments.cancelReply }));
+      });
+
+      test('THEN the reply box closes and nothing is added', () => {
+        expect(onReplyChange).toHaveBeenCalledExactlyOnceWith(null);
+        expect(storedComments()).toEqual(REPLIED_THREAD);
+      });
+    });
+  });
+
+  describe('GIVEN a commenter reading a thread with deleted comments', () => {
+    beforeEach(async () => {
+      usePermissionsStore.getState().setAccess('ws-1', 'user-1', COMMENT_ACCESS);
+      useCanvasStore.getState().loadCanvas(THREAD_ID, {
+        nodes: [canvasNode('n1', { comments: DELETED_MARK_THREAD })],
+        edges: [],
+        authors: CANVAS_AUTHORS,
+      });
+      render(
+        <CommentsPanelContent
+          nodeId="n1"
+          comments={DELETED_MARK_THREAD}
+          draft={null}
+          onDraftChange={onDraftChange}
+          edit={null}
+          onEditChange={onEditChange}
+          reply={null}
+          onReplyChange={onReplyChange}
+          onReplyDraftChange={onReplyDraftChange}
+        />,
+      );
+      await screen.findByRole('textbox', { name: TRANSLATIONS.platform.canvas.node.addCommentPlaceholder });
+    });
+
+    describe('WHEN the panel renders', () => {
+      test('THEN only the deleted comment with a reply shows its mark, without an author, and can still be answered', () => {
+        expect(screen.getAllByText(TRANSLATIONS.platform.canvas.comments.deleted)).toHaveLength(1);
+        expect(screen.getByText(TRANSLATIONS.platform.canvas.node.commentsHeader)).toHaveTextContent(
+          `${TRANSLATIONS.platform.canvas.node.commentsHeader}2`,
+        );
+        expect(screen.queryByText(CANVAS_AUTHORS['user-1'].name)).not.toBeInTheDocument();
+        expect(replyButtons()).toHaveLength(2);
+        expect(editButtons()).toHaveLength(0);
+        expect(deleteButtons()).toHaveLength(0);
+      });
+    });
+  });
+
+  describe('GIVEN a viewer reading a discussion with two replies', () => {
+    beforeEach(() => {
+      usePermissionsStore.getState().setAccess('ws-1', 'user-1', READONLY_ACCESS);
+      useCanvasStore.getState().loadCanvas(THREAD_ID, {
+        nodes: [canvasNode('n1', { comments: REPLIED_THREAD })],
+        edges: [],
+        authors: CANVAS_AUTHORS,
+      });
+      render(
+        <CommentsPanelContent
+          nodeId="n1"
+          comments={REPLIED_THREAD}
+          draft={null}
+          onDraftChange={onDraftChange}
+          edit={null}
+          onEditChange={onEditChange}
+          reply={FIRST_COMMENT_REPLY}
+          onReplyChange={onReplyChange}
+          onReplyDraftChange={onReplyDraftChange}
+        />,
+      );
+    });
+
+    describe('WHEN the panel renders', () => {
+      test('THEN the replies can be opened but nobody can reply', () => {
+        expect(
+          screen.getByRole('button', { name: translate('platform.canvas.comments.showReplies', { count: 2 }) }),
+        ).toBeInTheDocument();
+        expect(replyButtons()).toHaveLength(0);
+        expect(
+          screen.queryByRole('textbox', { name: TRANSLATIONS.platform.canvas.comments.replyPlaceholder }),
+        ).not.toBeInTheDocument();
       });
     });
   });

@@ -109,6 +109,25 @@ describe('findAnchorElement', () => {
   });
 });
 
+describe('findAnchorElement on a canvas with comments on the question', () => {
+  describe('GIVEN the comment button of the question ahead of the one of a canvas node', () => {
+    beforeEach(() => {
+      mount(
+        '<div data-tour="canvasQuestionNode"><button id="on-question" data-tour="canvasNodeComments"></button></div>' +
+          '<div data-tour="canvasNode"><button id="on-node" data-tour="canvasNodeComments"></button></div>',
+      );
+      stubRect('#on-question', { top: 0, left: 0, width: 20, height: 20 });
+      stubRect('#on-node', { top: 40, left: 0, width: 20, height: 20 });
+    });
+
+    describe('WHEN the comment anchor is looked up', () => {
+      test('THEN it points at the canvas node, where the guide asks to comment', () => {
+        expect(findAnchorElement('canvasNodeComments')?.id).toBe('on-node');
+      });
+    });
+  });
+});
+
 describe('joinAnchors', () => {
   describe('GIVEN an ordered list of anchors', () => {
     describe('WHEN it is joined into a key and parsed back', () => {

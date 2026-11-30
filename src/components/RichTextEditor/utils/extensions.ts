@@ -82,6 +82,6 @@ export const createEditorExtensions = (options: IEditorExtensionOptions): Extens
   Selection,
   PlainTextCharacterCount.configure({ limit: options.maxLength }),
   SizeLimit,
-  Placeholder.configure({ placeholder: options.placeholder ?? '' }),
+  options.placeholder ?? Placeholder.configure({ placeholder: '' }),
   options.keymap,
 ];

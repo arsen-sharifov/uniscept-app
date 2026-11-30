@@ -6,6 +6,7 @@ import {
   getNodeComments,
   IDS_PER_REQUEST,
   ROWS_PER_PAGE,
+  restoreNodeComment,
   updateNodeComment,
 } from '@api/client';
 import { FORMATTED_DOCUMENT, FORMATTED_TEXT } from '@mocks/richText';
@@ -28,6 +29,7 @@ describe('createNodeComment', () => {
           author_id: 'user-1',
           text: 'Nice catch',
           rich_text: null,
+          parent_id: null,
         });
       });
     });
@@ -46,7 +48,20 @@ describe('createNodeComment', () => {
           author_id: 'user-1',
           text: FORMATTED_TEXT,
           rich_text: FORMATTED_DOCUMENT,
+          parent_id: null,
         });
+      });
+    });
+  });
+
+  describe('GIVEN a signed-in user answering a comment', () => {
+    describe('WHEN the reply is created', () => {
+      test('THEN the insert names the comment it answers', async () => {
+        const { queries } = primeSupabase([{ data: null }]);
+
+        await createNodeComment({ id: 'r1', nodeId: 'n1', text: 'Agreed', parentId: 'c1' });
+
+        expect(queries[0]!.insert).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ parent_id: 'c1' }));
       });
     });
   });
@@ -77,6 +92,30 @@ describe('createNodeComment', () => {
   });
 });
 
+describe('restoreNodeComment', () => {
+  describe('GIVEN a deleted comment of the signed-in author', () => {
+    describe('WHEN it is restored', () => {
+      test('THEN the database restores it from its kept copy', async () => {
+        const { client } = primeSupabase([]);
+
+        await restoreNodeComment('c1');
+
+        expect(client.rpc).toHaveBeenCalledExactlyOnceWith('restore_node_comment', { p_comment_id: 'c1' });
+      });
+    });
+  });
+
+  describe('GIVEN a comment that cannot be restored', () => {
+    describe('WHEN it is restored', () => {
+      test('THEN the error propagates', async () => {
+        primeSupabase([], { rpc: { restore_node_comment: { error: NO_ROW_ERROR } } });
+
+        await expect(restoreNodeComment('c1')).rejects.toBe(NO_ROW_ERROR);
+      });
+    });
+  });
+});
+
 describe('updateNodeComment', () => {
   describe('GIVEN a posted comment', () => {
     describe('WHEN its text is rewritten', () => {
@@ -86,7 +125,10 @@ describe('updateNodeComment', () => {
 
         await updateNodeComment('c1', 'Reworded');
 
-        expect(queries[0]!.update).toHaveBeenCalledExactlyOnceWith({ text: 'Reworded', rich_text: null });
+        expect(queries[0]!.update).toHaveBeenCalledExactlyOnceWith({
+          text: 'Reworded',
+          rich_text: null,
+        });
         expect(eq).toHaveBeenCalledExactlyOnceWith('id', 'c1');
       });
     });

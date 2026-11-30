@@ -9,9 +9,10 @@ import { useCanvasStore, usePermissionsStore } from '@/lib/stores';
 interface ICommentsButtonProps {
   nodeId: string;
   count: number;
+  revealClassName: string;
 }
 
-export const CommentsButton = ({ nodeId, count }: ICommentsButtonProps) => {
+export const CommentsButton = ({ nodeId, count, revealClassName }: ICommentsButtonProps) => {
   const t = useTranslations();
 
   const open = useCanvasStore((state) => state.openCommentsNodeId === nodeId);
@@ -35,7 +36,8 @@ export const CommentsButton = ({ nodeId, count }: ICommentsButtonProps) => {
         'nodrag mt-px inline-flex h-5 shrink-0 items-center gap-0.5 rounded-md transition-[opacity,color,background-color] duration-150 focus-visible:ring-2 focus-visible:ring-[color:var(--ring-focus)] focus-visible:outline-none motion-reduce:transition-none',
         hasComments
           ? 'bg-[color:var(--accent-soft)] px-1.5 font-mono-ui text-[10px] font-bold text-[color:var(--accent-text)] hover:bg-[color:var(--accent-glow)]'
-          : 'w-5 justify-center text-[color:var(--text-faint)] opacity-0 group-hover/node:opacity-100 hover:bg-[color:var(--surface-overlay)] hover:text-[color:var(--text)] focus-visible:opacity-100',
+          : 'w-5 justify-center text-[color:var(--text-faint)] opacity-0 hover:bg-[color:var(--surface-overlay)] hover:text-[color:var(--text)] focus-visible:opacity-100',
+        !hasComments && revealClassName,
       )}
     >
       <MessageSquare className="h-2.5 w-2.5" strokeWidth={2.25} />

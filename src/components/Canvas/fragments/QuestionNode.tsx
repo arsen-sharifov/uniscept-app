@@ -7,11 +7,14 @@ import type { TCanvasNode } from '@interfaces';
 
 import { RichText } from '@/components/RichText';
 import { useTranslations } from '@/i18n';
+import { toDiscussions } from '@/lib/canvas';
 import { useCanvasStore, usePermissionsStore } from '@/lib/stores';
 import { canEditNode } from '@/lib/utils';
 
 import { useExpandableLabel } from '../hooks';
 import { AuthorStamp } from './AuthorStamp';
+import { CommentsButton } from './CommentsButton';
+import { CommentsPanel } from './CommentsPanel';
 import { ExpandToggle } from './ExpandToggle';
 import { NodeBand } from './NodeBand';
 import { NodeHandles } from './NodeHandles';
@@ -19,7 +22,7 @@ import { NodeLabelEditor } from './NodeLabelEditor';
 
 export const QuestionNode = ({ id, data, selected, width }: NodeProps<TCanvasNode>) => {
   const t = useTranslations();
-  const { label, richLabel } = data;
+  const { label, richLabel, comments } = data;
 
   const canEdit = usePermissionsStore((state) => canEditNode(data.createdBy, state));
   const isPending = useCanvasStore((state) => state.pendingConnection === id);
@@ -42,7 +45,18 @@ export const QuestionNode = ({ id, data, selected, width }: NodeProps<TCanvasNod
       <NodeHandles type="source" revealClassName="group-hover/question:!opacity-100" />
 
       <div className="flex flex-col gap-2 px-5 pt-3.5 pb-4">
-        <NodeBand tone="question" label={t.platform.canvas.question.badge} />
+        <div className="flex items-center justify-between gap-2">
+          <NodeBand tone="question" label={t.platform.canvas.question.badge} />
+          {!isEditing && (
+            <div className="flex h-0 items-center">
+              <CommentsButton
+                nodeId={id}
+                count={toDiscussions(comments).length}
+                revealClassName="group-hover/question:opacity-100"
+              />
+            </div>
+          )}
+        </div>
 
         {isEditing ? (
           <NodeLabelEditor
@@ -78,6 +92,8 @@ export const QuestionNode = ({ id, data, selected, width }: NodeProps<TCanvasNod
         editedBy={data.editedBy}
         className="px-5"
       />
+
+      <CommentsPanel nodeId={id} comments={comments} />
     </div>
   );
 };

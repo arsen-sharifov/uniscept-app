@@ -17,6 +17,7 @@ import {
   deleteCanvasEdge,
   deleteCanvasNode,
   deleteNodeComment,
+  restoreNodeComment,
   updateCanvasNodeAnswer,
   updateCanvasNodeLabel,
   updateCanvasNodePositions,
@@ -121,9 +122,13 @@ const rebuildLastIndex = (operations: TCanvasOperation[], lastIndex: Map<string,
   });
 };
 
+const hasQueuedReply = (result: TCanvasOperation[], commentId: string): boolean =>
+  result.some((existing) => existing.type === 'createComment' && existing.parentId === commentId);
+
 const cancelCreate = (result: TCanvasOperation[], operation: TCanvasOperation): boolean => {
   const createTypes = CREATE_TYPES_BY_DELETE[operation.type];
   if (!createTypes) return false;
+  if (operation.type === 'deleteComment' && hasQueuedReply(result, operation.id)) return false;
 
   const createIndex = result.findIndex(
     (existing) => createTypes.includes(existing.type) && existing.id === operation.id,
@@ -213,9 +218,21 @@ const targetsParkedNode = (operation: TCanvasOperation): boolean => {
   return nodeIds.some(isParkedNode) && !nodeIds.some(hasQueuedCreate);
 };
 
-const targetsParkedComment = (operation: TCanvasOperation): boolean =>
-  isCommentUpdate(operation) &&
-  state.failed.some((parked) => parked.type === 'createComment' && parked.id === operation.id);
+const isParked = (type: 'createComment' | 'deleteComment', commentId: string): boolean =>
+  state.failed.some((parked) => parked.type === type && parked.id === commentId);
+
+const targetsParkedComment = (operation: TCanvasOperation): boolean => {
+  switch (operation.type) {
+    case 'updateComment':
+      return isParked('createComment', operation.id);
+    case 'createComment':
+      return operation.parentId !== undefined && isParked('createComment', operation.parentId);
+    case 'restoreComment':
+      return isParked('createComment', operation.id) || isParked('deleteComment', operation.id);
+    default:
+      return false;
+  }
+};
 
 const foldIntoCreate = (create: TCanvasOperation, update: TNodeUpdateOperation): TCanvasOperation | null => {
   if (update.type === 'updateNodeLabel' && create.type === 'createCanvasNode') {
@@ -255,6 +272,11 @@ const dropParkedFor = (operation: TCanvasOperation): boolean => {
   }
   if (operation.type === 'deleteComment') {
     removeWhere(state.failed, (parked) => isCommentUpdate(parked) && parked.id === operation.id);
+    if (hasQueuedReply(state.failed, operation.id)) {
+      state.failed.push(operation);
+
+      return true;
+    }
   }
 
   return cancelCreate(state.failed, operation);
@@ -350,11 +372,16 @@ const runOperation = async (operation: Exclude<TCanvasOperation, { type: 'update
         nodeId: operation.nodeId,
         text: operation.text,
         richText: operation.richText,
+        parentId: operation.parentId,
       });
 
       return;
     case 'updateComment':
       await updateNodeComment(operation.id, operation.text, operation.richText);
+
+      return;
+    case 'restoreComment':
+      await restoreNodeComment(operation.id);
 
       return;
     case 'deleteComment':

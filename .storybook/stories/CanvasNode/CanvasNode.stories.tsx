@@ -123,6 +123,21 @@ export const WithReplies: Story = {
   render: () => <SingleNodeFlow node={withRepliesNode} />,
 };
 
+export const CommentsSheet: Story = {
+  name: 'Comments sheet',
+  globals: { viewport: { value: 'mobile2' } },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'On a touch screen the same comments open in an opaque `--surface` sheet along the bottom edge instead of beside the node. The list scrolls inside the sheet and the composer stays under it. Open it in the canvas view to see it at phone width.',
+      },
+    },
+  },
+  decorators: [withCanvasStore({ nodes: [withRepliesNode], openCommentsNodeId: SB_NODE_ID })],
+  render: () => <SingleNodeFlow node={withRepliesNode} />,
+};
+
 export const ReadOnlyComments: Story = {
   parameters: {
     docs: {

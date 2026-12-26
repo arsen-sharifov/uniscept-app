@@ -14,3 +14,8 @@ export interface ISize {
   width: number;
   height: number;
 }
+
+export interface IVisibleViewport extends IRect {
+  keyboardInset: number;
+  isKeyboardOpen: boolean;
+}

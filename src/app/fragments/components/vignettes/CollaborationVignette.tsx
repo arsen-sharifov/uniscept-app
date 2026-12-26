@@ -16,19 +16,22 @@ export const CollaborationVignette = () => {
   const commentCount = useVignettePhase(COLLABORATION_VIGNETTE_PHASES, COLLABORATION_VIGNETTE_INTERVAL_MS) + 1;
 
   return (
-    <CanvasVignette edges={COLLABORATION_VIGNETTE_EDGES} className="h-40">
+    <CanvasVignette
+      edges={COLLABORATION_VIGNETTE_EDGES}
+      className="h-40 max-xl:h-56 narrow:h-auto narrow:min-h-52 narrow:flex-1"
+    >
       <MiniNode
         nodeId="cv-a"
         tone="valid"
         label={t.landing.product.vignettes.collaborationClaim}
         commentCount={commentCount}
-        className="absolute top-4 left-4 w-[min(12rem,40%)]"
+        className="absolute top-4 left-4 w-[min(12rem,40%)] max-lg:@max-[26rem]:top-3 max-lg:@max-[26rem]:left-3 max-lg:@max-[26rem]:w-[56%]"
       />
       <MiniNode
         nodeId="cv-b"
         tone="open"
         label={t.landing.product.vignettes.collaborationClaimB}
-        className="absolute right-4 bottom-4 w-[min(11rem,36%)]"
+        className="absolute right-4 bottom-4 w-[min(11rem,36%)] max-lg:@max-[26rem]:right-3 max-lg:@max-[26rem]:bottom-3 max-lg:@max-[26rem]:w-[56%]"
       />
       <span className="absolute top-4 right-4 flex -space-x-1.5">
         {['M', 'T'].map((initial) => (

@@ -2,6 +2,10 @@ import { Hand, Undo2, ZoomIn } from 'lucide-react';
 
 import type { IToolAvailability, IToolGroup, IToolItem } from '@interfaces';
 
+import { buildCanvasToolGroups } from '@/components/tools';
+
+import { TRANSLATIONS } from './i18n';
+
 export const FULL_AVAILABILITY: IToolAvailability = { canUndo: true, canRedo: true, canEditCanvas: true };
 export const NO_HISTORY_AVAILABILITY: IToolAvailability = { canUndo: false, canRedo: false, canEditCanvas: true };
 export const READONLY_AVAILABILITY: IToolAvailability = { canUndo: true, canRedo: true, canEditCanvas: false };
@@ -29,3 +33,18 @@ export const TEXT_SHORTCUT_GROUP: IToolGroup = {
   label: 'Text',
   tools: [{ id: 'bold', icon: Hand, label: 'Bold', shortcut: '⌘B' }],
 };
+
+export const CANVAS_TOOL_GROUPS = buildCanvasToolGroups(TRANSLATIONS.platform.canvas.tools);
+
+export const VIEWER_TOOL_GROUPS = CANVAS_TOOL_GROUPS.filter((group) => ['navigate', 'history'].includes(group.id)).map(
+  (group) =>
+    group.id === 'history' ? { ...group, tools: group.tools.map((tool) => ({ ...tool, disabled: true })) } : group,
+);
+
+export const COMPACT_BAR_NAMES = [
+  TRANSLATIONS.platform.canvas.tools.items.undo.label,
+  TRANSLATIONS.platform.canvas.tools.items.redo.label,
+  TRANSLATIONS.platform.canvas.tools.items.addNode.label,
+  TRANSLATIONS.platform.canvas.tools.items.connect.label,
+  TRANSLATIONS.platform.canvas.bar.tools,
+];

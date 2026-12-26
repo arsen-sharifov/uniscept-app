@@ -42,7 +42,11 @@ export const QuestionNode = ({ id, data, selected, width }: NodeProps<TCanvasNod
         isPending && 'animate-node-pulse ring-2 ring-[color:var(--ref-border)] motion-reduce:animate-none',
       )}
     >
-      <NodeHandles type="source" revealClassName="group-hover/question:!opacity-100" />
+      <NodeHandles
+        type="source"
+        isSelected={selected && !isEditing}
+        revealClassName="group-hover/question:!opacity-100"
+      />
 
       <div className="flex flex-col gap-2 px-5 pt-3.5 pb-4">
         <div className="flex items-center justify-between gap-2">

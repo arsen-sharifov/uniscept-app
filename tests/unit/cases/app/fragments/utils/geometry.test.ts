@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, test } from 'vitest';
 import type { IHeroEdgePath, IRect } from '@interfaces';
 
 import { setElementLayout } from '@mocks/browser';
-import { heroEdge } from '@mocks/landing';
+import { STACKED_NARROW_RECT, STACKED_WIDE_RECT, heroEdge } from '@mocks/landing';
 import { buildEdgePath, measureLayoutRect } from '@/app/fragments/utils';
 
 describe('measureLayoutRect', () => {
@@ -98,6 +98,7 @@ describe('buildEdgePath', () => {
           heroEdge('p1', 'c1'),
           { x: 0, y: 0, width: 100, height: 40 },
           { x: 200, y: 0, width: 100, height: 40 },
+          false,
         );
       });
 
@@ -105,6 +106,38 @@ describe('buildEdgePath', () => {
         expect(path).toMatchObject({ id: 'p1-c1', source: 'p1', target: 'c1' });
         expect(path.d).toMatch(/^M 100 20 C /);
         expect(path.d).not.toContain('NaN');
+      });
+    });
+  });
+
+  describe('GIVEN a wide card above a narrow one whose nearest sides are not facing', () => {
+    describe('WHEN the edge goes down in a stacked layout', () => {
+      beforeEach(() => {
+        path = buildEdgePath(heroEdge('q', 'p1'), STACKED_WIDE_RECT, STACKED_NARROW_RECT, true);
+      });
+
+      test('THEN it leaves the bottom, enters the top and never bends past either card', () => {
+        expect(path.d).toBe('M 150 40 C 150 70, 40 40, 40 70');
+      });
+    });
+
+    describe('WHEN the edge goes up in a stacked layout', () => {
+      beforeEach(() => {
+        path = buildEdgePath(heroEdge('p1', 'q'), STACKED_NARROW_RECT, STACKED_WIDE_RECT, true);
+      });
+
+      test('THEN it leaves the top and enters the bottom', () => {
+        expect(path.d).toBe('M 40 80 C 40 50, 150 80, 150 50');
+      });
+    });
+
+    describe('WHEN the edge goes down in a layout that is not stacked', () => {
+      beforeEach(() => {
+        path = buildEdgePath(heroEdge('q', 'p1'), STACKED_WIDE_RECT, STACKED_NARROW_RECT, false);
+      });
+
+      test('THEN it leaves the nearest side', () => {
+        expect(path.d).toBe('M 0 20 C -28 20, 40 42, 40 70');
       });
     });
   });

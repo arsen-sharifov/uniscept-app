@@ -40,6 +40,11 @@ const meta: Meta<typeof Modal> = {
       description: 'Hides the default × button and clips overflow.',
       table: { category: ARG_CATEGORIES.BEHAVIOR },
     },
+    isFullScreenOnPhone: {
+      control: 'boolean',
+      description: 'Lets the panel take the whole screen of a phone, without margins or rounded corners.',
+      table: { category: ARG_CATEGORIES.APPEARANCE },
+    },
     className: {
       control: 'text',
       description: 'Tailwind classes applied to the modal panel (e.g. `max-w-3xl`).',
@@ -98,6 +103,24 @@ export const CustomWidth: Story = {
         </p>
       </div>
     ),
+  },
+  render: Default.render,
+};
+
+export const FullScreenOnPhone: Story = {
+  name: 'Full screen on phone',
+  globals: { viewport: { value: 'mobile2' } },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'A window with a lot of content can take the whole screen of a phone. Open it in the canvas view to see it at phone width.',
+      },
+    },
+  },
+  args: {
+    isFullScreenOnPhone: true,
+    children: Default.args?.children,
   },
   render: Default.render,
 };

@@ -36,7 +36,7 @@ export const CanvasNodeLabel = ({ id, label, richLabel, isEditing, measured, com
             richLabel={richLabel}
             measured={measured}
             ariaLabel={t.platform.canvas.node.labelAriaLabel}
-            className="text-[13.5px] leading-[1.55] font-medium"
+            className="text-[13.5px] leading-[1.55] font-medium pointer-coarse:text-[16px]"
             placeholder={t.platform.canvas.node.placeholder}
             signalLabelled
           />

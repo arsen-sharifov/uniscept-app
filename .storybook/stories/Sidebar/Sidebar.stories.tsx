@@ -47,6 +47,7 @@ const meta: Meta<typeof Sidebar> = {
     onBulkDelete: fn(),
     onBulkMove: fn(),
     onBulkDeleteWorkspaces: fn(),
+    onDrawerClose: fn(),
   },
   argTypes: {
     workspaces: { table: { category: ARG_CATEGORIES.CONTENT } },
@@ -69,6 +70,8 @@ const meta: Meta<typeof Sidebar> = {
     onBulkDeleteWorkspaces: { table: { category: ARG_CATEGORIES.BEHAVIOR } },
     onEditingComplete: { table: { category: ARG_CATEGORIES.BEHAVIOR } },
     onWorkspaceEditingComplete: { table: { category: ARG_CATEGORIES.BEHAVIOR } },
+    isDrawerOpen: { control: 'boolean', table: { category: ARG_CATEGORIES.STATE } },
+    onDrawerClose: { table: { category: ARG_CATEGORIES.BEHAVIOR } },
   },
   decorators: [WithFullscreen],
 };
@@ -229,5 +232,25 @@ export const EditingWorkspace: Story = {
     activeWorkspaceId: defaultWorkspaceId,
     activeItemId: 'f1-t1',
     editingWorkspaceId: defaultWorkspaceId,
+  },
+};
+
+export const Drawer: Story = {
+  globals: { viewport: { value: 'mobile2' } },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'On a compact screen the sidebar leaves the layout and slides in from the left over a scrim. It takes the focus while it is open and closes on Escape or a press on the scrim. Open it in the canvas view to see it at phone width.',
+      },
+    },
+  },
+  render: SidebarWithState,
+  args: {
+    items: fullTree,
+    workspaces,
+    activeWorkspaceId: defaultWorkspaceId,
+    activeItemId: 'f1-t1',
+    isDrawerOpen: true,
   },
 };

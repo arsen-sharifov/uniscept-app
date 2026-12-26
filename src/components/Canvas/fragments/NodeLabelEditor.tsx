@@ -9,6 +9,7 @@ import { RichTextEditor } from '@/components/RichTextEditor';
 import { MAX_NODE_LABEL_LENGTH } from '@/lib/canvas';
 
 import { useLabelEditing } from '../hooks';
+import { EditorControls } from './EditorControls';
 
 interface INodeLabelEditorProps {
   id: string;
@@ -50,6 +51,7 @@ export const NodeLabelEditor = ({
       onSubmit={commitLabel}
       onLeave={commitLabel}
       onCancel={cancelEditing}
+      renderControls={({ submit, cancel }) => <EditorControls onSubmit={submit} onCancel={cancel} />}
       fallback={
         <RichText
           text={label}

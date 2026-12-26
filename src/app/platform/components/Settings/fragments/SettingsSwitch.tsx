@@ -18,7 +18,7 @@ export const SettingsSwitch = ({ checked, label, onChange, disabled = false }: I
     onClick={() => onChange(!checked)}
     disabled={disabled}
     className={clsx(
-      'relative h-5 w-9 shrink-0 rounded-full transition-[background-color,transform] duration-200 ease-out',
+      'touch-target relative h-5 w-9 shrink-0 rounded-full transition-[background-color,transform] duration-200 ease-out',
       'focus-visible:ring-2 focus-visible:ring-[color:var(--ring-focus)] focus-visible:ring-offset-2 focus-visible:ring-offset-[color:var(--surface-panel)] focus-visible:outline-none',
       'motion-reduce:transition-none',
       disabled && 'cursor-not-allowed',

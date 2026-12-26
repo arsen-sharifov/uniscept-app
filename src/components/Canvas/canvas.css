@@ -181,3 +181,98 @@ body.canvas-middle-pan .react-flow *:not(input, textarea) {
     transition: none;
   }
 }
+
+@media (pointer: coarse) {
+  .react-flow {
+    -webkit-tap-highlight-color: transparent;
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  .react-flow .nokey {
+    -webkit-touch-callout: default;
+    -webkit-user-select: text;
+    user-select: text;
+  }
+
+  .canvas-handle {
+    --handle-outward: calc(50% - 1.5rem * var(--canvas-touch-scale, 1));
+    --handle-inward: calc(50% - 0.5rem);
+  }
+
+  .canvas-handle::after {
+    position: absolute;
+    inset: calc(50% - 1rem * var(--canvas-touch-scale, 1));
+    border-radius: 9999px;
+    content: '';
+  }
+
+  .canvas-handle.react-flow__handle-top::after {
+    top: var(--handle-outward);
+    bottom: var(--handle-inward);
+  }
+
+  .canvas-handle.react-flow__handle-right::after {
+    right: var(--handle-outward);
+    left: var(--handle-inward);
+  }
+
+  .canvas-handle.react-flow__handle-bottom::after {
+    top: var(--handle-inward);
+    bottom: var(--handle-outward);
+  }
+
+  .canvas-handle.react-flow__handle-left::after {
+    right: var(--handle-inward);
+    left: var(--handle-outward);
+  }
+
+  .react-flow__viewport {
+    --touch-target-size: calc(2.75rem * var(--canvas-touch-scale, 1));
+  }
+
+  .react-flow__node {
+    --touch-target-size: calc(2.75rem * min(var(--canvas-touch-scale, 1), 1));
+  }
+
+  .react-flow__edge .react-flow__edge-interaction {
+    stroke-width: calc(28px * var(--canvas-touch-scale, 1));
+  }
+
+  .react-flow__edge [data-crowded] .react-flow__edge-interaction {
+    stroke-width: 14px;
+  }
+}
+
+.comments-sheet {
+  --beside-toolbar: max(var(--toolbar-inset-right), var(--safe-right));
+  top: calc(var(--edge-top) + 3.75rem);
+  right: calc(var(--beside-toolbar) + 0.5rem);
+  bottom: calc(var(--edge-bottom) + 1.25rem);
+  width: 20rem;
+
+  @variant portrait {
+    top: auto;
+    max-height: calc(var(--visible-height) * 0.5);
+  }
+
+  @variant narrow {
+    --toolbar-above-keyboard: max(var(--toolbar-inset-bottom) - var(--keyboard-inset), 0px);
+    top: auto;
+    right: var(--safe-right);
+    bottom: max(var(--edge-bottom), var(--toolbar-inset-bottom));
+    left: var(--safe-left);
+    width: auto;
+    max-height: min(
+      max(60dvh, 18rem),
+      calc(var(--visible-height) - var(--safe-top) - var(--toolbar-above-keyboard) - 0.5rem)
+    );
+  }
+
+  @variant compact-wide {
+    top: calc(var(--edge-top) + 0.5rem);
+    right: var(--beside-toolbar);
+    bottom: calc(var(--edge-bottom) + 0.5rem);
+  }
+}

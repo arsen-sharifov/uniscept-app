@@ -57,6 +57,11 @@ export const Badge = ({ icon: Icon, label, unlock, earned }: IBadgeProps) => {
         >
           {label}
         </span>
+        {!earned && (
+          <span className="hidden text-center font-grotesk text-[11px] leading-snug text-[color:var(--text-muted)] pointer-coarse:block">
+            {unlock}
+          </span>
+        )}
       </div>
 
       {earned && (

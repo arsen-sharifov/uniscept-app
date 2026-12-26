@@ -65,6 +65,32 @@ describe('SignUpFlow', () => {
       });
     });
 
+    describe('WHEN a phone keyboard or a password manager helps with the fields', () => {
+      test('THEN the invite code is left exactly as typed', () => {
+        const inviteCode = screen.getByLabelText(TRANSLATIONS.auth.signUp.accountStep.inviteCode);
+
+        expect(inviteCode).toHaveAttribute('autocapitalize', 'none');
+        expect(inviteCode).toHaveAttribute('autocorrect', 'off');
+        expect(inviteCode).toHaveAttribute('spellcheck', 'false');
+        expect(inviteCode).toHaveAttribute('autocomplete', 'off');
+      });
+
+      test('THEN the name, the email and a new password can be filled in', () => {
+        expect(screen.getByLabelText(TRANSLATIONS.auth.signUp.accountStep.name)).toHaveAttribute(
+          'autocomplete',
+          'name',
+        );
+        expect(screen.getByLabelText(TRANSLATIONS.auth.signUp.accountStep.email)).toHaveAttribute(
+          'autocomplete',
+          'email',
+        );
+        expect(screen.getByLabelText(TRANSLATIONS.auth.signUp.accountStep.password)).toHaveAttribute(
+          'autocomplete',
+          'new-password',
+        );
+      });
+    });
+
     describe('WHEN they submit a wrong invite code', () => {
       beforeEach(async () => {
         verifyInviteCode.mockResolvedValue(false);

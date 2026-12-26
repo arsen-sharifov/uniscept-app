@@ -1,14 +1,8 @@
-import type { Node, Viewport } from '@xyflow/react';
+import type { Node, Viewport, XYPosition } from '@xyflow/react';
 
-import type { IScreenPoint, ISize } from '@interfaces';
+import type { ISize } from '@interfaces';
 
-import { OVERLAY_VIEWPORT_MARGIN } from '../consts';
-
-const clampAxis = (start: number, size: number, extent: number): number =>
-  Math.min(
-    Math.max(start, OVERLAY_VIEWPORT_MARGIN),
-    Math.max(OVERLAY_VIEWPORT_MARGIN, extent - size - OVERLAY_VIEWPORT_MARGIN),
-  );
+import { TOUCH_SCALE_MAX, TOUCH_SCALE_MIN, TOUCH_SCALE_STEP } from '../consts';
 
 export const hasNodeOutsideView = (nodes: Node[], { x, y, zoom }: Viewport, { width, height }: ISize): boolean =>
   nodes.some((node) => {
@@ -20,9 +14,10 @@ export const hasNodeOutsideView = (nodes: Node[], { x, y, zoom }: Viewport, { wi
     return right < 0 || bottom < 0 || left > width || top > height;
   });
 
-export const clampToViewport = ({ x, y }: IScreenPoint, { width, height }: ISize, viewport: ISize): IScreenPoint => ({
-  x: clampAxis(x, width, viewport.width),
-  y: clampAxis(y, height, viewport.height),
+export const shiftViewport = (viewport: Viewport, { x, y }: XYPosition): Viewport => ({
+  ...viewport,
+  x: viewport.x + x,
+  y: viewport.y + y,
 });
 
 export const keepViewportCenter = ({ x, y, zoom }: Viewport, previous: ISize, next: ISize): Viewport => ({
@@ -30,3 +25,13 @@ export const keepViewportCenter = ({ x, y, zoom }: Viewport, previous: ISize, ne
   y: y + (next.height - previous.height) / 2,
   zoom,
 });
+
+export const isCanvasResized = (previous: ISize, next: ISize): boolean =>
+  (previous.width !== next.width || previous.height !== next.height) &&
+  Math.min(previous.width, previous.height, next.width, next.height) > 0;
+
+export const toTouchScale = (zoom: number): number => {
+  const scale = Math.min(Math.max(1 / zoom, TOUCH_SCALE_MIN), TOUCH_SCALE_MAX);
+
+  return Math.round(scale / TOUCH_SCALE_STEP) * TOUCH_SCALE_STEP;
+};

@@ -6,6 +6,7 @@ import {
   CANVAS_NODE_TYPE,
   CONTEXT_MENU_ATTEMPTS,
   CONTEXT_MENU_TIMEOUT_MS,
+  COMMENTS_PANEL_SELECTOR,
   COPY,
   EDGE_SELECTOR,
   EXPORT_TIMEOUT_MS,
@@ -18,6 +19,7 @@ import {
   SAVE_STATE_ATTRIBUTE,
   SAVE_STATE_SAVED,
   SAVE_STATE_SELECTOR,
+  SELECTED_NODE_SELECTOR,
 } from '../consts';
 
 export const getPane = (page: Page): Locator => page.locator(PANE_SELECTOR);
@@ -30,21 +32,30 @@ export const getQuestionNode = (page: Page): Locator => page.locator(`${NODE_SEL
 
 export const getReferenceNode = (page: Page): Locator => page.locator(`${NODE_SELECTOR}-${REFERENCE_NODE_TYPE}`);
 
+export const getSelectedNodes = (page: Page): Locator => page.locator(SELECTED_NODE_SELECTOR);
+
+export const getCommentsSheet = (page: Page): Locator => page.locator(COMMENTS_PANEL_SELECTOR);
+
 export const getEdges = (page: Page): Locator => page.locator(EDGE_SELECTOR);
 
 export const waitForCanvas = async (page: Page): Promise<void> => {
   await expect(getQuestionNode(page)).toBeVisible({ timeout: 30_000 });
 };
 
+export const openThread = async (page: Page, workspaceId: string, threadId: string): Promise<void> => {
+  await page.goto(`/platform/${workspaceId}/${threadId}`);
+  await waitForCanvas(page);
+};
+
 export const expectSaved = async (page: Page): Promise<void> => {
   await expect(page.locator(SAVE_STATE_SELECTOR)).toHaveAttribute(SAVE_STATE_ATTRIBUTE, SAVE_STATE_SAVED);
 };
 
-export const getToolbar = (page: Page): Locator =>
-  page.getByRole('complementary', { name: COPY.platform.canvas.tools.ariaLabel });
+export const getToolbar = (page: Page, copy = COPY): Locator =>
+  page.getByRole('complementary', { name: copy.platform.canvas.tools.ariaLabel });
 
-export const getToolbarButton = (page: Page, label: string): Locator =>
-  getToolbar(page).getByRole('button', { name: label, exact: true });
+export const getToolbarButton = (page: Page, label: string, copy = COPY): Locator =>
+  getToolbar(page, copy).getByRole('button', { name: label, exact: true });
 
 export const selectTool = async (page: Page, label: string): Promise<void> => {
   await getToolbarButton(page, label).click();

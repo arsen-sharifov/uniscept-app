@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 
 import { canvasNode, referenceNode } from '@mocks/canvas';
-import { buildReferenceTargetUrl, buildReferenceUrl } from '@/components/Canvas/utils';
+import { buildReferenceTargetUrl, buildReferenceUrl } from '@/lib/canvas/actions';
 
 describe('buildReferenceUrl', () => {
   describe('GIVEN a workspace and a thread', () => {

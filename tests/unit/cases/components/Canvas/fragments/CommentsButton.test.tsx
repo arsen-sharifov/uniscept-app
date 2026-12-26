@@ -11,6 +11,7 @@ vi.mock('@/i18n', () => import('@mocks/i18n'));
 
 const onPageClick = vi.fn();
 const onPagePress = vi.fn();
+const onLeave = vi.fn();
 
 beforeEach(() => {
   listenOnPage({ click: onPageClick, mousedown: onPagePress });
@@ -51,6 +52,10 @@ describe('CommentsButton', () => {
           'group-hover/node:opacity-100',
         );
       });
+
+      test('THEN it stays out of an exported picture', () => {
+        expect(screen.getByRole('button')).toHaveAttribute('data-export-omit');
+      });
     });
 
     describe('WHEN the button is clicked', () => {
@@ -71,6 +76,31 @@ describe('CommentsButton', () => {
 
       test('THEN the press does not reach the canvas', () => {
         expect(onPagePress).not.toHaveBeenCalled();
+      });
+    });
+  });
+
+  describe('GIVEN another node whose text field keeps the focus when a button is tapped', () => {
+    beforeEach(() => {
+      usePermissionsStore.getState().setAccess('ws-1', 'user-1', COMMENT_ACCESS);
+      useCanvasStore.getState().setEditingNodeId('n2');
+      render(
+        <>
+          <textarea onBlur={() => onLeave(useCanvasStore.getState().editingNodeId)} />
+          <CommentsButton nodeId="n1" count={0} revealClassName="group-hover/node:opacity-100" />
+        </>,
+      );
+      screen.getByRole('textbox').focus();
+    });
+
+    describe('WHEN the button is tapped', () => {
+      beforeEach(() => {
+        fireEvent.click(screen.getByRole('button', { name: TRANSLATIONS.platform.canvas.node.addComment }));
+      });
+
+      test('THEN the field is left while its node is still being edited and the comments open', () => {
+        expect(onLeave).toHaveBeenCalledExactlyOnceWith('n2');
+        expect(useCanvasStore.getState().openCommentsNodeId).toBe('n1');
       });
     });
   });

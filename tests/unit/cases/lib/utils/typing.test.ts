@@ -1,8 +1,11 @@
-import { beforeEach, describe, expect, test } from 'vitest';
+import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 
-import { isTypingTarget } from '@/lib/utils';
+import { isTypingTarget, leaveActiveField } from '@/lib/utils';
 
 const editable = document.createElement('div');
+
+let field: HTMLInputElement;
+let button: HTMLButtonElement;
 
 describe('isTypingTarget', () => {
   describe('GIVEN a form field element', () => {
@@ -39,6 +42,50 @@ describe('isTypingTarget', () => {
     describe('WHEN the target is checked', () => {
       test('THEN it does not count as a typing target', () => {
         expect(isTypingTarget(null)).toBe(false);
+      });
+    });
+  });
+});
+
+describe('leaveActiveField', () => {
+  beforeEach(() => {
+    field = document.createElement('input');
+    button = document.createElement('button');
+    document.body.append(field, button);
+  });
+
+  afterEach(() => {
+    document.body.replaceChildren();
+  });
+
+  describe('GIVEN a focused text field', () => {
+    beforeEach(() => {
+      field.focus();
+    });
+
+    describe('WHEN it is left', () => {
+      beforeEach(() => {
+        leaveActiveField();
+      });
+
+      test('THEN it loses the focus', () => {
+        expect(field).not.toHaveFocus();
+      });
+    });
+  });
+
+  describe('GIVEN a focused button', () => {
+    beforeEach(() => {
+      button.focus();
+    });
+
+    describe('WHEN the active field is left', () => {
+      beforeEach(() => {
+        leaveActiveField();
+      });
+
+      test('THEN the button keeps the focus', () => {
+        expect(button).toHaveFocus();
       });
     });
   });

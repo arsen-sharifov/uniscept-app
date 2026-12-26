@@ -3,8 +3,10 @@
 import { clsx } from 'clsx';
 import type { PointerEvent, ReactNode } from 'react';
 
+import { useMediaQuery } from '@hooks';
+
 import { FINE_POINTER_QUERY, TILT_MAX_DEG } from '../consts';
-import { useMediaQuery, useReducedMotion } from '../hooks';
+import { useReducedMotion } from '../hooks';
 
 interface ITiltPanelProps {
   className?: string;

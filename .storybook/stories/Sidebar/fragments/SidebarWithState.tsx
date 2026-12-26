@@ -119,8 +119,8 @@ export const SidebarWithState = (args: ISidebarProps) => {
     if (id === activeWorkspaceId) setActiveWorkspaceId(remaining[0]?.id);
   };
 
-  const handleEditingComplete = () => {
-    args.onEditingComplete?.();
+  const handleEditingComplete = (isConfirmed: boolean) => {
+    args.onEditingComplete?.(isConfirmed);
     setEditingItemId(null);
   };
 

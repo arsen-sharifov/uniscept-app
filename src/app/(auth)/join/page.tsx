@@ -99,7 +99,7 @@ const JoinPage = () => {
             type="button"
             onClick={() => router.replace('/platform')}
             disabled={accepting}
-            className="w-full cursor-pointer rounded-lg border border-[color:var(--hero-hairline-strong)] bg-[color:var(--hero-chip-bg)] px-4 py-2.5 font-grotesk text-sm font-medium text-[color:var(--hero-ground-text)] transition-colors duration-200 hover:bg-[color:var(--hero-chip-hover)] focus-visible:ring-2 focus-visible:ring-[color:var(--hero-lime-glow)] focus-visible:outline-none active:bg-[color:var(--hero-chip-strong)] disabled:cursor-not-allowed disabled:opacity-60"
+            className="w-full cursor-pointer rounded-lg border border-[color:var(--hero-hairline-strong)] bg-[color:var(--hero-chip-bg)] px-4 py-2.5 font-grotesk text-sm font-medium text-[color:var(--hero-ground-text)] transition-colors duration-200 hover:bg-[color:var(--hero-chip-hover)] focus-visible:ring-2 focus-visible:ring-[color:var(--hero-lime-glow)] focus-visible:outline-none active:bg-[color:var(--hero-chip-strong)] disabled:cursor-not-allowed disabled:opacity-60 pointer-coarse:min-h-11"
           >
             {t.auth.join.stay}
           </button>

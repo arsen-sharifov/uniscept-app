@@ -1,18 +1,25 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
-import { stubResizeObserver } from '@mocks/browser';
+import { NARROW_SCREEN_QUERY } from '@constants';
+import { elementAt, stubAnimationFrame, stubMediaQueries, stubResizeObserver } from '@mocks/browser';
+import { PHONE_HELP_RECT, PHONE_HINT_SIZE, PHONE_SCREEN } from '@mocks/geometry';
 import { TRANSLATIONS } from '@mocks/i18n';
 import { TourHint } from '@/components/Tour';
 import { useOnboardingStore } from '@/lib/onboarding';
 
 vi.mock('@/i18n', () => import('@mocks/i18n'));
 
+let observer: ReturnType<typeof stubResizeObserver>;
+
 beforeEach(() => {
-  stubResizeObserver();
+  observer = stubResizeObserver();
 });
 
-afterEach(() => useOnboardingStore.getState().forget());
+afterEach(() => {
+  useOnboardingStore.getState().forget();
+  vi.unstubAllGlobals();
+});
 
 describe('TourHint', () => {
   describe('GIVEN the first run was just finished', () => {
@@ -67,6 +74,39 @@ describe('TourHint', () => {
 
       test('THEN the pointer goes away without opening anything', () => {
         expect(useOnboardingStore.getState()).toMatchObject({ pickerOpen: false, hint: null });
+      });
+    });
+  });
+
+  describe('GIVEN a phone with the help button in the bottom toolbar', () => {
+    let help: HTMLElement;
+
+    beforeEach(() => {
+      vi.stubGlobal('innerWidth', PHONE_SCREEN.width);
+      vi.stubGlobal('innerHeight', PHONE_SCREEN.height);
+      vi.spyOn(HTMLDialogElement.prototype, 'offsetWidth', 'get').mockReturnValue(PHONE_HINT_SIZE.width);
+      vi.spyOn(HTMLDialogElement.prototype, 'offsetHeight', 'get').mockReturnValue(PHONE_HINT_SIZE.height);
+      stubMediaQueries().change(NARROW_SCREEN_QUERY, true);
+      help = elementAt({ 'data-tour': 'toolbarHelp' }, PHONE_HELP_RECT);
+      document.body.append(help);
+    });
+
+    afterEach(() => {
+      help.remove();
+    });
+
+    describe('WHEN the pointer shows', () => {
+      beforeEach(() => {
+        const frames = stubAnimationFrame();
+        render(<TourHint hint="afterTour" />);
+        act(() => {
+          observer.resize();
+          frames.flush();
+        });
+      });
+
+      test('THEN it stands right above the help button instead of over the menu button', () => {
+        expect(document.querySelector('[data-tour-hint]')).toHaveStyle({ top: '369px', left: '28px' });
       });
     });
   });

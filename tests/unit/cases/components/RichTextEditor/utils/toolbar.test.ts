@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
 import type { IToolbarTracker } from '@interfaces';
 
-import { stubAnimationFrame } from '@mocks/browser';
+import { elementAt, stubAnimationFrame } from '@mocks/browser';
 import {
   LINKED_COLORED_HTML,
   MOVED_RECT,
@@ -12,7 +12,17 @@ import {
   mountTestEditor,
   stubEditorLayout,
 } from '@mocks/richText';
-import { createToolbarTracker, shouldShowToolbar } from '@/components/RichTextEditor/utils';
+import {
+  EDITOR_CONTROLS_GAP_PX,
+  TOOLBAR_SCREEN_MARGIN_PX,
+  TOUCH_TOOLBAR_GAP_PX,
+} from '@/components/RichTextEditor/consts';
+import {
+  createToolbarTracker,
+  readTouchToolbarGap,
+  readTouchToolbarRoom,
+  shouldShowToolbar,
+} from '@/components/RichTextEditor/utils';
 
 let editor: Editor;
 let menu: HTMLElement;
@@ -123,6 +133,62 @@ describe('shouldShowToolbar', () => {
 
       test('THEN it keeps showing', () => {
         expect(toolbarVisibility()).toBe(true);
+      });
+    });
+  });
+});
+
+describe('readTouchToolbarGap', () => {
+  let layout: ReturnType<typeof stubEditorLayout>;
+
+  beforeEach(() => {
+    layout = stubEditorLayout();
+    layout.moveTo(MOVED_RECT);
+    editor = mountTestEditor(SELECTED_WORD_HTML);
+    editor.commands.setTextSelection({ from: 6, to: 10 });
+  });
+
+  describe('GIVEN save and cancel buttons under the edited text', () => {
+    let controls: HTMLElement;
+
+    beforeEach(() => {
+      const top = MOVED_RECT.bottom + TOUCH_TOOLBAR_GAP_PX;
+      controls = elementAt({ 'data-editor-controls': '' }, { top, height: 44 });
+      document.body.append(controls);
+    });
+
+    afterEach(() => {
+      controls.remove();
+    });
+
+    describe('WHEN the toolbar opens under the selection', () => {
+      test('THEN it stands below the buttons', () => {
+        expect(readTouchToolbarGap(editor, 'bottom')).toBe(TOUCH_TOOLBAR_GAP_PX + 44 + EDITOR_CONTROLS_GAP_PX);
+      });
+    });
+
+    describe('WHEN the toolbar opens above the selection', () => {
+      test('THEN the buttons do not push it away', () => {
+        expect(readTouchToolbarGap(editor, 'top')).toBe(TOUCH_TOOLBAR_GAP_PX);
+      });
+    });
+
+    describe('WHEN the toolbar chooses the side with enough room', () => {
+      test('THEN each side counts its own distance to the text', () => {
+        expect(readTouchToolbarRoom(editor)).toEqual({
+          top: TOUCH_TOOLBAR_GAP_PX + TOOLBAR_SCREEN_MARGIN_PX,
+          bottom: TOUCH_TOOLBAR_GAP_PX + 44 + EDITOR_CONTROLS_GAP_PX + TOOLBAR_SCREEN_MARGIN_PX,
+          left: TOOLBAR_SCREEN_MARGIN_PX,
+          right: TOOLBAR_SCREEN_MARGIN_PX,
+        });
+      });
+    });
+  });
+
+  describe('GIVEN an editor without those buttons', () => {
+    describe('WHEN the toolbar opens under the selection', () => {
+      test('THEN it keeps the usual gap', () => {
+        expect(readTouchToolbarGap(editor, 'bottom')).toBe(TOUCH_TOOLBAR_GAP_PX);
       });
     });
   });

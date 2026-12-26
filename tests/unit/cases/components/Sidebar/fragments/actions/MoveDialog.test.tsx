@@ -86,6 +86,10 @@ describe('MoveDialog', () => {
       test('THEN the dialog is named by its heading', () => {
         expect(screen.getByRole('dialog', { name: TRANSLATIONS.platform.sidebar.moveToFolder })).toBeInTheDocument();
       });
+
+      test('THEN the tour can find it', () => {
+        expect(screen.getByRole('dialog').querySelector('[data-tour="sidebarMoveDialog"]')).toBeInTheDocument();
+      });
     });
 
     describe('WHEN the move is confirmed without picking a folder', () => {

@@ -3,13 +3,13 @@
 import type { Editor } from '@tiptap/core';
 import { useEditorState } from '@tiptap/react';
 import { Baseline } from 'lucide-react';
-import type { FocusEvent, MouseEvent } from 'react';
+import type { FocusEvent } from 'react';
 
 import type { TFormattingToolbarMode } from '@interfaces';
 
 import { useTranslations } from '@/i18n';
 import { RICH_TEXT_LINK, RICH_TEXT_LISTS, RICH_TEXT_STYLES, TEXT_COLOR_VALUES } from '@/lib/richText';
-import { stopPropagation } from '@/lib/utils';
+import { keepEditorFocus, stopPropagation } from '@/lib/utils';
 
 import { FOCUS_OPTIONS } from '../consts';
 import { readFormattingState } from '../utils';
@@ -24,11 +24,6 @@ interface IFormattingToolbarProps {
   onModeChange: (mode: TFormattingToolbarMode) => void;
   onBlur: (event: FocusEvent<HTMLElement>) => void;
 }
-
-const keepEditorFocus = (event: MouseEvent<HTMLElement>) => {
-  event.stopPropagation();
-  if (!(event.target instanceof HTMLInputElement)) event.preventDefault();
-};
 
 export const FormattingToolbar = ({ editor, mode, onModeChange, onBlur }: IFormattingToolbarProps) => {
   const t = useTranslations();
@@ -46,14 +41,14 @@ export const FormattingToolbar = ({ editor, mode, onModeChange, onBlur }: IForma
       onContextMenu={stopPropagation}
       onKeyDown={stopPropagation}
       onBlur={onBlur}
-      className="flex animate-rise-up items-start rounded-xl border border-[color:var(--border)] bg-[color:var(--surface)] p-1 font-grotesk text-[color:var(--text)] shadow-[var(--shadow-modal)] motion-reduce:animate-none"
+      className="scrollbar-hidden flex max-w-[calc(100vw-1rem)] animate-rise-up items-start overflow-x-auto rounded-xl border border-[color:var(--border)] bg-[color:var(--surface)] p-1 font-grotesk text-[color:var(--text)] shadow-[var(--shadow-modal)] motion-reduce:animate-none narrow:w-[calc(100vw-1rem)]"
     >
       {mode === 'link' && <LinkForm editor={editor} href={state.href} onDone={showFormatting} />}
 
       {mode === 'color' && <ColorPalette editor={editor} color={state.color} onDone={showFormatting} />}
 
       {mode === 'format' && (
-        <div className="flex items-center gap-0.5">
+        <div className="flex items-center gap-0.5 narrow:w-full">
           {RICH_TEXT_STYLES.map((style) => (
             <FormatButton
               key={style.id}

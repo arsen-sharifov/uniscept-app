@@ -24,6 +24,7 @@ vi.mock('@/i18n', () => import('@mocks/i18n'));
 vi.mock('next/navigation', () => import('@mocks/navigation'));
 
 const onPagePress = vi.fn();
+const onLeave = vi.fn();
 
 const renderReference = (node: TReferenceNode) =>
   render(
@@ -80,6 +81,19 @@ describe('ReferenceNode', () => {
         expect(screen.getByText('Other workspace')).toBeInTheDocument();
         expect(screen.getByText('Other thread')).toBeInTheDocument();
         expect(openButton()).toBeInTheDocument();
+      });
+    });
+
+    describe('WHEN the open button is tapped while a text field keeps the focus', () => {
+      beforeEach(() => {
+        render(<textarea onBlur={() => onLeave(router.push.mock.calls.length)} />);
+        screen.getByRole('textbox').focus();
+        fireEvent.click(openButton()!);
+      });
+
+      test('THEN the field is left before the other thread opens', () => {
+        expect(onLeave).toHaveBeenCalledExactlyOnceWith(0);
+        expect(router.push).toHaveBeenCalledExactlyOnceWith(REFERENCE_TARGET_URL);
       });
     });
 

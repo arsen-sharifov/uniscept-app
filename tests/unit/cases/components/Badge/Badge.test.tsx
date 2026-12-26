@@ -14,6 +14,10 @@ describe('Badge', () => {
       test('THEN it is named by its label alone', () => {
         expect(screen.getByRole('img', { name: 'First flight' })).toBeInTheDocument();
       });
+
+      test('THEN it does not explain how to unlock it', () => {
+        expect(screen.queryByText('Finish the tour')).not.toBeInTheDocument();
+      });
     });
   });
 
@@ -28,6 +32,10 @@ describe('Badge', () => {
           'title',
           'First flight · Finish the tour',
         );
+      });
+
+      test('THEN the way to unlock it is also written under the label, for screens without hover', () => {
+        expect(screen.getByText('Finish the tour')).toBeInTheDocument();
       });
     });
   });

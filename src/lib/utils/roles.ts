@@ -8,7 +8,7 @@ export const roleLabel = (key: TWorkspaceRoleKey | null, name: string, t: TTrans
 export const canEditNode = (createdBy: unknown, access: INodeEditAccess): boolean =>
   access.canEditCanvas && createdBy === access.userId;
 
-export const canDeleteNode = (node: Node, access: INodeEditAccess): boolean =>
+export const canDeleteNode = (node: Pick<Node, 'type' | 'data'>, access: INodeEditAccess): boolean =>
   node.type !== ECanvasNodeType.Question &&
   access.canEditCanvas &&
   (access.isOwner || node.data.createdBy === access.userId);

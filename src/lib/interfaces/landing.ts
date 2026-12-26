@@ -44,7 +44,6 @@ export interface IHeroClaim {
   width: number;
   anchor?: 'left' | 'right';
   desktopOnly?: boolean;
-  align?: 'start' | 'end';
 }
 
 export interface IHeroEdge {

@@ -19,6 +19,7 @@ import {
   ARRIVAL_CLEANUP_MS,
   ARRIVAL_FIT_DURATION_MS,
   ARRIVAL_FIT_PADDING,
+  COMPACT_FIT_PADDING,
   FIT_REQUEST_DURATION_MS,
   FRESH_FIT_PADDING,
 } from '@/components/Canvas/consts';
@@ -158,6 +159,37 @@ describe('useCanvasViewport', () => {
         expect(harness.current.flow.getState()).toMatchObject({
           fitViewQueued: true,
           fitViewOptions: { duration: 0, padding: FRESH_FIT_PADDING, maxZoom: 1 },
+        });
+      });
+    });
+  });
+
+  describe('GIVEN a first open of a thread on a phone', () => {
+    beforeEach(() => {
+      harness = renderHook(
+        () => ({
+          viewport: useCanvasViewport({ threadId: 'thread-phone', defaultZoom: 100, isCompact: true }),
+          flow: useStoreApi(),
+        }),
+        { wrapper: ReactFlowProvider },
+      ).result;
+      harness.current.flow.setState({ ...VIEW, panZoom: { setViewport: onSetViewport } as never });
+    });
+
+    describe('WHEN its canvas loads with every node inside the view', () => {
+      beforeEach(() => {
+        act(() =>
+          useCanvasStore
+            .getState()
+            .loadCanvas('thread-phone', { nodes: [nodeAt('inside', 100, 100)], edges: [], authors: {} }),
+        );
+        act(() => frames.flush());
+      });
+
+      test('THEN a fit with the narrow phone padding is queued', () => {
+        expect(harness.current.flow.getState()).toMatchObject({
+          fitViewQueued: true,
+          fitViewOptions: { duration: 0, padding: COMPACT_FIT_PADDING, maxZoom: 1 },
         });
       });
     });

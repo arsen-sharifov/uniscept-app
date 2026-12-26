@@ -206,6 +206,8 @@
       "move": "Mover",
       "treeAriaLabel": "Navegación",
       "dragToReorder": "Arrastre para reordenar",
+      "rowActions": "Acciones: {name}",
+      "openMenu": "Abrir la navegación",
       "resolved": "Resuelto",
       "itemsSelected": "{count, plural, one {elemento seleccionado} other {elementos seleccionados}}",
       "workspacesSelected": "{count, plural, one {espacio seleccionado} other {espacios seleccionados}}",
@@ -262,47 +264,58 @@
           },
           "pan": {
             "label": "Desplazar",
-            "description": "Mantenga pulsado y arrastre para desplazar la vista."
+            "description": "Mantenga pulsado y arrastre para desplazar la vista.",
+            "touchHint": "Arrastre para mover el lienzo."
           },
           "zoomIn": {
             "label": "Acercar",
-            "description": "Haga clic en cualquier punto para acercar. Mantenga Shift para alejar."
+            "description": "Haga clic en cualquier punto para acercar. Mantenga Shift para alejar.",
+            "touchHint": "Toque el lugar que quiere acercar."
           },
           "zoomOut": {
             "label": "Alejar",
-            "description": "Haga clic en cualquier punto para alejar. Mantenga Shift para acercar."
+            "description": "Haga clic en cualquier punto para alejar. Mantenga Shift para acercar.",
+            "touchHint": "Toque el lugar que quiere alejar."
           },
           "addNode": {
             "label": "Añadir nodo",
-            "description": "Haga clic en cualquier parte del lienzo para colocar un nuevo nodo."
+            "description": "Haga clic en cualquier parte del lienzo para colocar un nuevo nodo.",
+            "touchHint": "Toque donde debe ir el nodo."
           },
           "connect": {
             "label": "Conectar",
-            "description": "Haga clic en dos nodos para conectarlos."
+            "description": "Haga clic en dos nodos para conectarlos.",
+            "touchHint": "Toque un nodo y luego el otro."
           },
           "connectObjection": {
             "label": "Conectar como objeción",
-            "description": "Haga clic en el nodo que objeta y luego en la afirmación que rebate. Si la objeción muestra que la afirmación es falsa, marque la afirmación como inválida. Si la objeción es cierta pero la afirmación sigue en pie, respóndala con una objeción propia."
+            "description": "Haga clic en el nodo que objeta y luego en la afirmación que rebate. Si la objeción muestra que la afirmación es falsa, marque la afirmación como inválida. Si la objeción es cierta pero la afirmación sigue en pie, respóndala con una objeción propia.",
+            "touchHint": "Toque la objeción y luego su destino."
           },
           "delete": {
             "label": "Eliminar",
-            "description": "Haga clic en un nodo o arista para eliminarlo."
+            "description": "Haga clic en un nodo o arista para eliminarlo.",
+            "touchHint": "Toque un nodo o una arista."
           },
           "validPath": {
             "label": "Marcar válido",
-            "description": "Marque los nodos seleccionados como válidos: la afirmación se sostiene."
+            "description": "Marque los nodos seleccionados como válidos: la afirmación se sostiene.",
+            "touchHint": "Toque los nodos válidos."
           },
           "invalidPath": {
             "label": "Marcar inválido",
-            "description": "Marque los nodos seleccionados como inválidos: la afirmación no se sostiene."
+            "description": "Marque los nodos seleccionados como inválidos: la afirmación no se sostiene.",
+            "touchHint": "Toque los nodos inválidos."
           },
           "answer": {
             "label": "Respuesta",
-            "description": "Marque un nodo como la respuesta final de la discusión."
+            "description": "Marque un nodo como la respuesta final de la discusión.",
+            "touchHint": "Toque el nodo con la respuesta."
           },
           "crossReference": {
             "label": "Referencia cruzada",
-            "description": "Coloque una referencia a un nodo de otro lienzo."
+            "description": "Coloque una referencia a un nodo de otro lienzo.",
+            "touchHint": "Toque donde debe ir la referencia."
           },
           "undo": {
             "label": "Deshacer",
@@ -413,6 +426,7 @@
       },
       "context": {
         "ariaLabel": "Acciones del lienzo",
+        "edit": "Editar",
         "addNode": "Añadir nodo",
         "addReference": "Añadir referencia",
         "deleteEdge": "Eliminar arista",
@@ -448,6 +462,17 @@
         "ariaLabel": "Atajos de teclado",
         "closeAriaLabel": "Cerrar",
         "activeBadge": "Activo"
+      },
+      "bar": {
+        "add": "Añadir",
+        "tools": "Herramientas",
+        "more": "Más",
+        "export": "Exportar",
+        "open": "Abrir",
+        "back": "Atrás",
+        "secondNode": "Ahora toque el segundo nodo.",
+        "leaveTool": "Dejar la herramienta",
+        "clearSelection": "Quitar la selección"
       }
     },
     "onboarding": {
@@ -463,15 +488,15 @@
       "offerBody": "Construya su primer lienzo paso a paso: un hilo, una pregunta, unos cuantos nodos y un veredicto. Cada paso lo da usted, y puede salir en cualquier momento.",
       "offerAccept": "Empezar el recorrido",
       "offerDecline": "Ahora no",
-      "offerLater": "Puede iniciarlo más tarde desde el menú Ayuda, en Recorrido y guías.",
+      "offerLater": "Puede iniciarlo más tarde desde el menú del final de la barra de herramientas, en Recorrido y guías.",
       "continueHint": {
         "afterTour": {
           "title": "Siga desde aquí",
-          "body": "El resto de guías le espera en Recorrido y guías, en este menú Ayuda. Elija cualquiera cuando quiera."
+          "body": "El resto de guías le espera en Recorrido y guías, en este menú. Elija cualquiera cuando quiera."
         },
         "afterDecline": {
           "title": "El recorrido le espera aquí",
-          "body": "Cuando quiera, abra Recorrido y guías desde este menú Ayuda."
+          "body": "Cuando quiera, abra Recorrido y guías desde este menú."
         },
         "open": "Abrir guías",
         "dismiss": "Entendido"
@@ -495,8 +520,8 @@
       "celebrationBody": "Lo ha visto todo: cómo construir un lienzo, evaluarlo y enlazar hilos entre sí, y dónde están los ajustes. La insignia Iniciado ya está en su perfil.",
       "celebrationClose": "Volver al trabajo",
       "emptyPlatformTitle": "Ningún hilo abierto",
-      "emptyPlatformBody": "Un hilo contiene una pregunta y el lienzo donde la resuelve. Cree uno nuevo o elija uno de la lista de la izquierda.",
-      "emptyViewerBody": "Un hilo contiene una pregunta y el lienzo donde se resuelve. Elija uno de la lista de la izquierda.",
+      "emptyPlatformBody": "Un hilo contiene una pregunta y el lienzo donde la resuelve. Cree uno nuevo o elija uno en la barra lateral.",
+      "emptyViewerBody": "Un hilo contiene una pregunta y el lienzo donde se resuelve. Elija uno en la barra lateral.",
       "emptyWorkspaceTitle": "Aún no hay espacio",
       "emptyWorkspaceBody": "Todo está dentro de un espacio de trabajo: hilos, miembros y referencias. Cree el primero para empezar.",
       "emptyPlatformAction": "hacer el recorrido",
@@ -537,7 +562,7 @@
         },
         "baseQuestion": {
           "title": "Escriba la pregunta",
-          "body": "El nodo de la pregunta ya está en el lienzo. Haga clic en él, escriba la pregunta que de verdad quiere responder y pulse Intro."
+          "body": "El nodo de la pregunta ya está en el lienzo. Haga clic en él, escriba la pregunta que de verdad quiere responder y pulse Intro o haga clic fuera del nodo."
         },
         "baseArgue": {
           "title": "Cómo se construye un argumento",
@@ -549,7 +574,7 @@
         },
         "baseNodeText": {
           "title": "Escriba la afirmación",
-          "body": "Cambie a la herramienta Seleccionar (tecla V), haga doble clic en su nodo nuevo, escriba su afirmación y pulse Intro."
+          "body": "Cambie a la herramienta Seleccionar (tecla V), haga doble clic en su nodo nuevo y escriba su afirmación. En una pantalla táctil, mantenga pulsado el nodo y elija Editar. Para terminar, pulse Intro o haga clic fuera del nodo."
         },
         "baseConnect": {
           "title": "Enlácelo con la pregunta",
@@ -605,7 +630,7 @@
         },
         "structureNest": {
           "title": "Meta un hilo dentro",
-          "body": "Cree un hilo directamente en la carpeta o arrastre uno existente hasta ella."
+          "body": "Cree un hilo directamente en la carpeta o mueva uno existente a ella: arrástrelo por el asa o, en una pantalla táctil, use Mover a carpeta en el menú de la fila."
         },
         "structureSearch": {
           "title": "Busque cuando la lista crezca",
@@ -613,7 +638,7 @@
         },
         "structureMove": {
           "title": "Mueva las cosas cuando quiera",
-          "body": "Arrastre hilos y carpetas para reordenarlos o reubicarlos. El lienzo, los comentarios y las referencias siguen igual."
+          "body": "Arrastre hilos y carpetas por el asa a la izquierda de la fila para reordenarlos o reubicarlos. El lienzo, los comentarios y las referencias siguen igual."
         },
         "referencesWhat": {
           "title": "Qué es una referencia",
@@ -633,7 +658,7 @@
         },
         "referencesPick": {
           "title": "Elija el nodo a referenciar",
-          "body": "Busque en los otros lienzos de este espacio y elija un nodo. Aparece como un nodo de referencia de solo lectura; para enlazarlo, arrastre una conexión desde el borde de otro nodo hasta él."
+          "body": "Busque en los otros lienzos de este espacio y elija un nodo. Aparece como un nodo de referencia de solo lectura; para enlazarlo, use la herramienta Conectar: elija otro nodo y luego este."
         },
         "referencesBoundary": {
           "title": "Se queda dentro del espacio",
@@ -645,7 +670,7 @@
         },
         "commentsOpen": {
           "title": "Abra los comentarios de un nodo",
-          "body": "Use el botón de comentarios del nodo. El panel se abre a su lado."
+          "body": "Use el botón de comentarios del nodo. Los comentarios de ese nodo se abren al instante."
         },
         "commentsWrite": {
           "title": "Deje un comentario",
@@ -665,7 +690,7 @@
         },
         "workspacesSettings": {
           "title": "Abra los ajustes del espacio",
-          "body": "Pase el cursor por la fila del espacio y haga clic en el engranaje. Estos ajustes solo afectan a este espacio."
+          "body": "Pase el cursor por la fila del espacio y haga clic en el engranaje. En una pantalla táctil, abra el menú de la fila y elija los ajustes del espacio. Estos ajustes solo afectan a este espacio."
         },
         "workspacesGeneral": {
           "title": "La sección General",
@@ -681,7 +706,7 @@
         },
         "membersOpen": {
           "title": "Abra los ajustes del espacio",
-          "body": "Abra el selector de espacios y luego haga clic en el engranaje de la fila. Los miembros y los roles están ahí."
+          "body": "Abra el selector de espacios y luego los ajustes desde la fila del espacio. Los miembros y los roles están ahí."
         },
         "membersSection": {
           "title": "Abra la sección Miembros",
@@ -757,7 +782,7 @@
         },
         "exportMenu": {
           "title": "Abra el menú de exportación",
-          "body": "El botón de exportar está en la parte inferior de la barra de herramientas."
+          "body": "La exportación está al final de las herramientas."
         },
         "exportFormat": {
           "title": "Elija un formato",
@@ -773,11 +798,11 @@
         },
         "toolsSheet": {
           "title": "Abra la hoja de atajos",
-          "body": "El menú Ayuda está en la parte inferior de la barra de herramientas, y Atajos de teclado es su primer elemento."
+          "body": "Abra el menú del final de la barra de herramientas y elija Atajos de teclado."
         },
         "toolsSheetRead": {
           "title": "Una tecla por herramienta",
-          "body": "Los mismos cinco grupos que la barra de herramientas: navegar, historial, construir, decidir, enlaces. Cada herramienta tiene una tecla, y las teclas siguen funcionando mientras la hoja está abierta."
+          "body": "Los mismos cinco grupos que la barra de herramientas: navegar, historial, construir, decidir, enlaces. Con un teclado, cada herramienta tiene una tecla, y las teclas siguen funcionando mientras la hoja está abierta."
         },
         "toolsClose": {
           "title": "Cierre la hoja",
@@ -793,7 +818,7 @@
         },
         "toolsZoom": {
           "title": "Zoom",
-          "body": "Un clic acerca al punto donde hizo clic, y con Mayús aleja. Teclas más y menos."
+          "body": "Un clic acerca al punto donde hizo clic, y con Mayús aleja. Teclas más y menos. En una pantalla táctil, junte o separe dos dedos."
         },
         "toolsUndo": {
           "title": "Deshacer y rehacer",

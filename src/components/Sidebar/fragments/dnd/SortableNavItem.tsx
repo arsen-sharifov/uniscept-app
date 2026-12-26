@@ -25,6 +25,7 @@ interface ISortableNavItemProps {
   isSelected: boolean;
   isBulkDragActive: boolean;
   onItemClick?: (id: string, event: MouseEvent) => void;
+  onRequestMove?: (id: string) => void;
   onRequestDelete?: (id: string, name: string, type: TNavItemType) => void;
   onCreateThread?: (folderId?: string) => void;
   onToggleCollapse: (id: string) => void;
@@ -41,6 +42,7 @@ export const SortableNavItem = ({
   isBulkDragActive,
   edit,
   onItemClick,
+  onRequestMove,
   onRequestDelete,
   onCreateThread,
   onToggleCollapse,
@@ -86,7 +88,7 @@ export const SortableNavItem = ({
 
       <div
         className={clsx(
-          'relative flex min-h-8 min-w-0 items-stretch overflow-hidden',
+          'relative flex min-h-8 min-w-0 items-stretch overflow-hidden pointer-coarse:min-h-11',
           isDragging && 'pointer-events-none rounded-lg opacity-40 shadow-[var(--shadow-card-hover)]',
         )}
       >
@@ -119,6 +121,7 @@ export const SortableNavItem = ({
             isActive={isActive}
             isSelected={isSelected}
             startEditing={edit.startEditing}
+            onRequestMove={onRequestMove}
             onRequestDelete={onRequestDelete}
             onCreateThread={onCreateThread}
           />

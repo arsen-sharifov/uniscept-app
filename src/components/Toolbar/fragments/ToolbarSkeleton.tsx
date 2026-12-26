@@ -9,14 +9,17 @@ interface IToolbarSkeletonProps {
 }
 
 export const ToolbarSkeleton = ({ groups }: IToolbarSkeletonProps) => (
-  <div aria-hidden className="flex min-h-0 flex-1 flex-col items-stretch overflow-hidden px-2 pt-1">
+  <div aria-hidden className="flex min-h-0 flex-1 flex-col items-stretch overflow-hidden px-2 pt-1 pointer-coarse:px-1">
     {groups.map((group, index) => (
       <div
         key={group.id}
         className={clsx('flex flex-col items-stretch gap-1 py-2', index > 0 && 'border-t border-[color:var(--border)]')}
       >
         {group.tools.map((tool) => (
-          <span key={tool.id} className="flex h-9 w-9 items-center justify-center self-center">
+          <span
+            key={tool.id}
+            className="flex h-9 w-9 items-center justify-center self-center pointer-coarse:h-11 pointer-coarse:w-11"
+          >
             <Skeleton className="h-[18px] w-[18px]" />
           </span>
         ))}

@@ -40,7 +40,7 @@ export const EmptyCanvas = ({ hasWorkspace, onCreateThread, onCreateWorkspace }:
         <button
           type="button"
           onClick={() => create()}
-          className="mt-1 inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[color:var(--accent)] px-3.5 py-1.5 font-grotesk text-[12.5px] font-medium text-[color:var(--on-accent)] transition-opacity duration-200 ease-out hover:opacity-90 focus-visible:ring-2 focus-visible:ring-[color:var(--ring-focus)] focus-visible:outline-none motion-reduce:transition-none"
+          className="mt-1 inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[color:var(--accent)] px-3.5 py-1.5 font-grotesk text-[12.5px] font-medium text-[color:var(--on-accent)] transition-opacity duration-200 ease-out hover:opacity-90 focus-visible:ring-2 focus-visible:ring-[color:var(--ring-focus)] focus-visible:outline-none motion-reduce:transition-none pointer-coarse:min-h-11"
         >
           <Plus className="h-3.5 w-3.5" strokeWidth={2.25} />
           {label}
@@ -51,7 +51,7 @@ export const EmptyCanvas = ({ hasWorkspace, onCreateThread, onCreateWorkspace }:
         <button
           type="button"
           onClick={openOffer}
-          className="cursor-pointer font-mono-ui text-[10.5px] tracking-[0.06em] text-[color:var(--text-subtle)] lowercase underline-offset-4 transition-colors duration-200 ease-out hover:text-[color:var(--text-muted)] hover:underline focus-visible:ring-2 focus-visible:ring-[color:var(--ring-focus)] focus-visible:outline-none motion-reduce:transition-none"
+          className="touch-target cursor-pointer font-mono-ui text-[10.5px] tracking-[0.06em] text-[color:var(--text-subtle)] lowercase underline-offset-4 transition-colors duration-200 ease-out hover:text-[color:var(--text-muted)] hover:underline focus-visible:ring-2 focus-visible:ring-[color:var(--ring-focus)] focus-visible:outline-none motion-reduce:transition-none pointer-coarse:mt-1"
         >
           {t.platform.onboarding.emptyPlatformAction}
         </button>

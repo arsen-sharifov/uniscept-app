@@ -1,106 +1,29 @@
 'use client';
 
-import type { Node } from '@xyflow/react';
-
 import {
   ECanvasNodeType,
-  type IAnchorRect,
   type IExampleCopy,
-  type ISize,
   type TExampleCanvasAct,
   type TExampleNodeKey,
   type TExampleTarget,
   type THandleId,
 } from '@interfaces';
-import {
-  EXAMPLE_CANVAS_TIMEOUT_MS,
-  EXAMPLE_CARD_CLEARANCE_PX,
-  EXAMPLE_COMMENT_RESERVE,
-  EXAMPLE_FIT_MARGIN,
-  EXAMPLE_NODES,
-  EXAMPLE_STEP_DELAY_MS,
-  TOUR_CARD_SELECTOR,
-} from '@constants';
+import { EXAMPLE_CANVAS_TIMEOUT_MS, EXAMPLE_COMMENT_RESERVE, EXAMPLE_NODES, EXAMPLE_STEP_DELAY_MS } from '@constants';
 import { ECanvasTool } from '@/components/tools';
-import { HANDLE_IDS, findNearestHandlePair, toNodeRect } from '@/lib/canvas';
+import { findNearestHandlePair } from '@/lib/canvas';
 import { useCanvasStore } from '@/lib/stores';
 
 import { findAnchorElement } from './anchors';
+import { fitAroundCard } from './fit';
 
 const EXAMPLE_KEYS = Object.keys(EXAMPLE_NODES) as TExampleNodeKey[];
 
-const measureContent = (nodes: readonly Node[]): ISize => {
-  const rects = nodes.map(toNodeRect);
-  const left = Math.min(...rects.map(({ x }) => x));
-  const top = Math.min(...rects.map(({ y }) => y));
-
-  return {
-    width: Math.max(...rects.map(({ x, width }) => x + width)) - left,
-    height: Math.max(...rects.map(({ y, height }) => y + height)) - top,
-  };
-};
-
-const measureReach = (canvas: IAnchorRect, card: IAnchorRect): Record<THandleId, number> => ({
-  top: card.top + card.height - canvas.top,
-  right: canvas.left + canvas.width - card.left,
-  bottom: canvas.top + canvas.height - card.top,
-  left: card.left + card.width - canvas.left,
-});
-
-const measureZoom = (canvas: IAnchorRect, padding: Record<THandleId, number>, content: ISize) =>
-  Math.min(
-    (canvas.width - padding.left - padding.right) / Math.max(content.width, 1),
-    (canvas.height - padding.top - padding.bottom) / Math.max(content.height, 1),
-  );
-
-export const pickExampleFitPadding = (
-  canvas: IAnchorRect,
-  card: IAnchorRect | null,
-  content: ISize,
-  reserve: Partial<Record<THandleId, number>> = {},
-): Record<THandleId, number> => {
-  const measureMargin = (side: THandleId, extent: number) => extent * EXAMPLE_FIT_MARGIN[side] + (reserve[side] ?? 0);
-  const margins: Record<THandleId, number> = {
-    top: measureMargin('top', canvas.height),
-    right: measureMargin('right', canvas.width),
-    bottom: measureMargin('bottom', canvas.height),
-    left: measureMargin('left', canvas.width),
-  };
-  if (!card) return margins;
-
-  const reach = measureReach(canvas, card);
-  if (HANDLE_IDS.some((side) => reach[side] <= 0)) return margins;
-
-  const [roomiest = margins] = HANDLE_IDS.map((side) => ({
-    ...margins,
-    [side]: Math.max(margins[side], reach[side] + EXAMPLE_CARD_CLEARANCE_PX),
-  })).toSorted((first, second) => measureZoom(canvas, second, content) - measureZoom(canvas, first, content));
-
-  return roomiest;
-};
-
-const fitAroundCard = (nodeIds?: readonly string[], reserve?: Partial<Record<THandleId, number>>) => {
-  const store = useCanvasStore.getState();
+const readCommentReserve = (): Partial<Record<THandleId, number>> => {
   const canvas = findAnchorElement('canvas')?.getBoundingClientRect();
-  if (!canvas) {
-    store.requestFit({ nodeIds });
+  const panel = findAnchorElement('canvasCommentsPanel')?.getBoundingClientRect();
+  if (!canvas || !panel || canvas.width >= panel.width * 2) return EXAMPLE_COMMENT_RESERVE;
 
-    return;
-  }
-
-  const targets = nodeIds ? store.nodes.filter((node) => nodeIds.includes(node.id)) : store.nodes;
-  const card = document.querySelector(TOUR_CARD_SELECTOR)?.getBoundingClientRect() ?? null;
-  const padding = pickExampleFitPadding(canvas, card, measureContent(targets), reserve);
-
-  store.requestFit({
-    padding: {
-      top: `${Math.round(padding.top)}px`,
-      right: `${Math.round(padding.right)}px`,
-      bottom: `${Math.round(padding.bottom)}px`,
-      left: `${Math.round(padding.left)}px`,
-    },
-    nodeIds,
-  });
+  return { bottom: Math.max(canvas.bottom - panel.top, 0) };
 };
 
 const pause = () => new Promise<void>((resolve) => window.setTimeout(resolve, EXAMPLE_STEP_DELAY_MS));
@@ -153,7 +76,7 @@ const movesOf = (act: TExampleCanvasAct, copy: IExampleCopy, ids: Record<TExampl
     case 'comment':
       return [
         () => store.setOpenCommentsNodeId(ids[act.key]),
-        () => fitAroundCard([ids[act.key]], EXAMPLE_COMMENT_RESERVE),
+        () => fitAroundCard([ids[act.key]], readCommentReserve()),
         () => store.addComment(ids[act.key], copy.comments[act.key]),
       ];
     case 'status':

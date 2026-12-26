@@ -1,5 +1,7 @@
 import type { IHeroClaim, IHeroEdge, IPricingPlan } from '@interfaces';
 
+import { HERO_BUILDER_THREADS } from '@/app/fragments/consts';
+
 import { setElementLayout } from './browser';
 import { TRANSLATIONS } from './i18n';
 
@@ -53,6 +55,10 @@ export const HERO_QUESTION_RECT = { x: 0, y: 0, width: 100, height: 40 };
 
 export const HERO_PREMISE_RECT = { x: 200, y: 160, width: 100, height: 40 };
 
+export const STACKED_WIDE_RECT = { x: 0, y: 0, width: 300, height: 40 };
+
+export const STACKED_NARROW_RECT = { x: 0, y: 80, width: 80, height: 40 };
+
 export const VIGNETTE_INTERVAL_MS = 1000;
 
 export const LANDING_SCREEN_LABELS = [
@@ -73,3 +79,7 @@ export const DEMO_PLAN: IPricingPlan = {
   name: TRANSLATIONS.landing.pricing.plans.demo.name,
   features: TRANSLATIONS.landing.pricing.plans.demo.features,
 };
+
+export const BUILDER_CARD_TITLES = HERO_BUILDER_THREADS.map((thread) => TRANSLATIONS.landing.builders[thread.id].title);
+export const BUILDER_CARD_STEP_PX = 332;
+export const BUILDER_ROW_START_PX = 20;

@@ -15,7 +15,7 @@ interface ICommentDiscussionProps {
   discussion: ICommentDiscussion;
   isExpanded: boolean;
   onToggle: () => void;
-  renderComment: (comment: IComment, isReply: boolean) => ReactNode;
+  renderComment: (comment: IComment, isReply: boolean, repliesToggle?: ReactNode) => ReactNode;
   composer: ReactNode;
   onReply?: () => void;
 }
@@ -40,33 +40,35 @@ export const CommentDiscussion = ({
           <span aria-hidden className="absolute top-5 bottom-0 left-2 w-px bg-[color:var(--border-strong)]" />
         )}
 
-        {renderComment(comment, false)}
-
-        {hasReplies && (
-          <button
-            type="button"
-            aria-expanded={isExpanded}
-            onClick={onToggle}
-            className="ml-5.5 flex items-center gap-1.5 rounded-md py-0.5 font-grotesk text-[11.5px] leading-4 font-medium text-[color:var(--text-muted)] transition-colors duration-150 hover:text-[color:var(--text-strong)] focus-visible:ring-2 focus-visible:ring-[color:var(--ring-focus)] focus-visible:outline-none motion-reduce:transition-none"
-          >
-            <ChevronRight
-              aria-hidden
-              className={clsx(
-                'h-3 w-3 shrink-0 transition-transform duration-150 motion-reduce:transition-none',
-                isExpanded && 'rotate-90',
+        {renderComment(
+          comment,
+          false,
+          hasReplies && (
+            <button
+              type="button"
+              aria-expanded={isExpanded}
+              onClick={onToggle}
+              className="flex w-full items-center gap-1.5 rounded-md py-0.5 font-grotesk text-[11.5px] leading-4 font-medium text-[color:var(--text-muted)] transition-colors duration-150 hover:text-[color:var(--text-strong)] focus-visible:ring-2 focus-visible:ring-[color:var(--ring-focus)] focus-visible:outline-none motion-reduce:transition-none pointer-coarse:min-h-11"
+            >
+              <ChevronRight
+                aria-hidden
+                className={clsx(
+                  'h-3 w-3 shrink-0 transition-transform duration-150 motion-reduce:transition-none',
+                  isExpanded && 'rotate-90',
+                )}
+              />
+              {isExpanded
+                ? t.platform.canvas.comments.hideReplies
+                : t('platform.canvas.comments.showReplies', { count: replies.length })}
+              {!isExpanded && (
+                <span className="ml-auto flex items-center gap-0.5">
+                  {replierIds.map((authorId) => (
+                    <AuthorAvatar key={authorId ?? 'deleted'} authorId={authorId} />
+                  ))}
+                </span>
               )}
-            />
-            {isExpanded
-              ? t.platform.canvas.comments.hideReplies
-              : t('platform.canvas.comments.showReplies', { count: replies.length })}
-            {!isExpanded && (
-              <span className="ml-auto flex items-center gap-0.5">
-                {replierIds.map((authorId) => (
-                  <AuthorAvatar key={authorId ?? 'deleted'} authorId={authorId} />
-                ))}
-              </span>
-            )}
-          </button>
+            </button>
+          ),
         )}
 
         {isExpanded && hasReplies && (
@@ -79,7 +81,7 @@ export const CommentDiscussion = ({
           type="button"
           hidden={isReplying}
           onClick={onReply}
-          className="ml-5.5 flex items-center rounded-lg px-2 py-1.5 text-left font-grotesk text-[12px] leading-4 text-[color:var(--text-muted)] ring-1 ring-[color:var(--border)] transition-[color,box-shadow] duration-150 ring-inset hover:text-[color:var(--text)] hover:ring-[color:var(--border-strong)] focus-visible:ring-2 focus-visible:ring-[color:var(--ring-focus)] focus-visible:outline-none motion-reduce:transition-none"
+          className="ml-5.5 flex items-center rounded-lg px-2 py-1.5 text-left font-grotesk text-[12px] leading-4 text-[color:var(--text-muted)] ring-1 ring-[color:var(--border)] transition-[color,box-shadow] duration-150 ring-inset hover:text-[color:var(--text)] hover:ring-[color:var(--border-strong)] focus-visible:ring-2 focus-visible:ring-[color:var(--ring-focus)] focus-visible:outline-none motion-reduce:transition-none pointer-coarse:min-h-11"
         >
           {t.platform.canvas.comments.replyPlaceholder}
         </button>

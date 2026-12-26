@@ -4,8 +4,11 @@ import { type RefObject, useCallback, useEffect, useState } from 'react';
 
 import type { IAnchorRect, TTourPlacement } from '@interfaces';
 import { useViewportChange } from '@hooks';
+import { readUsableArea, readVisibleViewport } from '@/lib/utils';
 
-import { placeCard, readViewport } from '../utils';
+import { placeCardInArea, readCardSide } from '../utils';
+
+const readScreen = () => ({ area: readUsableArea(), isKeyboardOpen: readVisibleViewport().isKeyboardOpen });
 
 export const useCardPosition = (
   cardRef: RefObject<HTMLElement | null>,
@@ -13,11 +16,10 @@ export const useCardPosition = (
   placement: TTourPlacement,
 ) => {
   const [size, setSize] = useState({ width: 0, height: 0 });
-  const [viewport, setViewport] = useState(readViewport);
+  const [{ area, isKeyboardOpen }, setScreen] = useState(readScreen);
+  const measureScreen = useCallback(() => setScreen(readScreen()), []);
 
-  const measureViewport = useCallback(() => setViewport(readViewport()), []);
-
-  useViewportChange({ onResize: measureViewport });
+  useViewportChange({ onScroll: measureScreen, onResize: measureScreen });
 
   useEffect(() => {
     const element = cardRef.current;
@@ -29,5 +31,7 @@ export const useCardPosition = (
     return () => observer.disconnect();
   }, [cardRef]);
 
-  return { ...placeCard(rect, placement, size, viewport), measured: size.width > 0 };
+  const position = placeCardInArea(rect, placement, size, area);
+
+  return { ...position, side: readCardSide(position.top, size, area), isKeyboardOpen, measured: size.width > 0 };
 };

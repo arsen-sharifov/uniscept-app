@@ -207,6 +207,30 @@ describe('useSnapPager', () => {
       });
     });
 
+    describe('WHEN the browser never reports the end of the scroll and the page is moved by hand before the next turn', () => {
+      beforeEach(() => {
+        fireEvent.wheel(pager.container, { deltaY: 100 });
+        act(() => vi.advanceTimersByTime(SNAP_GESTURE_LOCK_MS));
+        pager.container.scrollTop = 300;
+        fireEvent.wheel(pager.container, { deltaY: 100 });
+      });
+
+      test('THEN the turn continues from where the page is, not from the old target', () => {
+        expect(scrollTo).toHaveBeenLastCalledWith({ top: 400, behavior: 'smooth' });
+      });
+    });
+
+    describe('WHEN the pager unmounts while the scroll is still running', () => {
+      beforeEach(() => {
+        fireEvent.wheel(pager.container, { deltaY: 100 });
+        cleanup();
+      });
+
+      test('THEN no timer is left behind', () => {
+        expect(vi.getTimerCount()).toBe(0);
+      });
+    });
+
     describe('WHEN small touchpad steps move through it', () => {
       beforeEach(() => {
         fireEvent.wheel(pager.container, { deltaY: 20 });

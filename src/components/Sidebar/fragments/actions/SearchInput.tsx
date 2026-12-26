@@ -45,14 +45,14 @@ export const SearchInput = ({ value, onChange }: ISearchInputProps) => {
           }
         }}
         placeholder={t.platform.sidebar.searchPlaceholder}
-        className="w-full min-w-0 bg-transparent py-1.5 pr-7 pl-8 font-grotesk text-sm text-[color:var(--text-strong)] caret-[color:var(--accent)] outline-none selection:bg-[color:var(--accent-soft)] selection:text-[color:var(--text-strong)] placeholder:text-[color:var(--text-muted)]"
+        className="w-full min-w-0 bg-transparent py-1.5 pr-7 pl-8 font-grotesk text-sm text-[color:var(--text-strong)] caret-[color:var(--accent)] outline-none selection:bg-[color:var(--accent-soft)] selection:text-[color:var(--text-strong)] placeholder:text-[color:var(--text-muted)] pointer-coarse:min-h-11 pointer-coarse:pr-11 pointer-coarse:text-base"
       />
       {hasValue && (
         <button
           type="button"
           onClick={() => onChange('')}
           aria-label={t.platform.sidebar.clearSearch}
-          className="absolute right-1.5 cursor-pointer rounded-full p-0.5 text-[color:var(--text-subtle)] transition-colors duration-150 hover:bg-[color:var(--surface-overlay)] hover:text-[color:var(--text-strong)] focus-visible:ring-2 focus-visible:ring-[color:var(--ring-focus)] focus-visible:outline-none active:bg-[color:var(--accent-soft)] active:text-[color:var(--accent-text)] motion-reduce:transition-none"
+          className="absolute right-1.5 flex cursor-pointer items-center justify-center rounded-full p-0.5 text-[color:var(--text-subtle)] transition-colors duration-150 hover:bg-[color:var(--surface-overlay)] hover:text-[color:var(--text-strong)] focus-visible:ring-2 focus-visible:ring-[color:var(--ring-focus)] focus-visible:outline-none active:bg-[color:var(--accent-soft)] active:text-[color:var(--accent-text)] motion-reduce:transition-none pointer-coarse:right-0 pointer-coarse:h-11 pointer-coarse:w-11"
           tabIndex={-1}
         >
           <X className="h-3 w-3" />

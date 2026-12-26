@@ -13,6 +13,7 @@ import { restorePasswordReset, toSecondsLeft } from '@/lib/utils';
 import { COUNTDOWN_TICK_MS } from '../consts';
 import { AuthButton } from './AuthButton';
 import { AuthField } from './AuthField';
+import { AuthFootnote } from './AuthFootnote';
 import { AuthHeading } from './AuthHeading';
 import { AuthLink } from './AuthLink';
 import { AuthNotice } from './AuthNotice';
@@ -102,9 +103,9 @@ export const ForgotPasswordFlow = ({ pendingRequest }: IForgotPasswordFlowProps)
           {loading ? t.auth.forgotPassword.submitting : resendLabel}
         </AuthButton>
 
-        <p className="mt-6 text-center font-grotesk text-sm text-[color:var(--hero-ground-muted)]">
+        <AuthFootnote>
           <AuthLink href="/login">{t.auth.forgotPassword.backToSignIn}</AuthLink>
-        </p>
+        </AuthFootnote>
       </div>
     );
   }
@@ -131,9 +132,9 @@ export const ForgotPasswordFlow = ({ pendingRequest }: IForgotPasswordFlowProps)
         </AuthButton>
       </form>
 
-      <p className="mt-6 text-center font-grotesk text-sm text-[color:var(--hero-ground-muted)]">
+      <AuthFootnote>
         {t.auth.forgotPassword.remembered} <AuthLink href="/login">{t.auth.signUp.signInLink}</AuthLink>
-      </p>
+      </AuthFootnote>
     </div>
   );
 };

@@ -48,6 +48,7 @@ export const NavItemButton = ({
       className={clsx(
         isFolder && item.childCount === 0 ? 'cursor-default' : 'cursor-pointer',
         isFolder && !isActive && 'font-medium',
+        showsTools && 'pointer-coarse:px-11',
         isDropTarget &&
           'bg-[color:var(--accent-soft)] !text-[color:var(--accent-text)] !ring-2 !ring-[color:var(--accent)] ring-inset',
       )}

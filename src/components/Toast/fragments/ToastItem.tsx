@@ -108,7 +108,7 @@ export const ToastItem = ({ toast, onDismiss }: IToastItemProps) => {
         type="button"
         onClick={() => setLeaving(true)}
         aria-label={t.common.close}
-        className="-mt-0.5 -mr-1 shrink-0 cursor-pointer rounded-lg p-1 text-[color:var(--text-muted)] transition-colors duration-200 ease-out hover:bg-[color:var(--surface-overlay)] hover:text-[color:var(--text-strong)] focus-visible:ring-2 focus-visible:ring-[color:var(--ring-focus)] focus-visible:outline-none active:bg-[color:var(--border)] motion-reduce:transition-none"
+        className="touch-target -mt-0.5 -mr-1 shrink-0 cursor-pointer rounded-lg p-1 text-[color:var(--text-muted)] transition-colors duration-200 ease-out hover:bg-[color:var(--surface-overlay)] hover:text-[color:var(--text-strong)] focus-visible:ring-2 focus-visible:ring-[color:var(--ring-focus)] focus-visible:outline-none active:bg-[color:var(--border)] motion-reduce:transition-none"
       >
         <X className="h-3.5 w-3.5" strokeWidth={2.25} />
       </button>

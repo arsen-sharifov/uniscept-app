@@ -1,11 +1,12 @@
 import { DndContext } from '@dnd-kit/core';
 import { SortableContext } from '@dnd-kit/sortable';
-import { fireEvent, render, screen } from '@testing-library/react';
-import { beforeEach, describe, expect, test, vi } from 'vitest';
+import { fireEvent, render, screen, within } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
 import type { IWorkspaceItem } from '@interfaces';
-import { MAX_NAME_LENGTH } from '@constants';
-import { TRANSLATIONS } from '@mocks/i18n';
+import { COARSE_POINTER_QUERY, MAX_NAME_LENGTH } from '@constants';
+import { stubMediaQueries } from '@mocks/browser';
+import { TRANSLATIONS, translate } from '@mocks/i18n';
 import { inlineEdit, workspaceItem } from '@mocks/sidebar';
 import { SortableWorkspaceItem } from '@/components/Sidebar/fragments/dnd';
 
@@ -41,6 +42,18 @@ const rowButton = (name: string) => screen.getByText(name).closest('button') as 
 const grip = () => screen.queryByRole('button', { name: TRANSLATIONS.platform.sidebar.dragToReorder });
 
 const action = (title: string) => screen.queryByTitle(title);
+
+const moreButton = (name: string) =>
+  screen.getByRole('button', { name: translate('platform.sidebar.rowActions', { name }) });
+
+const menuItems = () =>
+  within(screen.getByRole('dialog'))
+    .getAllByRole('button')
+    .map((item) => item.textContent);
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
 
 describe('SortableWorkspaceItem', () => {
   describe('GIVEN a workspace the member can manage', () => {
@@ -174,6 +187,51 @@ describe('SortableWorkspaceItem', () => {
           'maxlength',
           String(MAX_NAME_LENGTH),
         );
+      });
+    });
+  });
+
+  describe('GIVEN a touch screen', () => {
+    beforeEach(() => {
+      stubMediaQueries().change(COARSE_POINTER_QUERY, true);
+    });
+
+    describe('WHEN the menu of a workspace the member can manage is opened', () => {
+      beforeEach(() => {
+        renderRow(workspaceItem('w1'));
+        fireEvent.click(moreButton('Workspace w1'));
+      });
+
+      test('THEN it holds the settings, the rename and the delete', () => {
+        expect(menuItems()).toEqual([
+          TRANSLATIONS.platform.sidebar.workspaceSettings,
+          TRANSLATIONS.platform.sidebar.rename,
+          TRANSLATIONS.platform.sidebar.delete,
+        ]);
+      });
+    });
+
+    describe('WHEN the menu of a workspace the member cannot manage is opened', () => {
+      beforeEach(() => {
+        renderRow(workspaceItem('w1', false));
+        fireEvent.click(moreButton('Workspace w1'));
+      });
+
+      test('THEN it holds the settings alone', () => {
+        expect(menuItems()).toEqual([TRANSLATIONS.platform.sidebar.workspaceSettings]);
+      });
+    });
+
+    describe('WHEN the settings are picked from the menu', () => {
+      beforeEach(() => {
+        renderRow(workspaceItem('w1'));
+        fireEvent.click(moreButton('Workspace w1'));
+        fireEvent.click(screen.getByRole('button', { name: TRANSLATIONS.platform.sidebar.workspaceSettings }));
+      });
+
+      test('THEN they are requested for that workspace without selecting it', () => {
+        expect(onRequestSettings).toHaveBeenCalledExactlyOnceWith('w1');
+        expect(onClick).not.toHaveBeenCalled();
       });
     });
   });

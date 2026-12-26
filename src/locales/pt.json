@@ -206,6 +206,8 @@
       "move": "Mover",
       "treeAriaLabel": "Navegação",
       "dragToReorder": "Arraste para reordenar",
+      "rowActions": "Ações: {name}",
+      "openMenu": "Abrir a navegação",
       "resolved": "Resolvido",
       "itemsSelected": "{count, plural, one {elemento selecionado} other {elementos selecionados}}",
       "workspacesSelected": "{count, plural, one {espaço selecionado} other {espaços selecionados}}",
@@ -262,47 +264,58 @@
           },
           "pan": {
             "label": "Deslocar",
-            "description": "Mantenha pressionado e arraste para deslocar a vista."
+            "description": "Mantenha pressionado e arraste para deslocar a vista.",
+            "touchHint": "Arraste para mover a tela."
           },
           "zoomIn": {
             "label": "Aproximar",
-            "description": "Clique em qualquer ponto para aproximar nesse local. Mantenha Shift para afastar."
+            "description": "Clique em qualquer ponto para aproximar nesse local. Mantenha Shift para afastar.",
+            "touchHint": "Toque no local a aproximar."
           },
           "zoomOut": {
             "label": "Afastar",
-            "description": "Clique em qualquer ponto para afastar a partir desse local. Mantenha Shift para aproximar."
+            "description": "Clique em qualquer ponto para afastar a partir desse local. Mantenha Shift para aproximar.",
+            "touchHint": "Toque no local a afastar."
           },
           "addNode": {
             "label": "Adicionar nó",
-            "description": "Clique em qualquer parte da tela para colocar um novo nó."
+            "description": "Clique em qualquer parte da tela para colocar um novo nó.",
+            "touchHint": "Toque onde o nó deve ficar."
           },
           "connect": {
             "label": "Ligar",
-            "description": "Clique em dois nós para os ligar."
+            "description": "Clique em dois nós para os ligar.",
+            "touchHint": "Toque num nó e depois no outro."
           },
           "connectObjection": {
             "label": "Ligar como objeção",
-            "description": "Clique no nó que objeta e depois na afirmação que contesta. Se a objeção mostrar que a afirmação é falsa, marque a afirmação como inválida. Se a objeção for verdadeira mas a afirmação continuar de pé, responda com uma objeção sua."
+            "description": "Clique no nó que objeta e depois na afirmação que contesta. Se a objeção mostrar que a afirmação é falsa, marque a afirmação como inválida. Se a objeção for verdadeira mas a afirmação continuar de pé, responda com uma objeção sua.",
+            "touchHint": "Toque na objeção e depois no alvo."
           },
           "delete": {
             "label": "Eliminar",
-            "description": "Clique num nó ou aresta para o eliminar."
+            "description": "Clique num nó ou aresta para o eliminar.",
+            "touchHint": "Toque num nó ou numa aresta."
           },
           "validPath": {
             "label": "Marcar válido",
-            "description": "Marque os nós selecionados como válidos: a afirmação sustenta-se."
+            "description": "Marque os nós selecionados como válidos: a afirmação sustenta-se.",
+            "touchHint": "Toque nos nós válidos."
           },
           "invalidPath": {
             "label": "Marcar inválido",
-            "description": "Marque os nós selecionados como inválidos: a afirmação não se sustenta."
+            "description": "Marque os nós selecionados como inválidos: a afirmação não se sustenta.",
+            "touchHint": "Toque nos nós inválidos."
           },
           "answer": {
             "label": "Resposta",
-            "description": "Marque um nó como a resposta final da discussão."
+            "description": "Marque um nó como a resposta final da discussão.",
+            "touchHint": "Toque no nó que responde à pergunta."
           },
           "crossReference": {
             "label": "Referência cruzada",
-            "description": "Coloque uma referência a um nó de outra tela."
+            "description": "Coloque uma referência a um nó de outra tela.",
+            "touchHint": "Toque onde a referência deve ficar."
           },
           "undo": {
             "label": "Anular",
@@ -413,6 +426,7 @@
       },
       "context": {
         "ariaLabel": "Ações da tela",
+        "edit": "Editar",
         "addNode": "Adicionar nó",
         "addReference": "Adicionar referência",
         "deleteEdge": "Eliminar aresta",
@@ -448,6 +462,17 @@
         "ariaLabel": "Atalhos de teclado",
         "closeAriaLabel": "Fechar",
         "activeBadge": "Ativo"
+      },
+      "bar": {
+        "add": "Adicionar",
+        "tools": "Ferramentas",
+        "more": "Mais",
+        "export": "Exportar",
+        "open": "Abrir",
+        "back": "Voltar",
+        "secondNode": "Agora toque no segundo nó.",
+        "leaveTool": "Deixar a ferramenta",
+        "clearSelection": "Limpar a seleção"
       }
     },
     "onboarding": {
@@ -463,15 +488,15 @@
       "offerBody": "Construa a sua primeira tela passo a passo: um tópico, uma pergunta, alguns nós e um veredicto. Cada passo fica a seu cargo, e pode sair a qualquer momento.",
       "offerAccept": "Começar a visita",
       "offerDecline": "Agora não",
-      "offerLater": "Pode iniciá-la mais tarde no menu Ajuda, em Visita e guias.",
+      "offerLater": "Pode iniciá-la mais tarde no menu do fim da barra de ferramentas, em Visita e guias.",
       "continueHint": {
         "afterTour": {
           "title": "Continue a partir daqui",
-          "body": "Os restantes guias esperam por si em Visita e guias, neste menu Ajuda. Escolha qualquer um quando quiser."
+          "body": "Os restantes guias esperam por si em Visita e guias, neste menu. Escolha qualquer um quando quiser."
         },
         "afterDecline": {
           "title": "A visita espera por si aqui",
-          "body": "Quando quiser, abra Visita e guias neste menu Ajuda."
+          "body": "Quando quiser, abra Visita e guias neste menu."
         },
         "open": "Abrir guias",
         "dismiss": "Entendido"
@@ -495,8 +520,8 @@
       "celebrationBody": "Viu tudo: como construir uma tela, avaliá-la e ligar tópicos entre si, e onde ficam as definições. A insígnia Iniciado já está no seu perfil.",
       "celebrationClose": "De volta ao trabalho",
       "emptyPlatformTitle": "Nenhum tópico aberto",
-      "emptyPlatformBody": "Um tópico contém uma pergunta e a tela onde a resolve. Crie um novo ou escolha um da lista à esquerda.",
-      "emptyViewerBody": "Um tópico contém uma pergunta e a tela onde ela se resolve. Escolha um da lista à esquerda.",
+      "emptyPlatformBody": "Um tópico contém uma pergunta e a tela onde a resolve. Crie um novo ou escolha um na barra lateral.",
+      "emptyViewerBody": "Um tópico contém uma pergunta e a tela onde ela se resolve. Escolha um na barra lateral.",
       "emptyWorkspaceTitle": "Ainda sem espaço",
       "emptyWorkspaceBody": "Tudo fica num espaço de trabalho: tópicos, membros e referências. Crie o primeiro para começar.",
       "emptyPlatformAction": "fazer a visita",
@@ -537,7 +562,7 @@
         },
         "baseQuestion": {
           "title": "Escreva a pergunta",
-          "body": "O nó da pergunta já está na tela. Clique nele, escreva a pergunta a que quer mesmo responder e prima Enter."
+          "body": "O nó da pergunta já está na tela. Clique nele, escreva a pergunta a que quer mesmo responder e prima Enter ou clique fora do nó."
         },
         "baseArgue": {
           "title": "Como se constrói um argumento",
@@ -549,7 +574,7 @@
         },
         "baseNodeText": {
           "title": "Escreva a afirmação",
-          "body": "Mude para a ferramenta Selecionar (tecla V), faça duplo clique no novo nó, escreva a sua afirmação e prima Enter."
+          "body": "Mude para a ferramenta Selecionar (tecla V), faça duplo clique no novo nó e escreva a sua afirmação. Num ecrã tátil, mantenha o dedo no nó e escolha Editar. Para terminar, prima Enter ou clique fora do nó."
         },
         "baseConnect": {
           "title": "Ligue-o à pergunta",
@@ -605,7 +630,7 @@
         },
         "structureNest": {
           "title": "Coloque um tópico dentro dela",
-          "body": "Crie um tópico diretamente na pasta ou arraste para lá um já existente."
+          "body": "Crie um tópico diretamente na pasta ou mova para lá um já existente: arraste-o pela pega ou, num ecrã tátil, use Mover para pasta no menu da linha."
         },
         "structureSearch": {
           "title": "Pesquise quando a lista crescer",
@@ -613,7 +638,7 @@
         },
         "structureMove": {
           "title": "Mova as coisas quando quiser",
-          "body": "Arraste tópicos e pastas para os reordenar ou mudar de sítio. A tela, os comentários e as referências ficam como estavam."
+          "body": "Arraste tópicos e pastas pela pega à esquerda da linha para os reordenar ou mudar de sítio. A tela, os comentários e as referências ficam como estavam."
         },
         "referencesWhat": {
           "title": "O que é uma referência",
@@ -633,7 +658,7 @@
         },
         "referencesPick": {
           "title": "Escolha o nó a referenciar",
-          "body": "Pesquise nas outras telas deste espaço e escolha um nó. Aparece como um nó de referência só de leitura; para o ligar, arraste uma ligação da margem de outro nó até ele."
+          "body": "Pesquise nas outras telas deste espaço e escolha um nó. Aparece como um nó de referência só de leitura; para o ligar, use a ferramenta Ligar: escolha outro nó e depois este."
         },
         "referencesBoundary": {
           "title": "Fica dentro do espaço",
@@ -645,7 +670,7 @@
         },
         "commentsOpen": {
           "title": "Abra os comentários de um nó",
-          "body": "Use o botão de comentários no nó. O painel abre-se ao lado."
+          "body": "Use o botão de comentários no nó. Os comentários desse nó abrem-se de imediato."
         },
         "commentsWrite": {
           "title": "Deixe um comentário",
@@ -665,7 +690,7 @@
         },
         "workspacesSettings": {
           "title": "Abra as definições do espaço",
-          "body": "Passe o cursor sobre a linha do espaço e clique na engrenagem. Estas definições aplicam-se só a este espaço."
+          "body": "Passe o cursor sobre a linha do espaço e clique na engrenagem. Num ecrã tátil, abra o menu da linha e escolha as definições do espaço. Estas definições aplicam-se só a este espaço."
         },
         "workspacesGeneral": {
           "title": "A secção Geral",
@@ -681,7 +706,7 @@
         },
         "membersOpen": {
           "title": "Abra as definições do espaço",
-          "body": "Abra o seletor de espaços e depois clique na engrenagem da linha. Os membros e as funções estão lá."
+          "body": "Abra o seletor de espaços e depois as definições na linha do espaço. Os membros e as funções estão lá."
         },
         "membersSection": {
           "title": "Abra a secção Membros",
@@ -757,7 +782,7 @@
         },
         "exportMenu": {
           "title": "Abra o menu de exportação",
-          "body": "O botão de exportar está no fundo da barra de ferramentas."
+          "body": "A exportação está no fim das ferramentas."
         },
         "exportFormat": {
           "title": "Escolha um formato",
@@ -773,11 +798,11 @@
         },
         "toolsSheet": {
           "title": "Abra a folha de atalhos",
-          "body": "O menu Ajuda está no fundo da barra de ferramentas, e Atalhos de teclado é o primeiro item."
+          "body": "Abra o menu do fim da barra de ferramentas e escolha Atalhos de teclado."
         },
         "toolsSheetRead": {
           "title": "Uma tecla por ferramenta",
-          "body": "Os mesmos cinco grupos da barra de ferramentas: navegação, histórico, construção, decidir, ligações. Cada ferramenta tem uma tecla, e as teclas continuam a funcionar com a folha aberta."
+          "body": "Os mesmos cinco grupos da barra de ferramentas: navegação, histórico, construção, decidir, ligações. Com um teclado, cada ferramenta tem uma tecla, e as teclas continuam a funcionar com a folha aberta."
         },
         "toolsClose": {
           "title": "Feche a folha",
@@ -793,7 +818,7 @@
         },
         "toolsZoom": {
           "title": "Zoom",
-          "body": "Um clique aproxima o ponto onde clicou, e com Shift afasta. Teclas mais e menos."
+          "body": "Um clique aproxima o ponto onde clicou, e com Shift afasta. Teclas mais e menos. Num ecrã tátil, junte ou afaste dois dedos."
         },
         "toolsUndo": {
           "title": "Anular e refazer",

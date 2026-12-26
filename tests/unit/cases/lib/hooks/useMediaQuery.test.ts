@@ -3,9 +3,9 @@ import { createElement } from 'react';
 import { renderToString } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
+import { useMediaQuery } from '@hooks';
 import { stubMediaQueries } from '@mocks/browser';
 import { DESKTOP_QUERY } from '@/app/fragments/consts';
-import { useMediaQuery } from '@/app/fragments/hooks';
 
 let media: ReturnType<typeof stubMediaQueries>;
 let matches: { current: boolean };

@@ -1,6 +1,7 @@
 export * from './auth';
 export * from './avatarIcons';
 export * from './badges';
+export * from './editor';
 export * from './errors';
 export * from './focus';
 export * from './media';
@@ -9,3 +10,4 @@ export * from './onboarding';
 export * from './preferences';
 export * from './themes';
 export * from './timing';
+export * from './viewport';

@@ -28,13 +28,14 @@ interface INavItemsProps {
   ) => void;
   setSelectedIds: (ids: Set<string>) => void;
   onItemClick?: (id: string) => void;
+  onRequestMove?: (id: string) => void;
   onRequestDelete?: (id: string, name: string, type: TNavItemType) => void;
   onCreateThread?: (folderId?: string) => void;
   onRenameItem?: (id: string, name: string) => void;
   onMoveItem?: (id: string, parentId: string | null, position: number) => void;
   onBulkMove?: (ids: Set<string>, parentId: string | null, position: number) => void;
   autoEditId?: string | null;
-  onAutoEditHandled?: () => void;
+  onAutoEditHandled?: (isConfirmed: boolean) => void;
 }
 
 export const NavItems = ({
@@ -44,6 +45,7 @@ export const NavItems = ({
   onSelectClick,
   setSelectedIds,
   onItemClick,
+  onRequestMove,
   onRequestDelete,
   onCreateThread,
   onRenameItem,
@@ -132,6 +134,7 @@ export const NavItems = ({
               isBulkDragActive={isBulkDragActive}
               edit={edit}
               onItemClick={handleItemClick}
+              onRequestMove={onRequestMove}
               onRequestDelete={onRequestDelete}
               onCreateThread={onCreateThread}
               onToggleCollapse={toggleCollapse}

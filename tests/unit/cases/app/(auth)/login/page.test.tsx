@@ -139,6 +139,14 @@ describe('LoginPage', () => {
         expect(screen.queryByText(TRANSLATIONS.auth.signIn.emailSent)).toBeNull();
       });
 
+      test('THEN the browser can fill in a saved account', () => {
+        expect(screen.getByLabelText(TRANSLATIONS.auth.signIn.email)).toHaveAttribute('autocomplete', 'email');
+        expect(screen.getByLabelText(TRANSLATIONS.auth.signIn.password)).toHaveAttribute(
+          'autocomplete',
+          'current-password',
+        );
+      });
+
       test('THEN a way to reset a forgotten password is offered', () => {
         expect(screen.getByRole('link', { name: TRANSLATIONS.auth.signIn.forgotPassword })).toHaveAttribute(
           'href',

@@ -58,9 +58,13 @@ export const getGuideRow = (page: Page, title: string): Locator =>
     .filter({ has: page.getByText(title, { exact: true }) })
     .getByRole('button');
 
+export const pickBaseGuide = async (page: Page): Promise<void> => {
+  await getGuideRow(page, COPY.platform.onboarding.guides.baseTitle).click();
+};
+
 export const startBasePass = async (page: Page): Promise<void> => {
   await runHelpAction(page, COPY.platform.onboarding.menuGuides);
-  await getGuideRow(page, COPY.platform.onboarding.guides.baseTitle).click();
+  await pickBaseGuide(page);
 };
 
 const walkExampleScenes = async (page: Page, scenes: typeof EXAMPLE_SCENES): Promise<void> => {

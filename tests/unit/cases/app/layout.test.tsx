@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { DEFAULT_PREFERENCES } from '@constants';
 import { headers } from '@mocks/nextHeaders';
 import { getLocale } from '@mocks/nextIntlServer';
-import RootLayout from '@/app/layout';
+import RootLayout, { viewport } from '@/app/layout';
 import { THEME_BOOTSTRAP } from '@/app/themeBootstrap';
 
 vi.mock('next/font/google', () => import('@mocks/nextFont'));
@@ -57,6 +57,14 @@ describe('RootLayout', () => {
 
       test('THEN the theme bootstrap carries no nonce', () => {
         expect(bootstrapScript()).not.toHaveAttribute('nonce');
+      });
+    });
+  });
+
+  describe('GIVEN a phone with a notch', () => {
+    describe('WHEN the browser reads the viewport settings', () => {
+      test('THEN the page covers the whole screen and keeps zoom available', () => {
+        expect(viewport).toEqual({ viewportFit: 'cover' });
       });
     });
   });

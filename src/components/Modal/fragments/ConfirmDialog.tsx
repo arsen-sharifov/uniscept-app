@@ -48,14 +48,14 @@ export const ConfirmDialog = ({
             type="button"
             autoFocus
             onClick={onCancel}
-            className="cursor-pointer rounded-lg border border-[color:var(--border-strong)] px-4 py-1.5 font-grotesk text-sm font-medium text-[color:var(--text-muted)] transition-colors duration-200 ease-out hover:bg-[color:var(--surface-overlay)] hover:text-[color:var(--text-strong)] focus-visible:ring-2 focus-visible:ring-[color:var(--ring-focus)] focus-visible:outline-none active:bg-[color:var(--border)] motion-reduce:transition-none"
+            className="cursor-pointer rounded-lg border border-[color:var(--border-strong)] px-4 py-1.5 font-grotesk text-sm font-medium text-[color:var(--text-muted)] transition-colors duration-200 ease-out hover:bg-[color:var(--surface-overlay)] hover:text-[color:var(--text-strong)] focus-visible:ring-2 focus-visible:ring-[color:var(--ring-focus)] focus-visible:outline-none active:bg-[color:var(--border)] motion-reduce:transition-none pointer-coarse:min-h-11"
           >
             {cancelLabel}
           </button>
           <button
             type="button"
             onClick={onConfirm}
-            className="cursor-pointer rounded-lg bg-[color:var(--status-error)] px-4 py-1.5 font-grotesk text-sm font-medium text-[color:var(--on-status)] transition-opacity duration-200 ease-out hover:opacity-90 focus-visible:ring-2 focus-visible:ring-[color:var(--ring-focus)] focus-visible:outline-none active:opacity-80 motion-reduce:transition-none"
+            className="cursor-pointer rounded-lg bg-[color:var(--status-error)] px-4 py-1.5 font-grotesk text-sm font-medium text-[color:var(--on-status)] transition-opacity duration-200 ease-out hover:opacity-90 focus-visible:ring-2 focus-visible:ring-[color:var(--ring-focus)] focus-visible:outline-none active:opacity-80 motion-reduce:transition-none pointer-coarse:min-h-11"
           >
             {confirmLabel}
           </button>

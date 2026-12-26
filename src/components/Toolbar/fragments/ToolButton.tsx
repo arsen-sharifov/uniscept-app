@@ -1,11 +1,9 @@
 'use client';
 
 import { clsx } from 'clsx';
-import { useCallback, useRef } from 'react';
+import { type FocusEvent, useCallback, useRef } from 'react';
 
 import type { IToolItem } from '@interfaces';
-
-import { isCanvasTool } from '@/components/tools';
 
 import { ToolSelectionMark } from './ToolSelectionMark';
 import { ICON_STROKE, TOOL_ANCHORS, TOOL_TONES } from '../consts';
@@ -47,16 +45,20 @@ export const ToolButton = ({ tool, active, onClick, onPointerEnter, onPointerLea
     onPointerEnter(buttonRef.current.getBoundingClientRect(), tool);
   }, [onPointerEnter, tool]);
 
+  const handleFocus = (event: FocusEvent) => {
+    if (event.currentTarget.matches(':focus-visible')) handleEnter();
+  };
+
   return (
     <div className="relative flex w-full items-center justify-center">
       <button
         ref={buttonRef}
         type="button"
-        data-tour={isCanvasTool(tool.id) ? TOOL_ANCHORS[tool.id] : undefined}
+        data-tour={TOOL_ANCHORS[tool.id]}
         onClick={handleClick}
         onPointerEnter={handleEnter}
         onPointerLeave={onPointerLeave}
-        onFocus={handleEnter}
+        onFocus={handleFocus}
         onBlur={onPointerLeave}
         disabled={tool.disabled}
         aria-label={tool.label}
@@ -64,7 +66,7 @@ export const ToolButton = ({ tool, active, onClick, onPointerEnter, onPointerLea
         aria-keyshortcuts={toAriaShortcut(tool.shortcut)}
         style={toneStyle}
         className={clsx(
-          'flex h-9 w-9 items-center justify-center rounded-lg outline-none',
+          'flex h-9 w-9 items-center justify-center rounded-lg outline-none pointer-coarse:h-11 pointer-coarse:w-11',
           'transition-[background-color,color,box-shadow,transform] duration-200 ease-out motion-reduce:transition-none',
           'focus-visible:ring-2 focus-visible:ring-[color:var(--ring-focus)] focus-visible:ring-offset-1 focus-visible:ring-offset-[color:var(--surface)]',
           tool.disabled && 'cursor-not-allowed text-[color:var(--text-muted)] opacity-40',

@@ -13,13 +13,20 @@ import {
   HISTORY_TOOL_IDS,
   READ_ONLY_DISABLED_TOOL_IDS,
   exportMenuNodes,
+  selectedNodes,
 } from './consts';
-import { ToolbarWithExportMenu, ToolbarWithState, type IToolbarWithStateProps } from './fragments';
+import { ToolbarWithExportMenu, ToolbarWithSheet, ToolbarWithState, type IToolbarWithStateProps } from './fragments';
 import { ARG_CATEGORIES } from '../../consts';
 import { withCanvasStore } from '../../decorators';
 
 const WithShortWindow: Decorator = (Story) => (
   <div className="flex h-80 justify-end p-3">
+    <Story />
+  </div>
+);
+
+const WithPhoneScreen: Decorator = (Story) => (
+  <div className="flex h-screen justify-end narrow:flex-col">
     <Story />
   </div>
 );
@@ -31,7 +38,7 @@ const meta: Meta<typeof Toolbar> = {
     docs: {
       description: {
         component:
-          'Vertical tool rail floating clear of the right edge of the canvas — a glass panel on `--surface-glass` over `backdrop-blur-2xl`. Tool icons are grouped into logical clusters, each group after the first opening with a hairline top border. `activeTool` is bound to the Controls panel via `useArgs` — clicking a tool updates the live state and fires the `onToolClick` action.',
+          'Vertical tool rail floating clear of the right edge of the canvas: a glass panel on `--surface-glass` over `backdrop-blur-2xl`. Tool icons are grouped into logical clusters, each group after the first opening with a hairline top border. On a phone the tools move to a bar with labelled buttons and a sheet with the rest. `activeTool` is bound to the Controls panel via `useArgs`: clicking a tool updates the live state and fires the `onToolClick` action.',
       },
     },
   },
@@ -252,5 +259,85 @@ export const ShortWindow: Story = {
   },
   args: { threadId: EXPORT_THREAD_ID, threadName: EXPORT_THREAD_NAME },
   decorators: [WithShortWindow, withCanvasStore({ threadId: EXPORT_THREAD_ID, nodes: exportMenuNodes })],
+  render: renderToolbar(),
+};
+
+export const PhoneBar: Story = {
+  name: 'Phone bar',
+  globals: { viewport: { value: 'mobile2' } },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'On a phone the rail becomes a bar along the bottom edge with five labelled buttons: undo, redo, add, connect and the opener of the tool sheet. Open it in the canvas view to see it at phone width.',
+      },
+    },
+  },
+  args: { threadId: EXPORT_THREAD_ID, threadName: EXPORT_THREAD_NAME },
+  decorators: [WithPhoneScreen, withCanvasStore({ threadId: EXPORT_THREAD_ID, nodes: exportMenuNodes })],
+  render: renderToolbar(),
+};
+
+export const PhoneToolSheet: Story = {
+  name: 'Phone tool sheet',
+  globals: { viewport: { value: 'mobile2' } },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'The sheet above the bar holds the tools in the same groups as the rail. A tool alone in its group joins export, shortcuts and guides at the end. Undo and redo stay in the bar.',
+      },
+    },
+  },
+  args: { threadId: EXPORT_THREAD_ID, threadName: EXPORT_THREAD_NAME },
+  decorators: [WithPhoneScreen, withCanvasStore({ threadId: EXPORT_THREAD_ID, nodes: exportMenuNodes })],
+  render: ToolbarWithSheet,
+};
+
+export const PhoneLandscape: Story = {
+  name: 'Phone landscape',
+  globals: { viewport: { value: 'mobile2', isRotated: true } },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'On a phone held sideways the same bar stands along the right edge and its sheet opens to the left with eight tools in a row. It shows only on a touch screen, so turn on the touch emulation of the browser.',
+      },
+    },
+  },
+  args: { threadId: EXPORT_THREAD_ID, threadName: EXPORT_THREAD_NAME },
+  decorators: [WithPhoneScreen, withCanvasStore({ threadId: EXPORT_THREAD_ID, nodes: exportMenuNodes })],
+  render: ToolbarWithSheet,
+};
+
+export const PhonePickedTool: Story = {
+  name: 'Phone picked tool',
+  globals: { viewport: { value: 'mobile2' } },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'A picked tool is marked in the phone bar and a strip above says what to tap next, with a cross that puts the tool away. The buttons of the bar keep their places.',
+      },
+    },
+  },
+  args: { threadId: EXPORT_THREAD_ID, threadName: EXPORT_THREAD_NAME, activeTool: ECanvasTool.Connect },
+  decorators: [WithPhoneScreen, withCanvasStore({ threadId: EXPORT_THREAD_ID, nodes: exportMenuNodes })],
+  render: renderToolbar(),
+};
+
+export const PhoneSelectedNode: Story = {
+  name: 'Phone selected node',
+  globals: { viewport: { value: 'mobile2' } },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'With one node selected a strip above the phone bar holds the actions of that node. The strip scrolls sideways when they do not fit and the cross clears the selection.',
+      },
+    },
+  },
+  args: { threadId: EXPORT_THREAD_ID, threadName: EXPORT_THREAD_NAME },
+  decorators: [WithPhoneScreen, withCanvasStore({ threadId: EXPORT_THREAD_ID, nodes: selectedNodes })],
   render: renderToolbar(),
 };

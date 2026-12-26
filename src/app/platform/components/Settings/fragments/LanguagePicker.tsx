@@ -73,7 +73,7 @@ export const LanguagePicker = ({ onChange }: ILanguagePickerProps) => {
               onClick={() => handleLocaleChange(locale)}
               aria-pressed={isActive}
               className={clsx(
-                'group relative flex items-center gap-2.5 rounded-xl border px-3 py-1.5 text-left transition-[border-color,background-color,transform] duration-200 ease-out',
+                'group relative flex items-center gap-2.5 rounded-xl border px-3 py-1.5 text-left transition-[border-color,background-color,transform] duration-200 ease-out pointer-coarse:min-h-11 narrow:gap-2 narrow:px-2',
                 'focus-visible:ring-2 focus-visible:ring-[color:var(--ring-focus)] focus-visible:ring-offset-2 focus-visible:ring-offset-[color:var(--surface)] focus-visible:outline-none',
                 'motion-reduce:transition-none motion-reduce:hover:translate-y-0',
                 pending ? 'cursor-wait' : 'cursor-pointer hover:-translate-y-px active:translate-y-0',
@@ -99,7 +99,7 @@ export const LanguagePicker = ({ onChange }: ILanguagePickerProps) => {
 
               <span
                 className={clsx(
-                  'min-w-0 flex-1 truncate text-[13px] font-medium tracking-tight transition-colors duration-200 ease-out motion-reduce:transition-none',
+                  'min-w-0 flex-1 truncate text-[13px] font-medium tracking-tight transition-colors duration-200 ease-out motion-reduce:transition-none narrow:leading-tight narrow:whitespace-normal',
                   isActive ? 'text-[color:var(--accent-text)]' : 'text-[color:var(--text)]',
                 )}
               >
@@ -109,7 +109,7 @@ export const LanguagePicker = ({ onChange }: ILanguagePickerProps) => {
               <span
                 aria-hidden={!isActive}
                 className={clsx(
-                  'flex h-4 w-4 shrink-0 items-center justify-center text-[color:var(--accent-text)] transition-[opacity,transform] duration-200 ease-out motion-reduce:transition-none',
+                  'flex h-4 w-4 shrink-0 items-center justify-center text-[color:var(--accent-text)] transition-[opacity,transform] duration-200 ease-out motion-reduce:transition-none narrow:-ml-1.5 narrow:w-3.5',
                   isActive ? 'scale-100 opacity-100' : 'scale-50 opacity-0',
                 )}
               >

@@ -5,7 +5,7 @@ import { X } from 'lucide-react';
 import { type ReactNode, type TransitionEvent, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 
-import { useEscapeKey, useFocusTrap, useReturnFocus } from '@hooks';
+import { useEscapeKey, useFocusTrap, useFocusedFieldInView, useReturnFocus } from '@hooks';
 import { useTranslations } from '@/i18n';
 
 import { Scrim } from './fragments/Scrim';
@@ -18,6 +18,7 @@ interface IModalProps {
   className?: string;
   width?: string;
   overflowHidden?: boolean;
+  isFullScreenOnPhone?: boolean;
   layerClassName?: string;
   role?: 'alertdialog';
   labelledBy?: string;
@@ -31,6 +32,7 @@ export const Modal = ({
   className,
   width = 'max-w-lg',
   overflowHidden,
+  isFullScreenOnPhone = false,
   layerClassName = 'z-50',
   role,
   labelledBy,
@@ -47,6 +49,7 @@ export const Modal = ({
   useEscapeKey(onClose, open);
   useFocusTrap(panelRef, open);
   useReturnFocus(open);
+  useFocusedFieldInView(panelRef, open);
 
   useEffect(() => {
     if (!open) return;
@@ -70,7 +73,7 @@ export const Modal = ({
     <div
       onTransitionEnd={handleTransitionEnd}
       className={clsx(
-        'fixed inset-0 flex items-center justify-center p-[clamp(0.75rem,2vw,1.5rem)] transition-opacity duration-200 ease-out starting:opacity-0',
+        'fixed inset-0 flex items-center justify-center p-overlay transition-opacity duration-200 ease-out starting:opacity-0',
         layerClassName,
         open ? 'opacity-100' : 'pointer-events-none opacity-0',
       )}
@@ -90,6 +93,8 @@ export const Modal = ({
           open ? 'translate-y-0 scale-100 opacity-100' : 'translate-y-2 scale-95 opacity-0',
           width,
           overflowHidden ? 'overflow-hidden' : 'overflow-y-auto',
+          isFullScreenOnPhone &&
+            'compact:absolute compact:inset-x-0 compact:top-[var(--visible-top)] compact:bottom-[var(--keyboard-inset)] compact:h-auto! compact:max-h-none compact:max-w-none compact:scale-100! compact:rounded-none compact:border-0 compact:pt-[var(--safe-top)] compact:pr-[var(--safe-right)] compact:pl-[var(--safe-left)] compact:shadow-none!',
           className,
         )}
       >
@@ -98,7 +103,7 @@ export const Modal = ({
             type="button"
             onClick={onClose}
             aria-label={t.common.close}
-            className="absolute top-4 right-4 z-10 cursor-pointer rounded-lg p-1.5 text-[color:var(--text-muted)] transition-colors duration-200 ease-out hover:bg-[color:var(--surface-overlay)] hover:text-[color:var(--text-strong)] focus-visible:ring-2 focus-visible:ring-[color:var(--ring-focus)] focus-visible:outline-none active:bg-[color:var(--border)] motion-reduce:transition-none"
+            className="touch-target absolute top-4 right-4 z-10 cursor-pointer rounded-lg p-1.5 text-[color:var(--text-muted)] transition-colors duration-200 ease-out hover:bg-[color:var(--surface-overlay)] hover:text-[color:var(--text-strong)] focus-visible:ring-2 focus-visible:ring-[color:var(--ring-focus)] focus-visible:outline-none active:bg-[color:var(--border)] motion-reduce:transition-none"
           >
             <X className="h-4 w-4" />
           </button>

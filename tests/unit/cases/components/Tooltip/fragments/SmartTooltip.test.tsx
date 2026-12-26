@@ -182,4 +182,22 @@ describe('SmartTooltip', () => {
       });
     });
   });
+
+  describe('GIVEN a trigger tapped with a finger', () => {
+    beforeEach(() => {
+      render(<SmartTooltip content="Rename thread">Thread</SmartTooltip>);
+      fireEvent.pointerEnter(trigger(), { pointerType: 'touch' });
+      fireEvent.mouseEnter(trigger());
+    });
+
+    describe('WHEN the delay elapses', () => {
+      beforeEach(() => {
+        act(() => vi.advanceTimersByTime(SMART_TOOLTIP_DELAY_MS));
+      });
+
+      test('THEN no tooltip is left hanging over the page', () => {
+        expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
+      });
+    });
+  });
 });

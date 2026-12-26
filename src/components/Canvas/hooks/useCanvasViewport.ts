@@ -13,12 +13,17 @@ import {
   ARRIVAL_CLEANUP_MS,
   ARRIVAL_FIT_DURATION_MS,
   ARRIVAL_FIT_PADDING,
+  COMPACT_FIT_PADDING,
   FIT_REQUEST_DURATION_MS,
   FRESH_FIT_PADDING,
 } from '../consts';
-import { hasNodeOutsideView, keepViewportCenter } from '../utils';
+import { hasNodeOutsideView, isCanvasResized, keepViewportCenter } from '../utils';
 
-export const useCanvasViewport = ({ threadId, defaultZoom }: IUseCanvasViewportOptions): IUseCanvasViewportResult => {
+export const useCanvasViewport = ({
+  threadId,
+  defaultZoom,
+  isCompact = false,
+}: IUseCanvasViewportOptions): IUseCanvasViewportResult => {
   const { fitView, getViewport, setViewport } = useReactFlow();
   const storeApi = useStoreApi();
   const pathname = usePathname();
@@ -27,6 +32,8 @@ export const useCanvasViewport = ({ threadId, defaultZoom }: IUseCanvasViewportO
 
   const hydrated = useCanvasStore((state) => state.hydrated);
   const storeThreadId = useCanvasStore((state) => state.threadId);
+
+  const defaultPadding = isCompact ? COMPACT_FIT_PADDING : FRESH_FIT_PADDING;
 
   const viewportThreadId = useRef<string | null>(null);
   const focusedQuestionThreadId = useRef<string | null>(null);
@@ -85,9 +92,9 @@ export const useCanvasViewport = ({ threadId, defaultZoom }: IUseCanvasViewportO
 
       const { width, height } = storeApi.getState();
       const { nodes: currentNodes } = useCanvasStore.getState();
-      if (!freshQuestion && !hasNodeOutsideView(currentNodes, getViewport(), { width, height })) return;
+      if (!isCompact && !freshQuestion && !hasNodeOutsideView(currentNodes, getViewport(), { width, height })) return;
 
-      fitView({ duration: 0, padding: FRESH_FIT_PADDING, maxZoom: defaultZoom / 100 });
+      fitView({ duration: 0, padding: defaultPadding, maxZoom: defaultZoom / 100 });
     });
 
     if (freshQuestion && isCanvasNodeData(freshQuestion.data) && freshQuestion.data.label.trim().length === 0) {
@@ -95,14 +102,25 @@ export const useCanvasViewport = ({ threadId, defaultZoom }: IUseCanvasViewportO
     }
 
     return () => cancelAnimationFrame(animationFrameId);
-  }, [hydrated, threadId, storeThreadId, arriving, fitView, getViewport, storeApi, defaultZoom]);
+  }, [
+    hydrated,
+    threadId,
+    storeThreadId,
+    arriving,
+    fitView,
+    getViewport,
+    storeApi,
+    defaultZoom,
+    defaultPadding,
+    isCompact,
+  ]);
 
   useEffect(
     () =>
       useCanvasStore.subscribe((state, previous) => {
         if (state.fitRequest === previous.fitRequest) return;
 
-        const { padding = FRESH_FIT_PADDING, nodeIds } = state.fitOptions;
+        const { padding = defaultPadding, nodeIds } = state.fitOptions;
         fitView({
           nodes: nodeIds?.map((id) => ({ id })),
           duration: FIT_REQUEST_DURATION_MS,
@@ -110,15 +128,13 @@ export const useCanvasViewport = ({ threadId, defaultZoom }: IUseCanvasViewportO
           maxZoom: defaultZoom / 100,
         });
       }),
-    [fitView, defaultZoom],
+    [fitView, defaultZoom, defaultPadding],
   );
 
   useEffect(
     () =>
       storeApi.subscribe((state, previous) => {
-        const isResized = state.width !== previous.width || state.height !== previous.height;
-        const isMeasured = Math.min(state.width, state.height, previous.width, previous.height) > 0;
-        if (!isResized || !isMeasured || arriving) return;
+        if (arriving || !isCanvasResized(previous, state)) return;
 
         setViewport(keepViewportCenter(getViewport(), previous, state));
       }),

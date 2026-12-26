@@ -1,6 +1,14 @@
 import { Compass, Keyboard } from 'lucide-react';
 
-import type { IHelpMenuItem, IToolToneColors, TCanvasExportFormat, TToolTone, TTourAnchor } from '@interfaces';
+import type {
+  IHelpMenuItem,
+  IToolToneColors,
+  TCanvasActionId,
+  TCanvasExportFormat,
+  TToolbarTone,
+  TToolTone,
+  TTourAnchor,
+} from '@interfaces';
 import { APP_OVERLAY_SELECTOR } from '@constants';
 import { ECanvasTool } from '@/components/tools';
 
@@ -17,7 +25,7 @@ export const TOOL_TONES: Record<TToolTone, IToolToneColors> = {
   decision: { ink: 'var(--decision)', fill: 'var(--decision-soft)' },
 };
 
-export const TOOL_ANCHORS: Partial<Record<ECanvasTool, TTourAnchor>> = {
+export const TOOL_ANCHORS: Partial<Record<string, TTourAnchor>> = {
   [ECanvasTool.Select]: 'toolbarSelect',
   [ECanvasTool.Pan]: 'toolbarPan',
   [ECanvasTool.ZoomIn]: 'toolbarZoomIn',
@@ -32,11 +40,74 @@ export const TOOL_ANCHORS: Partial<Record<ECanvasTool, TTourAnchor>> = {
   [ECanvasTool.CrossReference]: 'toolbarCrossReference',
 };
 
+export const TOOL_SHEET_ANCHORS = [
+  ...Object.values(TOOL_ANCHORS),
+  'toolbarExport',
+  'exportMenu',
+  'helpMenuShortcuts',
+].join(' ');
+
+export const BAR_TOOL_IDS: readonly ECanvasTool[] = [
+  ECanvasTool.Undo,
+  ECanvasTool.Redo,
+  ECanvasTool.AddNode,
+  ECanvasTool.Connect,
+];
+
+export const SELECTION_ACTION_IDS: readonly TCanvasActionId[] = [
+  'open',
+  'edit',
+  'comment',
+  'valid',
+  'invalid',
+  'answer',
+  'objection',
+  'duplicate',
+  'delete',
+];
+
+export const LINK_ACTION_BY_TOOL: Partial<Record<string, TCanvasActionId>> = {
+  [ECanvasTool.Connect]: 'connect',
+  [ECanvasTool.ConnectObjection]: 'objection',
+};
+
+export const BAR_SKELETON_KEYS: readonly string[] = ['first', 'second', 'third', 'fourth', 'fifth'];
+
+export const FILLED_TONES: Record<TToolbarTone, string> = {
+  neutral: 'bg-[color:var(--surface-soft)] text-[color:var(--text-muted)]',
+  active: 'bg-[color:var(--accent-soft)] text-[color:var(--accent-text)]',
+  success: 'bg-[color:var(--status-success-bg)] text-[color:var(--status-success)]',
+  error: 'bg-[color:var(--status-error-bg)] text-[color:var(--status-error)]',
+  decision: 'bg-[color:var(--decision-soft)] text-[color:var(--decision)]',
+};
+
+export const BAR_TONES: Record<TToolbarTone, string> = {
+  neutral: 'text-current',
+  active: 'text-[color:var(--accent-text)]',
+  success: 'text-[color:var(--status-success)]',
+  error: 'text-[color:var(--status-error)]',
+  decision: 'text-[color:var(--decision)]',
+};
+
+export const ACTION_TONES: Partial<Record<TCanvasActionId, TToolbarTone>> = {
+  valid: 'success',
+  invalid: 'error',
+  answer: 'decision',
+};
+
+export const SHEET_SPAN_CLASSES: Record<number, string> = {
+  2: 'col-span-2',
+  3: 'col-span-3',
+};
+
 export const TOOLTIP_DELAY_MS = 450;
+export const TOOLTIP_PARKED_TOP_PX = -1000;
 
 export const FLASH_DURATION_MS = 220;
 
 export const ICON_STROKE = 1.75;
+
+export const PRIMARY_ICON_STROKE = 2.5;
 
 export const EXPORT_FORMATS: readonly TCanvasExportFormat[] = ['png', 'jpg', 'svg'];
 

@@ -31,11 +31,11 @@ export const CommentEditor = ({ comment, draft, onDraftChange, onSave, onCancel 
         ariaLabel={t.platform.canvas.comments.editorAriaLabel}
         maxLength={MAX_COMMENT_LENGTH}
         autoFocus
-        className="max-h-28 min-w-0 overflow-y-auto font-grotesk break-words text-[color:var(--text-strong)] caret-[color:var(--accent)]"
+        className="max-h-28 min-w-0 overflow-y-auto font-grotesk break-words text-[color:var(--text-strong)] caret-[color:var(--accent)] pointer-coarse:py-2.5 pointer-coarse:text-base"
         onChange={onDraftChange}
         onSubmit={onSave}
         onCancel={onCancel}
-        renderSubmit={({ disabled, submit }) => (
+        renderControls={({ disabled, submit }) => (
           <div className="flex shrink-0 items-center gap-0.5">
             <CommentAction icon={X} label={t.platform.canvas.comments.cancelEdit} onClick={onCancel} />
             <CommentSubmitButton
@@ -51,7 +51,7 @@ export const CommentEditor = ({ comment, draft, onDraftChange, onSave, onCancel 
             <RichText
               text={comment.text}
               document={draft ?? comment.richText}
-              className="max-h-28 w-full min-w-0 overflow-y-auto font-grotesk break-words whitespace-pre-wrap text-[color:var(--text-strong)]"
+              className="max-h-28 w-full min-w-0 overflow-y-auto font-grotesk break-words whitespace-pre-wrap text-[color:var(--text-strong)] pointer-coarse:py-2.5 pointer-coarse:text-base"
             />
             <div className="flex shrink-0 items-center gap-0.5">
               <CommentAction icon={X} label={t.platform.canvas.comments.cancelEdit} onClick={onCancel} />

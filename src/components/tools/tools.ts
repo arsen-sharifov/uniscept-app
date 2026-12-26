@@ -58,6 +58,7 @@ export const buildCanvasTools = (t: TCanvasToolsTranslations): Record<ECanvasToo
     icon: Hand,
     label: t.items.pan.label,
     description: t.items.pan.description,
+    touchHint: t.items.pan.touchHint,
     shortcut: 'H',
   },
   [ECanvasTool.ZoomIn]: {
@@ -65,6 +66,7 @@ export const buildCanvasTools = (t: TCanvasToolsTranslations): Record<ECanvasToo
     icon: ZoomIn,
     label: t.items.zoomIn.label,
     description: t.items.zoomIn.description,
+    touchHint: t.items.zoomIn.touchHint,
     shortcut: '+',
   },
   [ECanvasTool.ZoomOut]: {
@@ -72,6 +74,7 @@ export const buildCanvasTools = (t: TCanvasToolsTranslations): Record<ECanvasToo
     icon: ZoomOut,
     label: t.items.zoomOut.label,
     description: t.items.zoomOut.description,
+    touchHint: t.items.zoomOut.touchHint,
     shortcut: '-',
   },
   [ECanvasTool.AddNode]: {
@@ -79,6 +82,7 @@ export const buildCanvasTools = (t: TCanvasToolsTranslations): Record<ECanvasToo
     icon: PlusCircle,
     label: t.items.addNode.label,
     description: t.items.addNode.description,
+    touchHint: t.items.addNode.touchHint,
     shortcut: 'N',
   },
   [ECanvasTool.Connect]: {
@@ -86,6 +90,7 @@ export const buildCanvasTools = (t: TCanvasToolsTranslations): Record<ECanvasToo
     icon: Link2,
     label: t.items.connect.label,
     description: t.items.connect.description,
+    touchHint: t.items.connect.touchHint,
     shortcut: 'C',
   },
   [ECanvasTool.ConnectObjection]: {
@@ -93,6 +98,7 @@ export const buildCanvasTools = (t: TCanvasToolsTranslations): Record<ECanvasToo
     icon: LineToBar,
     label: t.items.connectObjection.label,
     description: t.items.connectObjection.description,
+    touchHint: t.items.connectObjection.touchHint,
     shortcut: 'O',
   },
   [ECanvasTool.Delete]: {
@@ -100,6 +106,7 @@ export const buildCanvasTools = (t: TCanvasToolsTranslations): Record<ECanvasToo
     icon: Trash2,
     label: t.items.delete.label,
     description: t.items.delete.description,
+    touchHint: t.items.delete.touchHint,
     shortcut: 'D',
   },
   [ECanvasTool.ValidPath]: {
@@ -107,6 +114,7 @@ export const buildCanvasTools = (t: TCanvasToolsTranslations): Record<ECanvasToo
     icon: CheckCircle,
     label: t.items.validPath.label,
     description: t.items.validPath.description,
+    touchHint: t.items.validPath.touchHint,
     shortcut: 'Y',
     tone: 'success',
   },
@@ -115,6 +123,7 @@ export const buildCanvasTools = (t: TCanvasToolsTranslations): Record<ECanvasToo
     icon: XCircle,
     label: t.items.invalidPath.label,
     description: t.items.invalidPath.description,
+    touchHint: t.items.invalidPath.touchHint,
     shortcut: 'X',
     tone: 'error',
   },
@@ -123,6 +132,7 @@ export const buildCanvasTools = (t: TCanvasToolsTranslations): Record<ECanvasToo
     icon: Flag,
     label: t.items.answer.label,
     description: t.items.answer.description,
+    touchHint: t.items.answer.touchHint,
     shortcut: 'A',
     tone: 'decision',
   },
@@ -131,6 +141,7 @@ export const buildCanvasTools = (t: TCanvasToolsTranslations): Record<ECanvasToo
     icon: ExternalLink,
     label: t.items.crossReference.label,
     description: t.items.crossReference.description,
+    touchHint: t.items.crossReference.touchHint,
     shortcut: 'R',
   },
   [ECanvasTool.Undo]: {

@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
-import { beforeEach, describe, expect, test, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
-import { stubResizeObserver } from '@mocks/browser';
+import { stubResizeObserver, stubVisualViewport } from '@mocks/browser';
 import { STEP_CARD_ANCHOR_RECT } from '@mocks/geometry';
 import { TRANSLATIONS } from '@mocks/i18n';
 import { ACTION_STEP, READ_STEP, ERGO_STEP } from '@mocks/onboarding';
@@ -28,7 +28,31 @@ beforeEach(() => {
   vi.spyOn(HTMLDialogElement.prototype, 'offsetHeight', 'get').mockReturnValue(220);
 });
 
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
 describe('TourStepCard', () => {
+  describe('GIVEN a step whose node is typed into on a phone', () => {
+    describe('WHEN the keyboard opens', () => {
+      beforeEach(() => {
+        const visualViewport = stubVisualViewport();
+        render(stepCard());
+        act(() => observer.resize());
+        act(() => visualViewport.resize({ height: 400 }));
+      });
+
+      test('THEN the card shrinks to its title and keeps the way out', () => {
+        expect(card(TRANSLATIONS.platform.onboarding.steps.baseThread.title)).toHaveAttribute(
+          'data-tour-collapsed',
+          'true',
+        );
+        expect(screen.getByText(TRANSLATIONS.platform.onboarding.steps.baseThread.body)).not.toBeVisible();
+        expect(button(TRANSLATIONS.platform.onboarding.quit)).toBeInTheDocument();
+      });
+    });
+  });
+
   describe('GIVEN a step that waits for an action', () => {
     describe('WHEN it is shown', () => {
       beforeEach(() => {

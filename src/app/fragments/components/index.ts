@@ -1,5 +1,6 @@
 export * from './AuroraField';
 export * from './CanvasVignette';
+export * from './CardTabs';
 export * from './Footer';
 export * from './Header';
 export * from './HeroClaimNode';
@@ -9,6 +10,7 @@ export * from './HeroStage';
 export * from './LandingWorld';
 export * from './MiniNode';
 export * from './PricingCard';
+export * from './ScreenProgress';
 export * from './Section';
 export * from './SectionHeading';
 export * from './SectionRail';

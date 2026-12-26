@@ -39,6 +39,23 @@ export const Resolved: Story = {
   ),
 };
 
+export const Inline: Story = {
+  args: { isInline: true },
+  parameters: {
+    docs: {
+      description: {
+        story: 'The compact pill for a header row: it sits in the flow at the end of the row, without a shadow.',
+      },
+    },
+  },
+  decorators: [withCanvasStore({ nodes: answeredNodes })],
+  render: (args) => (
+    <div data-visual-target className="flex w-80 p-3">
+      <ResolutionBar {...args} />
+    </div>
+  ),
+};
+
 export const WithoutAnswer: Story = {
   parameters: {
     docs: {

@@ -5,7 +5,11 @@
 .rich-text-editor p.is-editor-empty:first-child::before {
   content: attr(data-placeholder);
   float: left;
-  height: 0;
+  margin-bottom: -1lh;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   pointer-events: none;
   color: var(--text-muted);
 }
@@ -17,4 +21,12 @@
 
 .rich-text-editor ::selection {
   background-color: color-mix(in oklab, var(--accent) 30%, transparent);
+}
+
+@media (pointer: coarse) {
+  .rich-text-editor {
+    -webkit-touch-callout: default;
+    -webkit-user-select: text;
+    user-select: text;
+  }
 }

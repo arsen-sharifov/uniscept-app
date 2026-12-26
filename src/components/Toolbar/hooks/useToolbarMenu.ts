@@ -2,10 +2,14 @@
 
 import { type MouseEvent, useEffect, useId, useRef, useState } from 'react';
 
-import type { IToolbarMenu, TMenuOpener } from '@interfaces';
+import type { IToolbarMenu, IUseToolbarMenuOptions, TMenuOpener } from '@interfaces';
 import { useClickOutside, useEscapeKey, useMenuKeyboardNavigation } from '@hooks';
 
-export const useToolbarMenu = (busy = false): IToolbarMenu => {
+export const useToolbarMenu = ({
+  isBusy = false,
+  view,
+  keepOpenSelector,
+}: IUseToolbarMenuOptions = {}): IToolbarMenu => {
   const [opener, setOpener] = useState<TMenuOpener | null>(null);
   const rootRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -25,20 +29,28 @@ export const useToolbarMenu = (busy = false): IToolbarMenu => {
     onClose: () => close(false),
   });
 
-  useClickOutside(rootRef, () => close(false), open);
+  useClickOutside(
+    rootRef,
+    ({ target }) => {
+      if (keepOpenSelector && target instanceof Element && target.closest(keepOpenSelector)) return;
+
+      close(false);
+    },
+    open,
+  );
   useEscapeKey(() => close(true), open);
 
   useEffect(() => {
     if (opener === 'keyboard') focusItem(0);
     if (opener === 'pointer') menuRef.current?.focus();
-  }, [opener, focusItem]);
+  }, [opener, view, focusItem]);
 
   useEffect(() => {
-    if (open || busy || !restoreFocusRef.current) return;
+    if (open || isBusy || !restoreFocusRef.current) return;
 
     restoreFocusRef.current = false;
     buttonRef.current?.focus();
-  }, [open, busy]);
+  }, [open, isBusy]);
 
   const toggle = (click: MouseEvent<HTMLButtonElement>) => {
     if (open) close(false);

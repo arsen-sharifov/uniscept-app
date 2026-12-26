@@ -206,6 +206,8 @@
       "move": "Mutați",
       "treeAriaLabel": "Navigare",
       "dragToReorder": "Trageți pentru a reordona",
+      "rowActions": "Acțiuni: {name}",
+      "openMenu": "Deschideți navigarea",
       "resolved": "Rezolvat",
       "itemsSelected": "{count, plural, one {element selectat} few {elemente selectate} other {de elemente selectate}}",
       "workspacesSelected": "{count, plural, one {spațiu selectat} few {spații selectate} other {de spații selectate}}",
@@ -262,47 +264,58 @@
           },
           "pan": {
             "label": "Deplasare",
-            "description": "Țineți apăsat și trageți pentru a deplasa zona vizibilă."
+            "description": "Țineți apăsat și trageți pentru a deplasa zona vizibilă.",
+            "touchHint": "Trageți pentru a deplasa pânza."
           },
           "zoomIn": {
             "label": "Măriți",
-            "description": "Click oriunde pentru a mări spre acel punct. Țineți Shift pentru a micșora."
+            "description": "Click oriunde pentru a mări spre acel punct. Țineți Shift pentru a micșora.",
+            "touchHint": "Atingeți locul de mărit."
           },
           "zoomOut": {
             "label": "Micșorați",
-            "description": "Click oriunde pentru a micșora din acel punct. Țineți Shift pentru a mări."
+            "description": "Click oriunde pentru a micșora din acel punct. Țineți Shift pentru a mări.",
+            "touchHint": "Atingeți locul de micșorat."
           },
           "addNode": {
             "label": "Adăugați nod",
-            "description": "Click oriunde pe pânză pentru a plasa un nod nou."
+            "description": "Click oriunde pe pânză pentru a plasa un nod nou.",
+            "touchHint": "Atingeți locul unde va sta nodul."
           },
           "connect": {
             "label": "Conectați",
-            "description": "Click pe două noduri pentru a le lega."
+            "description": "Click pe două noduri pentru a le lega.",
+            "touchHint": "Atingeți un nod, apoi pe celălalt."
           },
           "connectObjection": {
             "label": "Conectați ca obiecție",
-            "description": "Dați clic pe nodul care obiectează, apoi pe afirmația contestată. Dacă obiecția arată că afirmația nu este adevărată, marcați afirmația invalidă. Dacă obiecția e adevărată, dar afirmația tot rezistă, răspundeți cu o obiecție proprie."
+            "description": "Dați clic pe nodul care obiectează, apoi pe afirmația contestată. Dacă obiecția arată că afirmația nu este adevărată, marcați afirmația invalidă. Dacă obiecția e adevărată, dar afirmația tot rezistă, răspundeți cu o obiecție proprie.",
+            "touchHint": "Atingeți obiecția, apoi ținta ei."
           },
           "delete": {
             "label": "Ștergeți",
-            "description": "Click pe un nod sau o muchie pentru a o elimina."
+            "description": "Click pe un nod sau o muchie pentru a o elimina.",
+            "touchHint": "Atingeți un nod sau o muchie."
           },
           "validPath": {
             "label": "Marcați valid",
-            "description": "Marcați nodurile selectate ca valide: afirmația rezistă."
+            "description": "Marcați nodurile selectate ca valide: afirmația rezistă.",
+            "touchHint": "Atingeți nodurile valide."
           },
           "invalidPath": {
             "label": "Marcați invalid",
-            "description": "Marcați nodurile selectate ca invalide: afirmația nu rezistă."
+            "description": "Marcați nodurile selectate ca invalide: afirmația nu rezistă.",
+            "touchHint": "Atingeți nodurile invalide."
           },
           "answer": {
             "label": "Răspuns",
-            "description": "Marcați un nod ca răspuns final al discuției."
+            "description": "Marcați un nod ca răspuns final al discuției.",
+            "touchHint": "Atingeți nodul care răspunde la întrebare."
           },
           "crossReference": {
             "label": "Referință încrucișată",
-            "description": "Plasați o referință către un nod de pe altă pânză."
+            "description": "Plasați o referință către un nod de pe altă pânză.",
+            "touchHint": "Atingeți locul unde va sta referința."
           },
           "undo": {
             "label": "Anulați",
@@ -413,6 +426,7 @@
       },
       "context": {
         "ariaLabel": "Acțiunile pânzei",
+        "edit": "Editați",
         "addNode": "Adăugați nod",
         "addReference": "Adăugați referință",
         "deleteEdge": "Ștergeți muchia",
@@ -448,6 +462,17 @@
         "ariaLabel": "Scurtături tastatură",
         "closeAriaLabel": "Închideți",
         "activeBadge": "Activ"
+      },
+      "bar": {
+        "add": "Adăugați",
+        "tools": "Instrumente",
+        "more": "Mai multe",
+        "export": "Exportați",
+        "open": "Deschideți",
+        "back": "Înapoi",
+        "secondNode": "Acum atingeți al doilea nod.",
+        "leaveTool": "Închideți instrumentul",
+        "clearSelection": "Anulați selecția"
       }
     },
     "onboarding": {
@@ -463,15 +488,15 @@
       "offerBody": "Construiți prima pânză pas cu pas: un fir, o întrebare, câteva noduri și un verdict. Faceți fiecare pas singur și puteți ieși oricând.",
       "offerAccept": "Începeți turul",
       "offerDecline": "Nu acum",
-      "offerLater": "Îl puteți porni mai târziu din meniul Ajutor, la Tur și ghiduri.",
+      "offerLater": "Îl puteți porni mai târziu din meniul de la capătul barei de instrumente, la Tur și ghiduri.",
       "continueHint": {
         "afterTour": {
           "title": "Continuați de aici",
-          "body": "Celelalte ghiduri vă așteaptă la Tur și ghiduri, în acest meniu Ajutor. Alegeți oricare, când doriți."
+          "body": "Celelalte ghiduri vă așteaptă la Tur și ghiduri, în acest meniu. Alegeți oricare, când doriți."
         },
         "afterDecline": {
           "title": "Turul vă așteaptă aici",
-          "body": "Când sunteți gata, deschideți Tur și ghiduri din acest meniu Ajutor."
+          "body": "Când sunteți gata, deschideți Tur și ghiduri din acest meniu."
         },
         "open": "Deschideți ghidurile",
         "dismiss": "Am înțeles"
@@ -495,8 +520,8 @@
       "celebrationBody": "Ați văzut tot: cum construiți o pânză, cum o evaluați, cum legați firele între ele și ce găsiți în setări. Insigna Inițiat este acum pe profilul dumneavoastră.",
       "celebrationClose": "Înapoi la treabă",
       "emptyPlatformTitle": "Niciun fir deschis",
-      "emptyPlatformBody": "Un fir conține o întrebare și pânza unde o lămuriți. Creați unul nou sau alegeți unul din lista din stânga.",
-      "emptyViewerBody": "Un fir conține o întrebare și pânza pe care se lămurește. Alegeți unul din lista din stânga.",
+      "emptyPlatformBody": "Un fir conține o întrebare și pânza unde o lămuriți. Creați unul nou sau alegeți unul din bara laterală.",
+      "emptyViewerBody": "Un fir conține o întrebare și pânza pe care se lămurește. Alegeți unul din bara laterală.",
       "emptyWorkspaceTitle": "Încă niciun spațiu",
       "emptyWorkspaceBody": "Totul se află într-un spațiu de lucru: fire, membri și referințe. Creați-l pe primul pentru a începe.",
       "emptyPlatformAction": "faceți turul",
@@ -537,7 +562,7 @@
         },
         "baseQuestion": {
           "title": "Scrieți întrebarea",
-          "body": "Nodul întrebării este deja pe pânză. Dați clic pe el, scrieți întrebarea la care doriți cu adevărat un răspuns și apăsați Enter."
+          "body": "Nodul întrebării este deja pe pânză. Dați clic pe el, scrieți întrebarea la care doriți cu adevărat un răspuns, apoi apăsați Enter sau dați clic în afara nodului."
         },
         "baseArgue": {
           "title": "Cum se construiește un argument",
@@ -549,7 +574,7 @@
         },
         "baseNodeText": {
           "title": "Scrieți afirmația",
-          "body": "Treceți la instrumentul Selectați (tasta V), dați dublu clic pe nodul nou, scrieți propria afirmație și apăsați Enter."
+          "body": "Treceți la instrumentul Selectați (tasta V), dați dublu clic pe nodul nou și scrieți propria afirmație. Pe un ecran tactil, țineți apăsat pe nod și alegeți Editați. La final, apăsați Enter sau dați clic în afara nodului."
         },
         "baseConnect": {
           "title": "Legați-l de întrebare",
@@ -605,7 +630,7 @@
         },
         "structureNest": {
           "title": "Puneți un fir în el",
-          "body": "Creați un fir direct în folder sau trageți unul existent înăuntru."
+          "body": "Creați un fir direct în folder sau mutați unul existent înăuntru: trageți-l de mâner sau, pe un ecran tactil, folosiți Mutați în folder din meniul rândului."
         },
         "structureSearch": {
           "title": "Căutați când lista crește",
@@ -613,7 +638,7 @@
         },
         "structureMove": {
           "title": "Mutați lucrurile oricând",
-          "body": "Trageți firele și folderele pentru a le reordona sau a le muta. Pânza, comentariile și referințele rămân neschimbate."
+          "body": "Trageți firele și folderele de mânerul din stânga rândului pentru a le reordona sau a le muta. Pânza, comentariile și referințele rămân neschimbate."
         },
         "referencesWhat": {
           "title": "Ce este o referință",
@@ -633,7 +658,7 @@
         },
         "referencesPick": {
           "title": "Alegeți nodul de referit",
-          "body": "Căutați printre celelalte pânze din spațiu și alegeți un nod. Apare ca nod de referință doar pentru citire; ca să-l legați, trageți o legătură de la marginea altui nod până la el."
+          "body": "Căutați printre celelalte pânze din spațiu și alegeți un nod. Apare ca nod de referință doar pentru citire; ca să-l legați, folosiți instrumentul Conectați: alegeți alt nod, apoi pe acesta."
         },
         "referencesBoundary": {
           "title": "Rămâne în interiorul spațiului",
@@ -645,7 +670,7 @@
         },
         "commentsOpen": {
           "title": "Deschideți comentariile unui nod",
-          "body": "Folosiți butonul de comentarii de pe nod. Panoul se deschide lângă el."
+          "body": "Folosiți butonul de comentarii de pe nod. Comentariile acestui nod se deschid imediat."
         },
         "commentsWrite": {
           "title": "Lăsați un comentariu",
@@ -665,7 +690,7 @@
         },
         "workspacesSettings": {
           "title": "Deschideți setările spațiului",
-          "body": "Treceți cu mouse-ul peste rândul spațiului și dați clic pe rotiță. Aceste setări se aplică doar acestui spațiu."
+          "body": "Treceți cu mouse-ul peste rândul spațiului și dați clic pe rotiță. Pe un ecran tactil, deschideți meniul rândului și alegeți setările spațiului. Aceste setări se aplică doar acestui spațiu."
         },
         "workspacesGeneral": {
           "title": "Secțiunea General",
@@ -681,7 +706,7 @@
         },
         "membersOpen": {
           "title": "Deschideți setările spațiului",
-          "body": "Deschideți comutatorul de spații, apoi dați clic pe rotița de pe rând. Membrii și rolurile sunt acolo."
+          "body": "Deschideți comutatorul de spații, apoi setările de pe rândul spațiului. Membrii și rolurile sunt acolo."
         },
         "membersSection": {
           "title": "Deschideți secțiunea Membri",
@@ -757,7 +782,7 @@
         },
         "exportMenu": {
           "title": "Deschideți meniul de export",
-          "body": "Butonul de export este în partea de jos a barei de instrumente."
+          "body": "Exportul se află la finalul instrumentelor."
         },
         "exportFormat": {
           "title": "Alegeți un format",
@@ -773,11 +798,11 @@
         },
         "toolsSheet": {
           "title": "Deschideți fișa de scurtături",
-          "body": "Meniul Ajutor este în partea de jos a barei de instrumente, iar Scurtături tastatură este primul element din el."
+          "body": "Deschideți meniul de la capătul barei de instrumente și alegeți Scurtături tastatură."
         },
         "toolsSheetRead": {
           "title": "O tastă pentru fiecare instrument",
-          "body": "Aceleași cinci grupuri ca în bara de instrumente: navigare, istoric, construire, decizie, legături. Fiecare instrument are o tastă, iar tastele funcționează și cât timp fișa este deschisă."
+          "body": "Aceleași cinci grupuri ca în bara de instrumente: navigare, istoric, construire, decizie, legături. Cu o tastatură, fiecare instrument are o tastă, iar tastele funcționează și cât timp fișa este deschisă."
         },
         "toolsClose": {
           "title": "Închideți fișa",
@@ -793,7 +818,7 @@
         },
         "toolsZoom": {
           "title": "Zoom",
-          "body": "Un clic mărește zona pe care ați dat clic, iar cu Shift micșorează. Tastele plus și minus."
+          "body": "Un clic mărește zona pe care ați dat clic, iar cu Shift micșorează. Tastele plus și minus. Pe un ecran tactil, apropiați sau depărtați două degete."
         },
         "toolsUndo": {
           "title": "Anulați și refaceți",

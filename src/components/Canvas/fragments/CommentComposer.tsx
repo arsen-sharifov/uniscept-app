@@ -49,7 +49,7 @@ export const CommentComposer = ({ nodeId, parentId, draft, onDraftChange, onClos
       className={clsx(
         'nopan nowheel flex items-end gap-2',
         isReply
-          ? 'rounded-lg bg-[color:var(--surface-elevated)] px-2 py-1 ring-1 ring-[color:var(--border-active)] ring-inset'
+          ? 'rounded-lg bg-[color:var(--surface-elevated)] px-2 py-1 ring-1 ring-[color:var(--border-active)] ring-inset pointer-coarse:gap-1'
           : 'border-t border-[color:var(--border)] px-2.5 py-1.5',
       )}
     >
@@ -60,7 +60,7 @@ export const CommentComposer = ({ nodeId, parentId, draft, onDraftChange, onClos
         placeholder={placeholder}
         maxLength={MAX_COMMENT_LENGTH}
         autoFocus={isReply}
-        className="max-h-28 overflow-y-auto px-1 py-0.5 text-[12px] leading-snug text-[color:var(--text-strong)] caret-[color:var(--accent)]"
+        className="max-h-28 overflow-y-auto px-1 py-0.5 text-[12px] leading-snug text-[color:var(--text-strong)] caret-[color:var(--accent)] pointer-coarse:py-2.5 pointer-coarse:text-base"
         clearOnSubmit
         onChange={(document) => onDraftChange(isBlankRichText(document) ? null : document)}
         onSubmit={({ text, document }) => {
@@ -68,15 +68,17 @@ export const CommentComposer = ({ nodeId, parentId, draft, onDraftChange, onClos
           onClose?.();
         }}
         onCancel={onClose}
-        renderSubmit={({ disabled, submit }) => renderActions(disabled, submit)}
+        renderControls={({ disabled, submit }) => renderActions(disabled, submit)}
         fallback={
           <>
             <RichText
               text={placeholder}
               document={draft ?? undefined}
               className={clsx(
-                'max-h-28 w-full min-w-0 overflow-y-auto px-1 py-0.5 text-[12px] leading-snug whitespace-pre-wrap',
-                draft ? 'text-[color:var(--text-strong)]' : 'text-[color:var(--text-muted)]',
+                'max-h-28 w-full min-w-0 overflow-y-auto px-1 py-0.5 text-[12px] leading-snug pointer-coarse:py-2.5 pointer-coarse:text-base',
+                draft
+                  ? 'whitespace-pre-wrap text-[color:var(--text-strong)]'
+                  : 'truncate text-[color:var(--text-muted)]',
               )}
             />
             {renderActions(true)}

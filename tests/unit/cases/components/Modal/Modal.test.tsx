@@ -1,7 +1,8 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import type { ReactNode } from 'react';
-import { beforeEach, describe, expect, test, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
+import { stubProperty, stubScrollIntoView, stubVisualViewport } from '@mocks/browser';
 import { TRANSLATIONS } from '@mocks/i18n';
 import { Modal } from '@/components/Modal';
 
@@ -184,6 +185,42 @@ describe('Modal', () => {
 
       test('THEN nothing is shown', () => {
         expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+      });
+    });
+  });
+
+  describe('GIVEN an open modal with a focused field on a phone', () => {
+    let visualViewport: ReturnType<typeof stubVisualViewport>;
+    let scrollIntoView: ReturnType<typeof stubScrollIntoView>;
+
+    beforeEach(() => {
+      stubProperty(window, 'innerHeight', 800);
+      visualViewport = stubVisualViewport();
+      scrollIntoView = stubScrollIntoView();
+      render(withTrigger(true));
+    });
+
+    afterEach(() => {
+      vi.unstubAllGlobals();
+    });
+
+    describe('WHEN the on-screen keyboard opens', () => {
+      beforeEach(() => {
+        visualViewport.resize({ height: 450 });
+      });
+
+      test('THEN the focused field is scrolled into view', () => {
+        expect(scrollIntoView.mock.contexts).toEqual([screen.getByRole('textbox', { name: 'Name' })]);
+      });
+    });
+
+    describe('WHEN the visible part resizes without a keyboard', () => {
+      beforeEach(() => {
+        visualViewport.resize({ height: 790 });
+      });
+
+      test('THEN nothing scrolls', () => {
+        expect(scrollIntoView).not.toHaveBeenCalled();
       });
     });
   });

@@ -113,7 +113,7 @@ export const ProfileSection = ({ user, onUpdateProfile, onUpdateEmail }: IProfil
             />
           </div>
           <div>
-            <header className="mb-1.5 flex items-baseline justify-between">
+            <header className="mb-1.5 flex items-baseline justify-between narrow:gap-3">
               <h3 className="font-mono-ui text-[10px] font-bold tracking-[0.14em] text-[color:var(--text-label)] uppercase">
                 {t.platform.settings.profile.email}
               </h3>
@@ -123,7 +123,7 @@ export const ProfileSection = ({ user, onUpdateProfile, onUpdateEmail }: IProfil
                 </span>
               )}
             </header>
-            <div className="flex gap-2">
+            <div className="flex gap-2 narrow:flex-col">
               <div className="min-w-0 flex-1">
                 <SettingsInput
                   type="email"
@@ -193,7 +193,7 @@ export const ProfileSection = ({ user, onUpdateProfile, onUpdateEmail }: IProfil
           className="mb-3"
         />
 
-        <div className="grid grid-cols-4 gap-3 @3xl:grid-cols-8">
+        <div className="grid grid-cols-4 gap-3 @3xl:grid-cols-8 pointer-coarse:grid-cols-2 pointer-coarse:@3xl:grid-cols-4 narrow:grid-cols-2">
           {BADGES.map((definition) => (
             <Badge
               key={definition.id}

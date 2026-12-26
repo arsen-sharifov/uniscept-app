@@ -3,7 +3,9 @@ import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
 import type { IWorkspaceItem } from '@interfaces';
+import { COMPACT_SCREEN_QUERY, TOUCH_LAYOUT_QUERY } from '@constants';
 import {
+  createThread,
   getCurrentUserId,
   getFolders,
   getMyInvitations,
@@ -18,16 +20,17 @@ import {
   getWorkspaceRoles,
   leaveWorkspace,
 } from '@api/client';
-import { stubAnimationFrame, stubResizeObserver } from '@mocks/browser';
+import { stubAnimationFrame, stubMediaQueries, stubResizeObserver } from '@mocks/browser';
+import { canvasNode } from '@mocks/canvas';
 import { TRANSLATIONS } from '@mocks/i18n';
-import { routeParams } from '@mocks/navigation';
+import { routeParams, router } from '@mocks/navigation';
 import { EDIT_ACCESS, FULL_ACCESS, MEMBER_ROLE, OWNER_ROLE, workspaceMember } from '@mocks/roles';
 import { threadInput, workspaceItem } from '@mocks/sidebar';
 import { primeSupabase } from '@mocks/supabase';
 import { USER_WITH_METADATA_RESPONSE } from '@mocks/userApi';
 import WorkspaceLayout from '@/app/platform/layout';
 import { useOnboardingStore } from '@/lib/onboarding';
-import { usePermissionsStore } from '@/lib/stores';
+import { useCanvasStore, usePermissionsStore } from '@/lib/stores';
 
 vi.mock('next/navigation', () => import('@mocks/navigation'));
 vi.mock('@api/client', async () => ({
@@ -48,6 +51,14 @@ const layoutElement = (
     </WorkspaceLayout>
   </NextIntlClientProvider>
 );
+
+const menuButton = () => screen.getByRole('button', { name: TRANSLATIONS.platform.sidebar.openMenu });
+
+const sidebar = () => screen.getByRole('complementary', { name: TRANSLATIONS.platform.sidebar.treeAriaLabel });
+
+const toolbar = () => screen.getByRole('complementary', { name: TRANSLATIONS.platform.canvas.tools.ariaLabel });
+
+const renameField = () => screen.queryByRole('textbox', { name: TRANSLATIONS.platform.sidebar.rename });
 
 let view: RenderResult;
 
@@ -80,6 +91,7 @@ afterEach(() => {
   delete routeParams.workspaceId;
   delete routeParams.threadId;
   usePermissionsStore.getState().clearAccess();
+  useCanvasStore.getState().clearCanvas();
   useOnboardingStore.getState().forget();
   vi.unstubAllGlobals();
 });
@@ -246,6 +258,200 @@ describe('WorkspaceLayout', () => {
         expect(within(screen.getByRole('main')).getByText('Thread t1')).toBeInTheDocument();
         expect(screen.queryByText(TRANSLATIONS.platform.onboarding.emptyPlatformTitle)).not.toBeInTheDocument();
         expect(screen.getByText('Thread canvas').parentElement!.querySelector('.skeleton')).not.toBeInTheDocument();
+      });
+    });
+  });
+
+  describe('GIVEN a resolved thread on a touch screen', () => {
+    const resolvedMark = () =>
+      within(screen.getByRole('main')).queryByText(TRANSLATIONS.platform.canvas.resolution.resolved);
+
+    const loadResolvedCanvas = (threadId: string) =>
+      act(() =>
+        useCanvasStore
+          .getState()
+          .loadCanvas(threadId, { nodes: [canvasNode('n1', { isAnswer: true })], edges: [], authors: {} }),
+      );
+
+    beforeEach(async () => {
+      stubMediaQueries().change(TOUCH_LAYOUT_QUERY, true);
+      Object.assign(routeParams, { workspaceId: 'ws-1', threadId: 't1' });
+      vi.mocked(getThreads).mockResolvedValue([threadInput('t1', 0)]);
+      await act(async () => {
+        render(layoutElement);
+      });
+    });
+
+    describe('WHEN its canvas is loaded', () => {
+      beforeEach(() => {
+        loadResolvedCanvas('t1');
+      });
+
+      test('THEN the header says that it is resolved', () => {
+        expect(resolvedMark()).toBeInTheDocument();
+      });
+    });
+
+    describe('WHEN the store still holds the canvas of another thread', () => {
+      beforeEach(() => {
+        loadResolvedCanvas('t2');
+      });
+
+      test('THEN the header says nothing yet', () => {
+        expect(resolvedMark()).not.toBeInTheDocument();
+      });
+    });
+  });
+
+  describe('GIVEN a compact screen with an open thread and another one beside it', () => {
+    beforeEach(async () => {
+      stubMediaQueries().change(COMPACT_SCREEN_QUERY, true);
+      Object.assign(routeParams, { workspaceId: 'ws-1', threadId: 't1' });
+      vi.mocked(getThreads).mockResolvedValue([threadInput('t1', 0), threadInput('t2', 1)]);
+      await act(async () => {
+        render(layoutElement);
+      });
+    });
+
+    describe('WHEN it renders', () => {
+      test('THEN the sidebar waits behind the menu button', () => {
+        expect(menuButton()).toHaveAttribute('aria-expanded', 'false');
+        expect(menuButton()).toHaveAttribute('aria-controls', sidebar().id);
+      });
+
+      test('THEN the sheet and the toolbar can be used', () => {
+        expect(screen.getByRole('main')).not.toHaveAttribute('inert');
+        expect(toolbar().closest('[inert]')).not.toBeInTheDocument();
+      });
+    });
+
+    describe('WHEN the menu button is pressed', () => {
+      beforeEach(() => {
+        fireEvent.click(menuButton());
+      });
+
+      test('THEN the sidebar opens with the focus in it', () => {
+        expect(menuButton()).toHaveAttribute('aria-expanded', 'true');
+        expect(sidebar()).toHaveFocus();
+      });
+
+      test('THEN the sheet and the toolbar behind it are out of reach', () => {
+        expect(screen.getByRole('main')).toHaveAttribute('inert');
+        expect(toolbar().closest('[inert]')).toBeInTheDocument();
+        expect(sidebar().closest('[inert]')).not.toBeInTheDocument();
+      });
+    });
+
+    describe('WHEN Escape is pressed in the open sidebar', () => {
+      beforeEach(() => {
+        fireEvent.click(menuButton());
+        fireEvent.keyDown(sidebar(), { key: 'Escape' });
+      });
+
+      test('THEN it closes and the focus returns to the menu button', () => {
+        expect(menuButton()).toHaveAttribute('aria-expanded', 'false');
+        expect(menuButton()).toHaveFocus();
+      });
+    });
+
+    describe('WHEN another thread is chosen in the open sidebar', () => {
+      beforeEach(() => {
+        fireEvent.click(menuButton());
+        fireEvent.click(within(sidebar()).getByText('Thread t2'));
+      });
+
+      test('THEN that thread opens and the sidebar closes', () => {
+        expect(router.push).toHaveBeenCalledExactlyOnceWith('/platform/ws-1/t2');
+        expect(menuButton()).toHaveAttribute('aria-expanded', 'false');
+      });
+    });
+  });
+
+  describe('GIVEN a compact screen where a thread was created from the empty canvas', () => {
+    let media: ReturnType<typeof stubMediaQueries>;
+
+    beforeEach(async () => {
+      media = stubMediaQueries();
+      media.change(COMPACT_SCREEN_QUERY, true);
+      vi.mocked(createThread).mockResolvedValue(threadInput('t9', 0));
+      await act(async () => {
+        render(layoutElement);
+      });
+      await act(async () => {
+        fireEvent.click(
+          within(screen.getByRole('main')).getByRole('button', { name: TRANSLATIONS.platform.sidebar.newThread }),
+        );
+      });
+    });
+
+    describe('WHEN the sidebar is still hidden', () => {
+      test('THEN no rename field opens out of sight', () => {
+        expect(renameField()).not.toBeInTheDocument();
+      });
+    });
+
+    describe('WHEN the screen grows', () => {
+      beforeEach(() => {
+        act(() => media.change(COMPACT_SCREEN_QUERY, false));
+      });
+
+      test('THEN no stale rename field opens in the sidebar', () => {
+        expect(screen.queryByRole('button', { name: TRANSLATIONS.platform.sidebar.openMenu })).not.toBeInTheDocument();
+        expect(renameField()).not.toBeInTheDocument();
+      });
+    });
+  });
+
+  describe('GIVEN a compact screen where a thread created in the open sidebar waits for its name', () => {
+    beforeEach(async () => {
+      stubMediaQueries().change(COMPACT_SCREEN_QUERY, true);
+      vi.mocked(createThread).mockResolvedValue(threadInput('t9', 0));
+      router.push.mockImplementationOnce(() => Object.assign(routeParams, { workspaceId: 'ws-1', threadId: 't9' }));
+      await act(async () => {
+        render(layoutElement);
+      });
+      fireEvent.click(menuButton());
+      await act(async () => {
+        fireEvent.click(within(sidebar()).getAllByTitle(TRANSLATIONS.platform.sidebar.newThread)[0]!);
+      });
+    });
+
+    describe('WHEN the name is confirmed with Enter', () => {
+      beforeEach(async () => {
+        await act(async () => {
+          fireEvent.keyDown(renameField()!, { key: 'Enter' });
+        });
+      });
+
+      test('THEN the sidebar closes on the new thread', () => {
+        expect(renameField()).not.toBeInTheDocument();
+        expect(menuButton()).toHaveAttribute('aria-expanded', 'false');
+      });
+    });
+
+    describe('WHEN the naming is cancelled with Escape', () => {
+      beforeEach(async () => {
+        await act(async () => {
+          fireEvent.keyDown(renameField()!, { key: 'Escape' });
+        });
+      });
+
+      test('THEN the sidebar stays open', () => {
+        expect(renameField()).not.toBeInTheDocument();
+        expect(menuButton()).toHaveAttribute('aria-expanded', 'true');
+      });
+    });
+
+    describe('WHEN the name field merely loses the focus', () => {
+      beforeEach(async () => {
+        await act(async () => {
+          fireEvent.blur(renameField()!);
+        });
+      });
+
+      test('THEN the sidebar stays open', () => {
+        expect(renameField()).not.toBeInTheDocument();
+        expect(menuButton()).toHaveAttribute('aria-expanded', 'true');
       });
     });
   });

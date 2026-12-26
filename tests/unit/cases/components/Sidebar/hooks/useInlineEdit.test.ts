@@ -39,6 +39,7 @@ describe('useInlineEdit', () => {
 
       test('THEN the rename fires and editing closes', () => {
         expect(onRename).toHaveBeenCalledExactlyOnceWith('1', 'Renamed');
+        expect(onAutoEditHandled).toHaveBeenCalledExactlyOnceWith(false);
         expect(editor.current.editingId).toBeNull();
       });
     });
@@ -74,8 +75,9 @@ describe('useInlineEdit', () => {
         act(() => editor.current.handleKeyDown({ key: 'Enter' } as ReactKeyboardEvent));
       });
 
-      test('THEN the edit commits', () => {
+      test('THEN the edit commits as confirmed', () => {
         expect(onRename).toHaveBeenCalledExactlyOnceWith('1', 'Alpha prime');
+        expect(onAutoEditHandled).toHaveBeenCalledExactlyOnceWith(true);
         expect(editor.current.editingId).toBeNull();
       });
     });
@@ -103,6 +105,7 @@ describe('useInlineEdit', () => {
       test('THEN the edit cancels without renaming', () => {
         expect(editor.current.editingId).toBeNull();
         expect(onRename).not.toHaveBeenCalled();
+        expect(onAutoEditHandled).toHaveBeenCalledExactlyOnceWith(false);
       });
     });
 

@@ -206,6 +206,8 @@
       "move": "Déplacer",
       "treeAriaLabel": "Navigation",
       "dragToReorder": "Glisser pour réorganiser",
+      "rowActions": "Actions : {name}",
+      "openMenu": "Ouvrir la navigation",
       "resolved": "Résolu",
       "itemsSelected": "{count, plural, one {élément sélectionné} other {éléments sélectionnés}}",
       "workspacesSelected": "{count, plural, one {espace sélectionné} other {espaces sélectionnés}}",
@@ -262,47 +264,58 @@
           },
           "pan": {
             "label": "Déplacer",
-            "description": "Maintenez et glissez pour déplacer la vue."
+            "description": "Maintenez et glissez pour déplacer la vue.",
+            "touchHint": "Faites glisser pour déplacer le canevas."
           },
           "zoomIn": {
             "label": "Zoomer",
-            "description": "Cliquez n'importe où pour zoomer sur ce point. Maintenez Shift pour dézoomer."
+            "description": "Cliquez n'importe où pour zoomer sur ce point. Maintenez Shift pour dézoomer.",
+            "touchHint": "Touchez l'endroit à agrandir."
           },
           "zoomOut": {
             "label": "Dézoomer",
-            "description": "Cliquez n'importe où pour dézoomer depuis ce point. Maintenez Shift pour zoomer."
+            "description": "Cliquez n'importe où pour dézoomer depuis ce point. Maintenez Shift pour zoomer.",
+            "touchHint": "Touchez l'endroit à réduire."
           },
           "addNode": {
             "label": "Ajouter un nœud",
-            "description": "Cliquez n'importe où sur le canevas pour ajouter un nouveau nœud."
+            "description": "Cliquez n'importe où sur le canevas pour ajouter un nouveau nœud.",
+            "touchHint": "Touchez l'endroit où placer le nœud."
           },
           "connect": {
             "label": "Connecter",
-            "description": "Cliquez sur deux nœuds pour les relier."
+            "description": "Cliquez sur deux nœuds pour les relier.",
+            "touchHint": "Touchez un nœud, puis l'autre."
           },
           "connectObjection": {
             "label": "Connecter comme objection",
-            "description": "Cliquez sur le nœud qui objecte, puis sur l'affirmation qu'il conteste. Si l'objection montre que l'affirmation est fausse, marquez l'affirmation invalide. Si l'objection est juste mais que l'affirmation tient toujours, répondez par votre propre objection."
+            "description": "Cliquez sur le nœud qui objecte, puis sur l'affirmation qu'il conteste. Si l'objection montre que l'affirmation est fausse, marquez l'affirmation invalide. Si l'objection est juste mais que l'affirmation tient toujours, répondez par votre propre objection.",
+            "touchHint": "Touchez l'objection, puis sa cible."
           },
           "delete": {
             "label": "Supprimer",
-            "description": "Cliquez sur un nœud ou une arête pour la supprimer."
+            "description": "Cliquez sur un nœud ou une arête pour la supprimer.",
+            "touchHint": "Touchez un nœud ou une arête."
           },
           "validPath": {
             "label": "Marquer valide",
-            "description": "Marquer les nœuds cliqués comme valides : l'affirmation tient."
+            "description": "Marquer les nœuds cliqués comme valides : l'affirmation tient.",
+            "touchHint": "Touchez les nœuds valides."
           },
           "invalidPath": {
             "label": "Marquer invalide",
-            "description": "Marquer les nœuds cliqués comme invalides : l'affirmation ne tient pas."
+            "description": "Marquer les nœuds cliqués comme invalides : l'affirmation ne tient pas.",
+            "touchHint": "Touchez les nœuds invalides."
           },
           "answer": {
             "label": "Réponse",
-            "description": "Marquer un nœud comme réponse finale de la discussion."
+            "description": "Marquer un nœud comme réponse finale de la discussion.",
+            "touchHint": "Touchez le nœud qui répond."
           },
           "crossReference": {
             "label": "Référence croisée",
-            "description": "Placez une référence vers un nœud d'un autre canevas."
+            "description": "Placez une référence vers un nœud d'un autre canevas.",
+            "touchHint": "Touchez l'endroit où placer la référence."
           },
           "undo": {
             "label": "Annuler",
@@ -413,6 +426,7 @@
       },
       "context": {
         "ariaLabel": "Actions du canevas",
+        "edit": "Modifier",
         "addNode": "Ajouter un nœud",
         "addReference": "Ajouter une référence",
         "deleteEdge": "Supprimer l'arête",
@@ -448,6 +462,17 @@
         "ariaLabel": "Raccourcis clavier",
         "closeAriaLabel": "Fermer",
         "activeBadge": "Actif"
+      },
+      "bar": {
+        "add": "Ajouter",
+        "tools": "Outils",
+        "more": "Plus",
+        "export": "Exporter",
+        "open": "Ouvrir",
+        "back": "Retour",
+        "secondNode": "Touchez maintenant le second nœud.",
+        "leaveTool": "Quitter l'outil",
+        "clearSelection": "Effacer la sélection"
       }
     },
     "onboarding": {
@@ -463,15 +488,15 @@
       "offerBody": "Construisez votre premier canevas étape par étape : un fil, une question, quelques nœuds et un verdict. Vous faites chaque étape vous-même, et vous pouvez quitter à tout moment.",
       "offerAccept": "Commencer la visite",
       "offerDecline": "Pas maintenant",
-      "offerLater": "Vous pourrez la lancer plus tard depuis le menu Aide, dans Visite et guides.",
+      "offerLater": "Vous pourrez la lancer plus tard depuis le menu au bout de la barre d'outils, dans Visite et guides.",
       "continueHint": {
         "afterTour": {
           "title": "Continuez à partir d'ici",
-          "body": "Les autres guides vous attendent dans Visite et guides, dans ce menu Aide. Choisissez-en un quand vous voulez."
+          "body": "Les autres guides vous attendent dans Visite et guides, dans ce menu. Choisissez-en un quand vous voulez."
         },
         "afterDecline": {
           "title": "La visite vous attend ici",
-          "body": "Ouvrez Visite et guides depuis ce menu Aide quand vous le souhaitez."
+          "body": "Ouvrez Visite et guides depuis ce menu quand vous le souhaitez."
         },
         "open": "Ouvrir les guides",
         "dismiss": "Compris"
@@ -495,8 +520,8 @@
       "celebrationBody": "Vous avez tout vu : construire un canevas, l'évaluer, relier des fils entre eux, et les paramètres qui vont avec. L'insigne Initié figure maintenant sur votre profil.",
       "celebrationClose": "Retour au travail",
       "emptyPlatformTitle": "Aucun fil ouvert",
-      "emptyPlatformBody": "Un fil contient une question et le canevas où vous la travaillez. Créez-en un nouveau ou choisissez-en un dans la liste à gauche.",
-      "emptyViewerBody": "Un fil contient une question et le canevas où on la travaille. Choisissez-en un dans la liste à gauche.",
+      "emptyPlatformBody": "Un fil contient une question et le canevas où vous la travaillez. Créez-en un nouveau ou choisissez-en un dans la barre latérale.",
+      "emptyViewerBody": "Un fil contient une question et le canevas où on la travaille. Choisissez-en un dans la barre latérale.",
       "emptyWorkspaceTitle": "Pas encore d'espace",
       "emptyWorkspaceBody": "Tout se trouve dans un espace de travail : les fils, les membres et les références. Créez le premier pour commencer.",
       "emptyPlatformAction": "faire la visite",
@@ -537,7 +562,7 @@
         },
         "baseQuestion": {
           "title": "Écrivez la question",
-          "body": "Le nœud de la question est déjà sur le canevas. Cliquez dessus, tapez la question à laquelle vous voulez vraiment répondre et appuyez sur Entrée."
+          "body": "Le nœud de la question est déjà sur le canevas. Cliquez dessus, tapez la question à laquelle vous voulez vraiment répondre, puis appuyez sur Entrée ou cliquez en dehors du nœud."
         },
         "baseArgue": {
           "title": "Comment un argument se construit",
@@ -549,7 +574,7 @@
         },
         "baseNodeText": {
           "title": "Écrivez l'affirmation",
-          "body": "Passez à l'outil Sélectionner (touche V), double-cliquez sur votre nouveau nœud, écrivez votre affirmation et appuyez sur Entrée."
+          "body": "Passez à l'outil Sélectionner (touche V), double-cliquez sur votre nouveau nœud et écrivez votre affirmation. Sur un écran tactile, maintenez le doigt sur le nœud et choisissez Modifier. Pour terminer, appuyez sur Entrée ou cliquez en dehors du nœud."
         },
         "baseConnect": {
           "title": "Reliez-le à la question",
@@ -605,7 +630,7 @@
         },
         "structureNest": {
           "title": "Placez-y un fil",
-          "body": "Créez un fil directement dans le dossier, ou glissez-y un fil existant."
+          "body": "Créez un fil directement dans le dossier, ou déplacez-y un fil existant : glissez-le par la poignée ou, sur un écran tactile, choisissez Déplacer vers un dossier dans le menu de la ligne."
         },
         "structureSearch": {
           "title": "Cherchez quand la liste grandit",
@@ -613,7 +638,7 @@
         },
         "structureMove": {
           "title": "Déplacez à tout moment",
-          "body": "Glissez les fils et les dossiers pour les réordonner ou les reclasser. Le canevas, les commentaires et les références restent tels quels."
+          "body": "Glissez les fils et les dossiers par la poignée à gauche de la ligne pour les réordonner ou les reclasser. Le canevas, les commentaires et les références restent tels quels."
         },
         "referencesWhat": {
           "title": "Ce qu'est une référence",
@@ -633,7 +658,7 @@
         },
         "referencesPick": {
           "title": "Choisissez le nœud à référencer",
-          "body": "Cherchez dans les autres canevas de cet espace et choisissez un nœud. Il arrive comme un nœud de référence en lecture seule ; pour le relier, tirez un lien depuis le bord d'un autre nœud jusqu'à lui."
+          "body": "Cherchez dans les autres canevas de cet espace et choisissez un nœud. Il arrive comme un nœud de référence en lecture seule ; pour le relier, prenez l'outil Connecter, choisissez un autre nœud, puis celui-ci."
         },
         "referencesBoundary": {
           "title": "Elle reste dans l'espace",
@@ -645,7 +670,7 @@
         },
         "commentsOpen": {
           "title": "Ouvrez les commentaires d'un nœud",
-          "body": "Utilisez le bouton de commentaire sur un nœud. Le panneau s'ouvre à côté."
+          "body": "Utilisez le bouton de commentaire sur un nœud. Les commentaires de ce nœud s'ouvrent aussitôt."
         },
         "commentsWrite": {
           "title": "Laissez un commentaire",
@@ -665,7 +690,7 @@
         },
         "workspacesSettings": {
           "title": "Ouvrez les paramètres de l'espace",
-          "body": "Survolez la ligne de l'espace et cliquez sur l'engrenage. Ces paramètres ne concernent que cet espace."
+          "body": "Survolez la ligne de l'espace et cliquez sur l'engrenage. Sur un écran tactile, ouvrez le menu de la ligne et choisissez les paramètres de l'espace. Ces paramètres ne concernent que cet espace."
         },
         "workspacesGeneral": {
           "title": "La section Général",
@@ -681,7 +706,7 @@
         },
         "membersOpen": {
           "title": "Ouvrez les paramètres de l'espace",
-          "body": "Ouvrez le sélecteur d'espaces, puis cliquez sur l'engrenage de la ligne. Les membres et les rôles sont là."
+          "body": "Ouvrez le sélecteur d'espaces, puis les paramètres depuis la ligne de l'espace. Les membres et les rôles sont là."
         },
         "membersSection": {
           "title": "Ouvrez la section Membres",
@@ -757,7 +782,7 @@
         },
         "exportMenu": {
           "title": "Ouvrez le menu d'export",
-          "body": "Le bouton d'export est en bas de la barre d'outils."
+          "body": "L'export se trouve à la fin des outils."
         },
         "exportFormat": {
           "title": "Choisissez un format",
@@ -773,11 +798,11 @@
         },
         "toolsSheet": {
           "title": "Ouvrez la fiche des raccourcis",
-          "body": "Le menu Aide est en bas de la barre d'outils, et Raccourcis clavier en est le premier élément."
+          "body": "Ouvrez le menu au bout de la barre d'outils et choisissez Raccourcis clavier."
         },
         "toolsSheetRead": {
           "title": "Une touche par outil",
-          "body": "Les mêmes cinq groupes que la barre d'outils : navigation, historique, construction, décider, liens. Chaque outil a une touche, et les touches continuent de fonctionner pendant que la fiche est ouverte."
+          "body": "Les mêmes cinq groupes que la barre d'outils : navigation, historique, construction, décider, liens. Avec un clavier, chaque outil a une touche, et les touches continuent de fonctionner pendant que la fiche est ouverte."
         },
         "toolsClose": {
           "title": "Fermez la fiche",
@@ -793,7 +818,7 @@
         },
         "toolsZoom": {
           "title": "Zoom",
-          "body": "Un clic zoome sur l'endroit cliqué, et Maj dézoome. Touches plus et moins."
+          "body": "Un clic zoome sur l'endroit cliqué, et Maj dézoome. Touches plus et moins. Sur un écran tactile, pincez ou écartez deux doigts."
         },
         "toolsUndo": {
           "title": "Annuler et rétablir",

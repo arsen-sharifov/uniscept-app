@@ -5,9 +5,9 @@ import { useState } from 'react';
 import type { IComment, ICommentEditDraft, ICommentReplyDraft, IRichTextDocument } from '@interfaces';
 
 import { useCanvasStore } from '@/lib/stores';
-import { stopPropagation } from '@/lib/utils';
 
 import { CommentsPanelContent } from './CommentsPanelContent';
+import { CommentsPanelFrame } from './CommentsPanelFrame';
 
 interface ICommentsPanelProps {
   nodeId: string;
@@ -24,14 +24,7 @@ export const CommentsPanel = ({ nodeId, comments }: ICommentsPanelProps) => {
   if (!isOpen) return null;
 
   return (
-    <div
-      role="presentation"
-      data-export-omit
-      onClick={stopPropagation}
-      onMouseDown={stopPropagation}
-      data-tour="canvasCommentsPanel"
-      className="nodrag nokey absolute top-0 left-full z-50 ml-3 flex w-72 flex-col overflow-hidden rounded-xl border border-[color:var(--border)] bg-[color:var(--surface)] font-grotesk text-[color:var(--text)] shadow-[var(--shadow-modal)]"
-    >
+    <CommentsPanelFrame>
       <CommentsPanelContent
         nodeId={nodeId}
         comments={comments}
@@ -43,6 +36,6 @@ export const CommentsPanel = ({ nodeId, comments }: ICommentsPanelProps) => {
         onReplyChange={setReply}
         onReplyDraftChange={(document) => setReply((previous) => previous && { ...previous, document })}
       />
-    </div>
+    </CommentsPanelFrame>
   );
 };

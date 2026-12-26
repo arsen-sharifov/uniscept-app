@@ -18,12 +18,14 @@ import {
   type ICanvasFitOptions,
   type ICanvasHistoryState,
   type ICanvasNodeData,
+  type ICanvasPanels,
   type ICanvasSnapshot,
   type IComment,
   type IPendingAnswerChange,
   type IReferenceNodeData,
   type IRichTextDocument,
   type TCanvasAuthors,
+  type TCanvasContextMenu,
   type TCanvasNode,
   type TCanvasOperation,
   type TEdgeKind,
@@ -55,15 +57,12 @@ import { canDeleteNode, canEditNode } from '@/lib/utils';
 
 import { usePermissionsStore } from './permissionsStore';
 
-interface ICanvasState extends ICanvasHistoryState {
+interface ICanvasState extends ICanvasHistoryState, ICanvasPanels {
   threadId: string | null;
   hydrated: boolean;
   authors: TCanvasAuthors;
   activeTool: ECanvasTool;
   pendingConnection: string | null;
-  referenceSearchPosition: XYPosition | null;
-  editingNodeId: string | null;
-  openCommentsNodeId: string | null;
   pendingAnswerChange: IPendingAnswerChange | null;
   middlePan: boolean;
   fitRequest: number;
@@ -75,6 +74,7 @@ interface ICanvasStore extends ICanvasState {
   clearCanvas: () => void;
   setActiveTool: (tool: ECanvasTool) => void;
   closeAllOverlays: () => void;
+  setContextMenu: (menu: TCanvasContextMenu | null) => void;
   setOpenCommentsNodeId: (id: string | null) => void;
   setMiddlePan: (active: boolean) => void;
   requestFit: (options?: ICanvasFitOptions) => void;
@@ -110,6 +110,7 @@ const CLEARED_OVERLAYS = {
   referenceSearchPosition: null,
   editingNodeId: null,
   openCommentsNodeId: null,
+  contextMenu: null,
   pendingAnswerChange: null,
 } as const;
 
@@ -287,6 +288,8 @@ export const useCanvasStore = create<ICanvasStore>()(
         },
 
         closeAllOverlays: () => set({ ...CLEARED_OVERLAYS }),
+
+        setContextMenu: (menu) => set({ contextMenu: menu }),
 
         setEditingNodeId: (id) =>
           set(id === null ? { editingNodeId: null } : { editingNodeId: id, openCommentsNodeId: null }),

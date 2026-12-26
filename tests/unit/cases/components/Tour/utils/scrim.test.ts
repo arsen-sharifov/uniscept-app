@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 
 import { SPOTLIGHT_PADDING } from '@constants';
-import { SCRIM_ANCHOR_RECT } from '@mocks/geometry';
+import { FULL_HEIGHT_ANCHOR_RECT, FULL_WIDTH_ANCHOR_RECT, SCRIM_ANCHOR_RECT } from '@mocks/geometry';
 import { buildScrimPath, inflate, mergeHoles } from '@/components/Tour/utils';
 
 describe('inflate', () => {
@@ -14,6 +14,15 @@ describe('inflate', () => {
           width: 60 + SPOTLIGHT_PADDING * 2,
           height: 40 + SPOTLIGHT_PADDING * 2,
         });
+      });
+    });
+  });
+
+  describe('GIVEN an anchor that runs from one edge of the screen to the other', () => {
+    describe('WHEN it is inflated for the spotlight', () => {
+      test('THEN it keeps its own bounds and stays off the bars around it', () => {
+        expect(inflate(FULL_WIDTH_ANCHOR_RECT)).toEqual(FULL_WIDTH_ANCHOR_RECT);
+        expect(inflate(FULL_HEIGHT_ANCHOR_RECT)).toEqual(FULL_HEIGHT_ANCHOR_RECT);
       });
     });
   });

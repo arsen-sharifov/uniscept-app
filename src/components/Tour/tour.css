@@ -9,6 +9,22 @@
   pointer-events: auto !important;
 }
 
+body:has([data-tour-scrim]) > [data-canvas-menu] {
+  z-index: 75;
+}
+
+@variant compact {
+  :root:has([data-tour-side='top']) [data-toaster] {
+    top: auto;
+    bottom: calc(max(var(--edge-bottom), var(--toolbar-inset-bottom)) + 0.75rem);
+  }
+
+  :root:has([data-tour-card]) [data-toaster] > :nth-child(n + 2),
+  :root:has([data-tour-collapsed='true']) [data-toaster] > [role='status'] {
+    display: none;
+  }
+}
+
 @keyframes spotlight-nudge {
   0% {
     stroke-width: 2;

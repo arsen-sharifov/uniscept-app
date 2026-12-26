@@ -33,7 +33,7 @@ export const ErrorFallback = ({ onReset }: IErrorFallbackProps) => {
         <button
           type="button"
           onClick={onReset ?? (() => window.location.assign(new URL('/platform', window.location.origin)))}
-          className="mt-1 cursor-pointer rounded-lg bg-[color:var(--accent)] px-4 py-1.5 font-grotesk text-[13px] font-medium text-[color:var(--on-accent)] shadow-[0_10px_28px_-12px_var(--accent-glow)] transition-[background-color,translate] duration-200 ease-out hover:bg-[color:var(--accent-strong)] focus-visible:ring-2 focus-visible:ring-[color:var(--ring-focus)] focus-visible:outline-none active:translate-y-px motion-reduce:transition-none"
+          className="mt-1 cursor-pointer rounded-lg bg-[color:var(--accent)] px-4 py-1.5 font-grotesk text-[13px] font-medium text-[color:var(--on-accent)] shadow-[0_10px_28px_-12px_var(--accent-glow)] transition-[background-color,translate] duration-200 ease-out hover:bg-[color:var(--accent-strong)] focus-visible:ring-2 focus-visible:ring-[color:var(--ring-focus)] focus-visible:outline-none active:translate-y-px motion-reduce:transition-none pointer-coarse:min-h-11"
         >
           {onReset ? t.common.errorPages.retry : t.common.errorPages.backHome}
         </button>

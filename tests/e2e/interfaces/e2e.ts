@@ -1,4 +1,4 @@
-import type { ISize, TNodeStatus, TTranslations } from '@interfaces';
+import type { IScreenPoint, ISize, TNodeStatus, TTranslations } from '@interfaces';
 
 export type TE2ERoleKey = 'owner' | 'member' | 'viewer';
 
@@ -72,4 +72,16 @@ export interface IE2ETranslation {
 export interface IE2EScreenSize {
   name: string;
   viewport: ISize;
+}
+
+export interface IE2EPublicPage {
+  name: string;
+  path: string;
+  readHeading: (copy: TTranslations) => string;
+  readStep?: (copy: TTranslations) => { button: string; field: string };
+}
+
+export interface IE2EFingerPath {
+  from: IScreenPoint;
+  to: IScreenPoint;
 }

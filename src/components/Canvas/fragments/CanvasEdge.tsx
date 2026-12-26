@@ -52,6 +52,7 @@ export const CanvasEdge = ({
       data-ending={ending}
       data-bidirectional={bidirectional || undefined}
       data-parallel={isParallel || undefined}
+      data-crowded={interactionWidth !== undefined || undefined}
     >
       <BaseEdge
         id={id}

@@ -5,7 +5,7 @@ import { useRef } from 'react';
 import { useTranslations } from '@/i18n';
 
 import { BuildersSection } from './BuildersSection';
-import { Footer, Header, HeroEdgeMarkers, LandingWorld, SectionRail } from './components';
+import { Footer, Header, HeroEdgeMarkers, LandingWorld, ScreenProgress, SectionRail } from './components';
 import { LANDING_SCREEN_SELECTOR } from './consts';
 import { CTASection } from './CTASection';
 import { Hero } from './Hero';
@@ -32,13 +32,14 @@ export const Landing = () => {
   return (
     <LandingWorld
       ref={containerRef}
-      className="h-svh scroll-pt-(--landing-header-height) overflow-y-auto scroll-smooth motion-reduce:scroll-auto"
+      className="landing-pages h-svh scroll-pt-(--landing-header-height) overflow-y-auto scroll-smooth motion-reduce:scroll-auto"
     >
       <div aria-hidden className="landing-grain pointer-events-none fixed inset-0 noise-texture" />
       <HeroEdgeMarkers />
 
       <Header />
       <SectionRail labels={screenLabels} activeIndex={activeIndex} onSelect={selectScreen} />
+      <ScreenProgress labels={screenLabels} activeIndex={activeIndex} />
       <Hero />
       <ProblemSection />
       <ProductSection />

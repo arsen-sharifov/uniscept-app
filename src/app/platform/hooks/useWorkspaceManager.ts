@@ -45,6 +45,7 @@ import { awardBadge } from '@/lib/badges';
 import { event } from '@/lib/events';
 import { usePermissionsStore } from '@/lib/stores';
 import { createClient } from '@/lib/supabase';
+import { leaveActiveField } from '@/lib/utils';
 
 import { useThreadResolutionSync } from './useThreadResolutionSync';
 import { useWorkspaceAccess } from './useWorkspaceAccess';
@@ -171,6 +172,8 @@ export const useWorkspaceManager = () => {
 
   const handleWorkspaceSelect = useCallback(
     async (id: string) => {
+      leaveActiveField();
+
       if (id === activeWorkspaceId) {
         await loadWorkspaceContent(id).catch((error: unknown) => {
           event.error(error, { title: t.common.errorTitles.loadFailed, context: 'sidebar.selectWorkspace' });
@@ -210,6 +213,8 @@ export const useWorkspaceManager = () => {
   );
 
   const handleCreateWorkspace = useCallback(async () => {
+    leaveActiveField();
+
     const created = await createWorkspace(t.platform.sidebar.defaultNames.workspace).catch((error: unknown) => {
       event.error(error, { title: t.common.errorTitles.createFailed, context: 'sidebar.createWorkspace' });
 
@@ -370,6 +375,8 @@ export const useWorkspaceManager = () => {
       if (!activeWorkspaceId) return null;
       if (!usePermissionsStore.getState().canManageStructure) return null;
 
+      leaveActiveField();
+
       const thread = await createThread(
         activeWorkspaceId,
         folderId,
@@ -408,6 +415,7 @@ export const useWorkspaceManager = () => {
     if (!activeWorkspaceId) return;
     if (!usePermissionsStore.getState().canManageStructure) return;
 
+    leaveActiveField();
     const folder = await createFolder(activeWorkspaceId, undefined, t.platform.sidebar.defaultNames.folder).catch(
       (error: unknown) => {
         event.error(error, { title: t.common.errorTitles.createFailed, context: 'sidebar.createFolder' });
@@ -634,6 +642,7 @@ export const useWorkspaceManager = () => {
     (id: string) => {
       const item = findInTree(navItems, id);
       if (item?.type === 'thread' && activeWorkspaceId) {
+        leaveActiveField();
         router.push(`/platform/${activeWorkspaceId}/${id}`);
       }
     },

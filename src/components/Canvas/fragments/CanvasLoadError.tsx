@@ -25,7 +25,7 @@ export const CanvasLoadError = ({ onRetry }: ICanvasLoadErrorProps) => {
         <button
           type="button"
           onClick={onRetry}
-          className="mt-1 inline-flex items-center gap-1.5 rounded-full bg-[color:var(--status-warning-soft)] px-3 py-1 font-mono-ui text-[10.5px] tracking-[0.04em] text-[color:var(--status-warning)] lowercase transition-colors duration-150 hover:bg-[color:var(--status-warning-border)] focus-visible:ring-2 focus-visible:ring-[color:var(--ring-focus)] focus-visible:outline-none motion-reduce:transition-none"
+          className="touch-target mt-1 inline-flex items-center gap-1.5 rounded-full bg-[color:var(--status-warning-soft)] px-3 py-1 font-mono-ui text-[10.5px] tracking-[0.04em] text-[color:var(--status-warning)] lowercase transition-colors duration-150 hover:bg-[color:var(--status-warning-border)] focus-visible:ring-2 focus-visible:ring-[color:var(--ring-focus)] focus-visible:outline-none motion-reduce:transition-none"
         >
           {t.platform.canvas.loadError.retry}
         </button>

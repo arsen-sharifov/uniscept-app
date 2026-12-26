@@ -6,7 +6,7 @@ const NotFound = async () => {
   const t = await getTranslations();
 
   return (
-    <div className="flex min-h-dvh items-center justify-center bg-[color:var(--app-bg)] px-6">
+    <div className="flex min-h-dvh items-center justify-center bg-[color:var(--app-bg)] px-6 pt-[max(1.5rem,var(--safe-top))] pb-[max(1.5rem,var(--safe-bottom))]">
       <div className="app-panel relative flex w-full max-w-sm flex-col items-center gap-2 overflow-hidden rounded-xl border border-[color:var(--border)] px-6 py-7 text-center">
         <span
           aria-hidden
@@ -25,7 +25,7 @@ const NotFound = async () => {
 
         <Link
           href="/platform"
-          className="mt-2 rounded-lg bg-[color:var(--accent)] px-4 py-2 font-grotesk text-sm font-medium text-[color:var(--on-accent)] shadow-[0_10px_28px_-12px_var(--accent-glow)] transition-[background-color,translate] duration-200 ease-out hover:bg-[color:var(--accent-strong)] focus-visible:ring-2 focus-visible:ring-[color:var(--ring-focus)] focus-visible:outline-none active:translate-y-px motion-reduce:transition-none"
+          className="mt-2 rounded-lg bg-[color:var(--accent)] px-4 py-2 font-grotesk text-sm font-medium text-[color:var(--on-accent)] shadow-[0_10px_28px_-12px_var(--accent-glow)] transition-[background-color,translate] duration-200 ease-out hover:bg-[color:var(--accent-strong)] focus-visible:ring-2 focus-visible:ring-[color:var(--ring-focus)] focus-visible:outline-none active:translate-y-px motion-reduce:transition-none pointer-coarse:inline-flex pointer-coarse:min-h-11 pointer-coarse:items-center"
         >
           {t.common.errorPages.backHome}
         </Link>

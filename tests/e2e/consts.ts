@@ -5,7 +5,7 @@ import pt from '@/locales/pt.json';
 import ro from '@/locales/ro.json';
 import uk from '@/locales/uk.json';
 
-import type { IE2ENodeSeed, IE2EScreenSize, IE2ETranslation } from './interfaces';
+import type { IE2ENodeSeed, IE2EPublicPage, IE2EScreenSize, IE2ETranslation } from './interfaces';
 
 export const COPY = en;
 
@@ -60,9 +60,19 @@ export const PANE_SELECTOR = '.react-flow__pane';
 
 export const VIEWPORT_SELECTOR = '.react-flow__viewport';
 
+export const SELECTED_NODE_SELECTOR = `${NODE_SELECTOR}.selected`;
+
+export const COMMENTS_PANEL_SELECTOR = '[data-tour="canvasCommentsPanel"]';
+
 export const LANDING_WORLD_SELECTOR = '.landing-world';
 
+export const LANDING_READY_SELECTOR = '.landing-world[data-world-ready]';
+
 export const TOUR_CARD_SELECTOR = '[data-tour-card]';
+
+export const SETTINGS_SECTIONS_SELECTOR = '[data-tour="settingsNav"]';
+
+export const TOUR_CARD_PARTS_SELECTOR = `${TOUR_CARD_SELECTOR} > *`;
 
 export const SAVE_STATE_SELECTOR = '[data-canvas-save]';
 
@@ -151,6 +161,135 @@ export const TRANSLATIONS: readonly IE2ETranslation[] = [
   { name: 'Portuguese', locale: 'pt-PT', copy: pt },
 ];
 
+export const LOCALIZED_TRANSLATIONS: readonly IE2ETranslation[] = TRANSLATIONS.filter(({ copy }) => copy !== en);
+
+export const PHONE_SCREEN = { width: 360, height: 640 };
+
+export const BROWSER_PHONE_SCREEN = { width: 390, height: 664 };
+
+export const LANDSCAPE_PHONE_SCREEN = { width: 640, height: 360 };
+
+const UPRIGHT_PHONE: IE2EScreenSize = { name: 'a phone held upright', viewport: PHONE_SCREEN };
+
+const LANDSCAPE_PHONE: IE2EScreenSize = { name: 'a phone on its side', viewport: LANDSCAPE_PHONE_SCREEN };
+
+const UPRIGHT_TABLET: IE2EScreenSize = { name: 'a tablet held upright', viewport: { width: 744, height: 1133 } };
+
+const LANDSCAPE_TABLET: IE2EScreenSize = { name: 'a tablet on its side', viewport: { width: 1024, height: 768 } };
+
+const SMALL_TABLET: IE2EScreenSize = { name: 'a small tablet held upright', viewport: { width: 600, height: 960 } };
+
+export const PHONE_SCREENS: readonly IE2EScreenSize[] = [UPRIGHT_PHONE, LANDSCAPE_PHONE];
+
+export const BAR_SCREENS: readonly IE2EScreenSize[] = [...PHONE_SCREENS, SMALL_TABLET];
+
+export const TABLET_SCREENS: readonly IE2EScreenSize[] = [UPRIGHT_TABLET, LANDSCAPE_TABLET];
+
+export const MOBILE_SCREENS: readonly IE2EScreenSize[] = [...PHONE_SCREENS, ...TABLET_SCREENS];
+
+export const UPRIGHT_SCREENS: readonly IE2EScreenSize[] = [UPRIGHT_PHONE, UPRIGHT_TABLET];
+
+export const PUBLIC_PAGES: readonly IE2EPublicPage[] = [
+  { name: 'landing page', path: '/', readHeading: (copy) => copy.landing.hero.title },
+  { name: 'sign-in page', path: '/login', readHeading: (copy) => copy.auth.signIn.heading },
+  { name: 'sign-up page', path: '/signup', readHeading: (copy) => copy.auth.signUp.planStep.heading },
+  {
+    name: 'forgotten password page',
+    path: '/forgot-password',
+    readHeading: (copy) => copy.auth.forgotPassword.heading,
+  },
+  { name: 'invitation page', path: '/join?token_hash=preview', readHeading: (copy) => copy.auth.join.heading },
+  {
+    name: 'confirmed account page',
+    path: '/auth/confirmed',
+    readHeading: (copy) => copy.auth.confirmed.heading,
+  },
+  {
+    name: 'account step of the sign-up',
+    path: '/signup',
+    readHeading: (copy) => copy.auth.signUp.planStep.heading,
+    readStep: ({ auth: { signUp } }) => ({
+      button: signUp.planStep.continue,
+      field: signUp.accountStep.inviteCode,
+    }),
+  },
+];
+
+export const IPHONE_TAG = '@iphone';
+
+export const FIELD_SETTLE_TIMEOUT_MS = 500;
+
+export const TAP_TARGET_SELECTOR =
+  'a[href], button, input, select, textarea, [role="button"], [role="menuitem"], [role="switch"], [role="treeitem"]';
+
+export const MIN_TAP_TARGET_PX = 44;
+
+export const TAP_TARGET_TOLERANCE_PX = 0.5;
+
+export const TEXT_FIELD_SELECTOR = 'input, textarea, [contenteditable="true"]';
+
+export const HIDDEN_HINT_STYLE = '[data-placeholder]::before { visibility: hidden; }';
+
+export const MIN_TOUCH_FONT_SIZE_PX = 16;
+
+export const TOUCH_MOVE_STEPS = 12;
+
+export const FINGER_STOP_MS = 100;
+
+export const LANDING_SWIPE = { from: { x: 180, y: 560 }, to: { x: 180, y: 180 } };
+
+export const LANDING_WHEEL_STEP_PX = 120;
+
+export const LANDING_SCREEN_SELECTOR = '.landing-screen';
+
+export const FINGER_TRAVEL_PX = 90;
+
+export const PINCH_START_GAP_PX = 60;
+
+export const PINCH_END_GAP_PX = 220;
+
+export const FINGER_REST_MS = 650;
+
+export const HALF_ZOOM = 50;
+
+export const EMPTY_CANVAS_EDGE = { x: 0.04, y: 0.5 };
+
+export const EMPTY_CANVAS_UNDER_QUESTION = { x: 0.3, y: 0.66 };
+
+export const EMPTY_CANVAS_BOTTOM = { x: 0.5, y: 0.85 };
+
+export const MOBILE_QUESTION = 'Why do people leave?';
+
+export const MOBILE_LOW_CANVAS_POINT = { x: 200, y: 500 };
+
+export const TOOL_SHEET_ITEMS = 15;
+
+export const TOOL_SHEET_GAP_PX = 24;
+
+export const EVEN_BAR_SPREAD = 0.9;
+
+export const PHONE_BAR_LABELS: readonly string[] = [
+  COPY.platform.canvas.tools.items.undo.label,
+  COPY.platform.canvas.tools.items.redo.label,
+  COPY.platform.canvas.tools.items.addNode.label,
+  COPY.platform.canvas.tools.items.connect.label,
+  COPY.platform.canvas.bar.tools,
+];
+
+export const PHONE_HEADER_HEIGHT_PX = 48;
+
+export const LONG_THREAD_NAME = 'Why do customers leave after the first month of the trial';
+
+export const MOBILE_CAUSE: IE2ENodeSeed = { label: 'Slow first run', x: 460, y: 300 };
+
+export const MOBILE_EFFECT: IE2ENodeSeed = { label: 'Nobody comes back', x: 500, y: 440 };
+
+export const MOBILE_TALL_NODE: IE2ENodeSeed = {
+  label: Array.from({ length: 14 }, (_, index) => `Reason ${index + 1}`).join('\n'),
+  x: 460,
+  y: 300,
+};
+
 export const SETTINGS_SECTION_KEYS: readonly (keyof typeof en.platform.settings.sections)[] = [
   'profile',
   'security',
@@ -160,6 +299,16 @@ export const SETTINGS_SECTION_KEYS: readonly (keyof typeof en.platform.settings.
   'plan',
 ];
 
+export const DENSE_SETTINGS_SECTION_KEYS: typeof SETTINGS_SECTION_KEYS = ['profile'];
+
+const WORKSPACE_SETTINGS_SECTION_KEYS: readonly (keyof typeof en.platform.workspaceSettings.sections)[] = [
+  'general',
+  'members',
+  'roles',
+];
+
+export const DENSE_WORKSPACE_SETTINGS_SECTION_KEYS: typeof WORKSPACE_SETTINGS_SECTION_KEYS = ['members'];
+
 export const VALID_CLAIM: IE2ENodeSeed = {
   label: 'Fewer meetings leave more focus time',
   x: 420,
@@ -168,3 +317,12 @@ export const VALID_CLAIM: IE2ENodeSeed = {
 };
 
 export const OPEN_CLAIM: IE2ENodeSeed = { label: 'Customer support needs cover on all five days', x: 760, y: 320 };
+
+export const SETTINGS_SCREENS = [
+  { ...UPRIGHT_PHONE, sections: SETTINGS_SECTION_KEYS, workspaceSections: WORKSPACE_SETTINGS_SECTION_KEYS },
+  {
+    ...LANDSCAPE_PHONE,
+    sections: DENSE_SETTINGS_SECTION_KEYS,
+    workspaceSections: DENSE_WORKSPACE_SETTINGS_SECTION_KEYS,
+  },
+];

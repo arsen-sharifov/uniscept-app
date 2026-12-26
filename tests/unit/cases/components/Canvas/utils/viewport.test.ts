@@ -1,9 +1,15 @@
 import { describe, expect, test } from 'vitest';
 
 import { bareNode, measuredNode } from '@mocks/canvas';
-import { MENU, RECENTERED_VIEWPORT, REMEMBERED_VIEWPORT, RESIZED_VIEW, VIEW } from '@mocks/geometry';
-import { OVERLAY_VIEWPORT_MARGIN } from '@/components/Canvas/consts';
-import { clampToViewport, hasNodeOutsideView, keepViewportCenter } from '@/components/Canvas/utils';
+import { RECENTERED_VIEWPORT, REMEMBERED_VIEWPORT, RESIZED_VIEW, VIEW } from '@mocks/geometry';
+import { TOUCH_SCALE_MAX, TOUCH_SCALE_MIN } from '@/components/Canvas/consts';
+import {
+  hasNodeOutsideView,
+  isCanvasResized,
+  keepViewportCenter,
+  shiftViewport,
+  toTouchScale,
+} from '@/components/Canvas/utils';
 
 describe('hasNodeOutsideView', () => {
   describe('GIVEN nodes inside the visible area at the default viewport', () => {
@@ -56,44 +62,27 @@ describe('hasNodeOutsideView', () => {
   });
 });
 
-describe('clampToViewport', () => {
-  describe('GIVEN an overlay that fits where it was opened', () => {
-    describe('WHEN it is clamped', () => {
-      test('THEN it keeps its position', () => {
-        expect(clampToViewport({ x: 100, y: 80 }, MENU, VIEW)).toEqual({ x: 100, y: 80 });
-      });
-    });
-  });
-
-  describe('GIVEN an overlay opened next to the right and bottom edges', () => {
-    describe('WHEN it is clamped', () => {
-      test('THEN it moves back inside with the edge margin', () => {
-        expect(clampToViewport({ x: 790, y: 590 }, MENU, VIEW)).toEqual({
-          x: VIEW.width - MENU.width - OVERLAY_VIEWPORT_MARGIN,
-          y: VIEW.height - MENU.height - OVERLAY_VIEWPORT_MARGIN,
+describe('shiftViewport', () => {
+  describe('GIVEN a panned and zoomed view', () => {
+    describe('WHEN it is shifted', () => {
+      test('THEN only its place changes', () => {
+        expect(shiftViewport(REMEMBERED_VIEWPORT, { x: -20, y: 40 })).toEqual({
+          x: REMEMBERED_VIEWPORT.x - 20,
+          y: REMEMBERED_VIEWPORT.y + 40,
+          zoom: REMEMBERED_VIEWPORT.zoom,
         });
       });
     });
   });
+});
 
-  describe('GIVEN an overlay opened past the left and top edges', () => {
-    describe('WHEN it is clamped', () => {
-      test('THEN it keeps the edge margin', () => {
-        expect(clampToViewport({ x: -20, y: 2 }, MENU, VIEW)).toEqual({
-          x: OVERLAY_VIEWPORT_MARGIN,
-          y: OVERLAY_VIEWPORT_MARGIN,
-        });
-      });
-    });
-  });
-
-  describe('GIVEN an overlay larger than the window', () => {
-    describe('WHEN it is clamped', () => {
-      test('THEN it starts at the edge margin so its start stays visible', () => {
-        expect(clampToViewport({ x: 300, y: 300 }, { width: 1000, height: 900 }, VIEW)).toEqual({
-          x: OVERLAY_VIEWPORT_MARGIN,
-          y: OVERLAY_VIEWPORT_MARGIN,
-        });
+describe('isCanvasResized', () => {
+  describe('GIVEN a measured canvas', () => {
+    describe('WHEN its size is compared', () => {
+      test('THEN only another measured size counts', () => {
+        expect(isCanvasResized(VIEW, RESIZED_VIEW)).toBe(true);
+        expect(isCanvasResized(VIEW, { ...VIEW })).toBe(false);
+        expect(isCanvasResized(VIEW, { width: 0, height: 0 })).toBe(false);
       });
     });
   });
@@ -116,6 +105,20 @@ describe('keepViewportCenter', () => {
     describe('WHEN the canvas keeps its size', () => {
       test('THEN the view does not move', () => {
         expect(keepViewportCenter(REMEMBERED_VIEWPORT, VIEW, VIEW)).toEqual(REMEMBERED_VIEWPORT);
+      });
+    });
+  });
+});
+
+describe('toTouchScale', () => {
+  describe('GIVEN a canvas at different zoom levels', () => {
+    describe('WHEN the scale for touch targets is read', () => {
+      test('THEN it grows as the canvas shrinks, in steps and within its limits', () => {
+        expect(toTouchScale(1)).toBe(1);
+        expect(toTouchScale(0.8)).toBe(1.25);
+        expect(toTouchScale(0.79)).toBe(1.25);
+        expect(toTouchScale(0.1)).toBe(TOUCH_SCALE_MAX);
+        expect(toTouchScale(4)).toBe(TOUCH_SCALE_MIN);
       });
     });
   });

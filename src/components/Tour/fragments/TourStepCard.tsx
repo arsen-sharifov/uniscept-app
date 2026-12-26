@@ -4,8 +4,8 @@ import { clsx } from 'clsx';
 import { X } from 'lucide-react';
 import { type ReactNode, useRef } from 'react';
 
-import type { IAnchorRect, ITourStep } from '@interfaces';
-import { TOUR_CARD_VIEWPORT_SHARE_VW, TOUR_CARD_WIDTH } from '@constants';
+import type { IAnchorRect, ITourStep, TTourPlacement } from '@interfaces';
+
 import { Mascot } from '@/components/Mascot';
 import { useTranslations } from '@/i18n';
 
@@ -15,6 +15,7 @@ import { useCardPosition } from '../hooks';
 
 interface ITourStepCardProps {
   step: ITourStep;
+  placement?: TTourPlacement;
   rect?: IAnchorRect | null;
   lost?: boolean;
   settling?: boolean;
@@ -30,6 +31,7 @@ interface ITourStepCardProps {
 
 export const TourStepCard = ({
   step,
+  placement = step.placement,
   rect = null,
   lost = false,
   settling = false,
@@ -45,7 +47,7 @@ export const TourStepCard = ({
   const t = useTranslations();
   const title = blocked ? t.platform.onboarding.blockedTitle : t.platform.onboarding.steps[step.copyKey].title;
   const cardRef = useRef<HTMLDialogElement>(null);
-  const { top, left, measured } = useCardPosition(cardRef, rect, blocked ? 'bottom' : step.placement);
+  const { top, left, side, isKeyboardOpen, measured } = useCardPosition(cardRef, rect, blocked ? 'bottom' : placement);
 
   const readStatus = () => {
     if (blocked) return { label: t.platform.onboarding.blockedStatus, tone: 'var(--status-warning)' };
@@ -65,6 +67,8 @@ export const TourStepCard = ({
       open
       ref={cardRef}
       data-tour-card
+      data-tour-side={side}
+      data-tour-collapsed={isKeyboardOpen}
       aria-label={title}
       style={{ top, left, visibility: measured && !settling ? undefined : 'hidden' }}
       className={clsx(
@@ -79,16 +83,13 @@ export const TourStepCard = ({
         className={clsx('-mb-2', mirrored && '-scale-x-100')}
       />
 
-      <div
-        className="app-panel relative max-h-[calc(100dvh-1.5rem)] overflow-y-auto rounded-2xl border border-[color:var(--border)] px-4 py-4 shadow-[var(--shadow-modal)]"
-        style={{ width: `min(${TOUR_CARD_WIDTH}px, ${TOUR_CARD_VIEWPORT_SHARE_VW}vw)` }}
-      >
+      <div className="app-panel relative max-h-[calc(var(--usable-height)-1.5rem)] w-[min(332px,42vw)] overflow-y-auto rounded-2xl border border-[color:var(--border)] px-4 py-4 shadow-[var(--shadow-modal)] compact:w-[min(332px,calc(100vw-5.75rem-var(--safe-left)-var(--safe-right)))]">
         <button
           type="button"
           onClick={onQuit}
           aria-label={t.platform.onboarding.quit}
           title={t.platform.onboarding.quit}
-          className="absolute top-3 right-3 cursor-pointer rounded-lg p-1 text-[color:var(--text-subtle)] transition-colors duration-200 ease-out hover:bg-[color:var(--surface-overlay)] hover:text-[color:var(--text-strong)] focus-visible:ring-2 focus-visible:ring-[color:var(--ring-focus)] focus-visible:outline-none motion-reduce:transition-none"
+          className="touch-target absolute top-3 right-3 cursor-pointer rounded-lg p-1 text-[color:var(--text-subtle)] transition-colors duration-200 ease-out hover:bg-[color:var(--surface-overlay)] hover:text-[color:var(--text-strong)] focus-visible:ring-2 focus-visible:ring-[color:var(--ring-focus)] focus-visible:outline-none motion-reduce:transition-none"
         >
           <X className="h-4 w-4" />
         </button>
@@ -111,40 +112,42 @@ export const TourStepCard = ({
           {title}
         </h3>
 
-        <p className="mt-1.5 font-grotesk text-[13.5px] leading-relaxed text-pretty text-[color:var(--text-muted)]">
-          {blocked ? t.platform.onboarding.blockedBody : t.platform.onboarding.steps[step.copyKey].body}
-        </p>
+        <div hidden={isKeyboardOpen}>
+          <p className="mt-1.5 font-grotesk text-[13.5px] leading-relaxed text-pretty text-[color:var(--text-muted)]">
+            {blocked ? t.platform.onboarding.blockedBody : t.platform.onboarding.steps[step.copyKey].body}
+          </p>
 
-        <div className="mt-4 h-[3px] overflow-hidden rounded-full bg-[color:var(--border-strong)]">
-          <span
-            aria-hidden
-            style={{ width: `${((index + 1) / total) * 100}%` }}
-            className="block h-full rounded-full bg-[color:var(--accent)] transition-[width] duration-300 ease-out motion-reduce:transition-none"
-          />
-        </div>
-
-        <div className="mt-2.5 flex items-center gap-2">
-          {showStatus && (
+          <div className="mt-4 h-[3px] overflow-hidden rounded-full bg-[color:var(--border-strong)]">
             <span
-              style={{ color: status.tone }}
-              className="inline-flex min-w-0 items-center gap-1.5 rounded-lg bg-[color:var(--surface-overlay)] px-2 py-1 font-mono-ui text-[10.5px] tracking-[0.06em] lowercase"
-            >
+              aria-hidden
+              style={{ width: `${((index + 1) / total) * 100}%` }}
+              className="block h-full rounded-full bg-[color:var(--accent)] transition-[width] duration-300 ease-out motion-reduce:transition-none"
+            />
+          </div>
+
+          <div className="mt-2.5 flex items-center gap-2">
+            {showStatus && (
               <span
-                aria-hidden
-                style={{ backgroundColor: status.tone }}
-                className="h-1.5 w-1.5 shrink-0 rounded-full"
-              />
-              <span className="truncate">{status.label}</span>
-            </span>
-          )}
+                style={{ color: status.tone }}
+                className="inline-flex min-w-0 items-center gap-1.5 rounded-lg bg-[color:var(--surface-overlay)] px-2 py-1 font-mono-ui text-[10.5px] tracking-[0.06em] lowercase"
+              >
+                <span
+                  aria-hidden
+                  style={{ backgroundColor: status.tone }}
+                  className="h-1.5 w-1.5 shrink-0 rounded-full"
+                />
+                <span className="truncate">{status.label}</span>
+              </span>
+            )}
 
-          {actions}
+            {actions}
 
-          {!actions && onNext && !blocked && (
-            <TourButton variant="primary" onClick={onNext} disabled={busy} className="ml-auto shrink-0">
-              {t.platform.onboarding.stepNext}
-            </TourButton>
-          )}
+            {!actions && onNext && !blocked && (
+              <TourButton variant="primary" onClick={onNext} disabled={busy} className="ml-auto shrink-0">
+                {t.platform.onboarding.stepNext}
+              </TourButton>
+            )}
+          </div>
         </div>
       </div>
     </dialog>

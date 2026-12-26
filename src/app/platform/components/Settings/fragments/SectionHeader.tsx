@@ -12,7 +12,7 @@ export const SectionHeader = ({ title, caption, description, danger = false, cla
   <header className={className}>
     <div
       className={clsx(
-        'flex items-baseline justify-between font-mono-ui text-[10px] tracking-[0.14em] uppercase',
+        'flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 font-mono-ui text-[10px] tracking-[0.14em] uppercase',
         danger ? 'text-[color:var(--status-error)]' : 'text-[color:var(--text-label)]',
       )}
     >

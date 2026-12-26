@@ -7,6 +7,7 @@ import type {
   ITourPermissions,
   ITourSnapshot,
   ITourStep,
+  TCanvasNode,
   TNavItem,
   TTourAnchor,
   TTourSignal,
@@ -15,8 +16,8 @@ import type {
 import { ECanvasTool } from '@/components/tools';
 import { EXAMPLE_GUIDE_ID, findGuide, GUIDES, joinAnchors } from '@/lib/onboarding';
 
-import { domRect } from './browser';
-import { canvasNode } from './canvas';
+import { domRect, elementAt } from './browser';
+import { canvasNode, questionNode } from './canvas';
 import { GEOMETRY_ANCHOR_RECT } from './geometry';
 
 export const FULL_TOUR_ACCESS: ITourPermissions = {
@@ -77,6 +78,9 @@ export const EXAMPLE_SIDEBAR_CARD_RECT: IAnchorRect = { top: 420, left: 12, widt
 export const EXAMPLE_TALL_CONTENT: ISize = { width: 600, height: 600 };
 export const EXAMPLE_FLAT_CONTENT: ISize = { width: 1600, height: 120 };
 export const EXAMPLE_MARGINS = { top: 36, right: 28, bottom: 36, left: 28 };
+export const PHONE_EXAMPLE_CANVAS_RECT: IAnchorRect = { top: 44, left: 8, width: 344, height: 520 };
+export const PHONE_COMMENTS_RECT: IAnchorRect = { top: 300, left: 8, width: 344, height: 264 };
+export const PHONE_TALL_COMMENTS_RECT: IAnchorRect = { top: 100, left: 8, width: 344, height: 464 };
 export const EXAMPLE_FIT_PADDING = { top: '36px', right: '28px', bottom: '36px', left: '28px' };
 export const RESOLVED_THREAD_RECT: IAnchorRect = { top: 300, left: 24, width: 220, height: 32 };
 export const SIDEBAR_TREE_RECT: IAnchorRect = { top: 200, left: 12, width: 244, height: 257 };
@@ -108,6 +112,20 @@ export const NAV_TREE: TNavItem[] = [
     name: 'Research',
     items: [{ type: 'thread', id: 'nested', name: 'Nested thread' }],
   },
+];
+
+export const mountTourNode = (canvas: HTMLElement, anchor: TTourAnchor, id: string, rect: IAnchorRect): HTMLElement => {
+  const node = elementAt({ class: 'react-flow__node', 'data-id': id }, rect);
+  node.append(elementAt({ 'data-tour': anchor }, rect));
+  canvas.append(node);
+
+  return node;
+};
+
+export const CLOSE_TOUR_NODES: TCanvasNode[] = [questionNode('q'), { ...canvasNode('n1'), position: { x: 0, y: 150 } }];
+export const SPREAD_TOUR_NODES: TCanvasNode[] = [
+  questionNode('q'),
+  { ...canvasNode('n1'), position: { x: 2400, y: 1800 } },
 ];
 
 export const CANVAS_DOM_RECT = domRect({ top: 0, left: 0, right: 800, bottom: 600 });

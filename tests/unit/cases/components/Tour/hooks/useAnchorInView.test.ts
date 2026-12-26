@@ -2,7 +2,14 @@ import { cleanup, fireEvent, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
 import { REDUCED_MOTION_QUERY } from '@constants';
-import { elementAt, rectAt, scrollerAt, stubMediaQueries, stubScrollIntoView } from '@mocks/browser';
+import {
+  elementAt,
+  rectAt,
+  scrollerAt,
+  stubMediaQueries,
+  stubScrollIntoView,
+  stubVisualViewport,
+} from '@mocks/browser';
 import {
   CANVAS_NODE_BELOW_VIEW_RECT,
   CANVAS_RECT,
@@ -86,6 +93,33 @@ describe('useAnchorInView', () => {
 
       test('THEN it jumps into view without the smooth scroll animation', () => {
         expect(scrollIntoView).toHaveBeenCalledExactlyOnceWith({ block: 'nearest', behavior: 'instant' });
+      });
+    });
+  });
+
+  describe('GIVEN an anchor that the on-screen keyboard covers', () => {
+    let visualViewport: ReturnType<typeof stubVisualViewport>;
+
+    beforeEach(() => {
+      visualViewport = stubVisualViewport();
+      document.body.append(elementAt({ 'data-tour': 'sidebarThreadResolved' }, SIDEBAR_ANCHOR_BELOW_WINDOW_RECT));
+      visualViewport.resize({ height: 400 });
+      renderHook(() => useAnchorInView('sidebarThreadResolved'));
+    });
+
+    describe('WHEN the person is still typing', () => {
+      test('THEN nothing scrolls under them', () => {
+        expect(scrollIntoView).not.toHaveBeenCalled();
+      });
+    });
+
+    describe('WHEN the keyboard closes', () => {
+      beforeEach(() => {
+        visualViewport.resize({ height: 900 });
+      });
+
+      test('THEN the anchor scrolls into view', () => {
+        expect(scrollIntoView).toHaveBeenCalledExactlyOnceWith({ block: 'nearest', behavior: 'smooth' });
       });
     });
   });

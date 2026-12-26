@@ -13,7 +13,7 @@ import { useEditorSurface } from '../hooks';
 import { shouldShowToolbar } from '../utils';
 import { FormattingToolbar } from './FormattingToolbar';
 
-export const EditorSurface = ({ renderSubmit, ...options }: IRichTextEditorOptions) => {
+export const EditorSurface = ({ renderControls, ...options }: IRichTextEditorOptions) => {
   const {
     editor,
     empty,
@@ -24,6 +24,7 @@ export const EditorSurface = ({ renderSubmit, ...options }: IRichTextEditorOptio
     toolbarKey,
     toolbarOptions,
     submit,
+    cancel,
     handleToolbarBlur,
   } = useEditorSurface(options);
 
@@ -38,7 +39,7 @@ export const EditorSurface = ({ renderSubmit, ...options }: IRichTextEditorOptio
         className="nodrag nopan w-full min-w-0 cursor-text"
       />
 
-      {renderSubmit?.({ disabled: empty, submit })}
+      {renderControls?.({ disabled: empty, submit, cancel })}
 
       {createPortal(<div ref={setMenuHost} data-rich-text-toolbar />, document.body)}
 

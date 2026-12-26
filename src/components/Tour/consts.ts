@@ -6,6 +6,7 @@ import type {
   ITourSpeaker,
   TGuideStatus,
   TMascotCharacter,
+  TTourAnchor,
   TTourButtonSize,
   TTourButtonVariant,
   TTourPlacement,
@@ -18,6 +19,8 @@ export const GUIDE_STATUS_ICONS: Record<TGuideStatus, LucideIcon> = {
   ready: Play,
 };
 
+export const MAX_OPENERS_TO_PRESS = 2;
+
 export const OPPOSITE_PLACEMENT: Record<TTourPlacement, TTourPlacement> = {
   left: 'right',
   right: 'left',
@@ -25,6 +28,7 @@ export const OPPOSITE_PLACEMENT: Record<TTourPlacement, TTourPlacement> = {
   bottom: 'top',
   center: 'center',
   corner: 'corner',
+  dock: 'dock',
 };
 
 export const SPEAKERS: Record<TMascotCharacter, ITourSpeaker> = {
@@ -52,3 +56,7 @@ export const TOUR_BUTTON_SIZES: Record<TTourButtonSize, string> = {
 export const SCROLLING_OVERFLOW_VALUES: ReadonlySet<string> = new Set(['auto', 'scroll']);
 
 export const CANVAS_ANCHOR_SELECTOR = '[data-tour="canvas"]';
+
+export const HINT_ANCHOR: TTourAnchor = 'toolbarHelp';
+
+export const NODE_SETTLE_MS = 150;

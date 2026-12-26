@@ -2,10 +2,18 @@
 
 import { type RefObject, useCallback, useLayoutEffect } from 'react';
 
-import type { IScreenPoint } from '@interfaces';
+import type { IRect, IScreenPoint } from '@interfaces';
 import { useViewportChange } from '@hooks';
+import { clampToArea, cutFromArea, readUsableArea } from '@/lib/utils';
 
-import { clampToViewport } from '../utils';
+import { OVERLAY_VIEWPORT_MARGIN, TOOLBAR_SELECTOR } from '../consts';
+
+const readAreaBesideToolbar = (): IRect => {
+  const area = readUsableArea();
+  const toolbar = document.querySelector(TOOLBAR_SELECTOR);
+
+  return toolbar ? cutFromArea(area, toolbar.getBoundingClientRect()) : area;
+};
 
 export const useViewportClamp = (
   elementRef: RefObject<HTMLElement | null>,
@@ -16,10 +24,11 @@ export const useViewportClamp = (
     const element = elementRef.current;
     if (!element) return;
 
-    const position = clampToViewport(
+    const position = clampToArea(
       { x, y },
       { width: element.offsetWidth, height: element.offsetHeight },
-      { width: window.innerWidth, height: window.innerHeight },
+      readAreaBesideToolbar(),
+      OVERLAY_VIEWPORT_MARGIN,
     );
 
     element.style.left = `${position.x}px`;
@@ -38,5 +47,5 @@ export const useViewportClamp = (
     return () => observer.disconnect();
   }, [elementRef, enabled, place]);
 
-  useViewportChange({ onResize: place, enabled });
+  useViewportChange({ onResize: place, onScroll: place, enabled });
 };

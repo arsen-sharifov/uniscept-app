@@ -5,11 +5,12 @@ import { ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 import { useRef } from 'react';
 
+import { useMediaQuery } from '@hooks';
 import { useTranslations } from '@/i18n';
 
 import { HeroStage } from './components';
 import { DESKTOP_QUERY, HERO_LOG_LINES, HERO_VISIBLE_LOG_LINES, LANDING_SURFACE_CLASSES } from './consts';
-import { useHeroCascade, useMediaQuery } from './hooks';
+import { useHeroCascade } from './hooks';
 import { isAffected } from './utils';
 
 export const Hero = () => {
@@ -44,26 +45,26 @@ export const Hero = () => {
     >
       <div aria-hidden className="hero-quiet absolute inset-0 z-0" />
 
-      <div className="relative mx-auto grid w-full max-w-landing-wide items-center gap-12 px-landing-rail py-10 lg:grid-cols-[1fr_1.05fr] lg:gap-10">
+      <div className="relative mx-auto grid w-full max-w-landing-wide items-center gap-12 px-landing-rail py-10 lg:grid-cols-[1fr_1.05fr] lg:gap-10 narrow:flex narrow:flex-1 narrow:flex-col narrow:items-stretch narrow:gap-[clamp(1rem,2.3svh,1.75rem)] narrow:py-[clamp(1rem,2.3svh,1.75rem)] narrow-short:gap-2.5 narrow-short:py-2.5">
         <div>
-          <h1 className="font-grotesk text-[clamp(2.9rem,5vw,5.25rem)] leading-[0.98] font-extrabold tracking-[-0.03em] text-balance text-[color:var(--hero-title)]">
+          <h1 className="font-grotesk text-[clamp(2.9rem,5vw,5.25rem)] leading-[0.98] font-extrabold tracking-[-0.03em] text-balance text-[color:var(--hero-title)] narrow:text-[clamp(2.125rem,5.2svh,2.75rem)]">
             {t.landing.hero.title}{' '}
             <span className="text-[color:var(--hero-accent-text)]">{t.landing.hero.titleAccent}</span>
           </h1>
 
-          <p className="mt-7 max-w-xl font-grotesk text-lg leading-relaxed text-[color:var(--hero-ground-muted)] lg:text-xl">
+          <p className="mt-7 max-w-xl font-grotesk text-lg leading-relaxed text-pretty text-[color:var(--hero-ground-muted)] lg:text-xl narrow:mt-[clamp(0.5rem,1.6svh,1.25rem)] narrow:text-base narrow:leading-normal narrow-short:text-[15px] narrow-short:leading-[1.35]">
             {t.landing.hero.subtitle1}
             <br />
             {t.landing.hero.subtitle2}
           </p>
-          <p className="mt-3 font-grotesk text-lg font-semibold text-[color:var(--hero-ground-text)] lg:text-xl">
+          <p className="mt-3 font-grotesk text-lg font-semibold text-[color:var(--hero-ground-text)] lg:text-xl narrow:mt-1.5 narrow:text-base narrow-short:mt-1 narrow-short:text-[15px]">
             {t.landing.hero.tagline}
           </p>
 
-          <div className="mt-10 flex flex-wrap items-center gap-3">
+          <div className="mt-10 flex flex-wrap items-center gap-3 narrow:mt-[clamp(0.75rem,2.1svh,1.5rem)]">
             <Link
               href="/signup"
-              className="inline-flex items-center gap-2 rounded-lg bg-[color:var(--hero-lime)] px-6 py-3.5 font-grotesk text-[15px] font-bold tracking-tight text-[color:var(--hero-lime-ink)] shadow-[0_12px_36px_-10px_var(--hero-lime-glow)] transition-colors duration-200 hover:bg-[color:var(--hero-lime-strong)] focus-visible:ring-2 focus-visible:ring-[color:var(--hero-lime-glow)] focus-visible:outline-none"
+              className="inline-flex items-center justify-center gap-2 rounded-lg bg-[color:var(--hero-lime)] px-6 py-3.5 font-grotesk text-[15px] font-bold tracking-tight text-[color:var(--hero-lime-ink)] shadow-[0_12px_36px_-10px_var(--hero-lime-glow)] transition-colors duration-200 hover:bg-[color:var(--hero-lime-strong)] focus-visible:ring-2 focus-visible:ring-[color:var(--hero-lime-glow)] focus-visible:outline-none narrow:grow narrow:px-4 narrow-short:min-h-11 narrow-short:py-2"
             >
               {t.landing.hero.ctaPrimary}
               <ArrowRight aria-hidden className="h-4 w-4" strokeWidth={2.5} />
@@ -71,7 +72,7 @@ export const Hero = () => {
             <button
               type="button"
               onClick={() => document.getElementById('problem')?.scrollIntoView({ block: 'start' })}
-              className="landing-glass cursor-pointer rounded-lg border border-[color:var(--hero-hairline-strong)] bg-[color:var(--hero-chip-bg)] px-6 py-3.5 font-grotesk text-[15px] font-semibold tracking-tight text-[color:var(--hero-ground-text)] transition-colors duration-200 hover:bg-[color:var(--hero-chip-hover)] focus-visible:ring-2 focus-visible:ring-[color:var(--hero-lime-glow)] focus-visible:outline-none"
+              className="landing-glass cursor-pointer rounded-lg border border-[color:var(--hero-hairline-strong)] bg-[color:var(--hero-chip-bg)] px-6 py-3.5 font-grotesk text-[15px] font-semibold tracking-tight text-[color:var(--hero-ground-text)] transition-colors duration-200 hover:bg-[color:var(--hero-chip-hover)] focus-visible:ring-2 focus-visible:ring-[color:var(--hero-lime-glow)] focus-visible:outline-none narrow:grow narrow:px-4 narrow-short:min-h-11 narrow-short:py-2"
             >
               {t.landing.hero.ctaSecondary}
             </button>
@@ -90,15 +91,18 @@ export const Hero = () => {
           }}
           className={clsx(
             LANDING_SURFACE_CLASSES.sheet,
-            'group/panel relative animate-node-drop overflow-hidden [animation-fill-mode:backwards] motion-reduce:animate-none',
+            'group/panel relative animate-node-drop overflow-hidden [animation-fill-mode:backwards] motion-reduce:animate-none narrow:flex narrow:flex-1 narrow:flex-col',
           )}
         >
-          <div className="flex h-10 items-center gap-2 border-b border-[color:var(--hero-hairline)] px-3.5">
-            <span className="h-2 w-2 rounded-full bg-[color:var(--hero-lime)] shadow-[0_0_8px_var(--hero-lime-glow)]" />
-            <span className="font-mono-ui text-[10.5px] tracking-[0.04em] text-[color:var(--hero-ground-muted)] lowercase">
-              uniscept · {t.landing.hero.demo.threadBand} · T-001
+          <div className="flex min-h-10 flex-wrap items-center gap-x-2 gap-y-1 border-b border-[color:var(--hero-hairline)] px-3.5 py-1.5 narrow:min-h-7 narrow:py-0.5 narrow-short:min-h-6">
+            <span className="flex items-center gap-2 font-mono-ui text-[10.5px] tracking-[0.04em] text-[color:var(--hero-ground-muted)] lowercase">
+              <span className="h-2 w-2 shrink-0 rounded-full bg-[color:var(--hero-lime)] shadow-[0_0_8px_var(--hero-lime-glow)]" />
+              <span>
+                <span className="lg:max-xl:hidden">uniscept · </span>
+                {t.landing.hero.demo.threadBand} · <span className="whitespace-nowrap">T-001</span>
+              </span>
             </span>
-            <span className="ml-auto hidden items-center gap-1.5 sm:flex">
+            <span className="ml-auto hidden items-center gap-1.5 whitespace-nowrap sm:flex">
               {counters.map((counter) => (
                 <span
                   key={counter.id}
@@ -113,11 +117,11 @@ export const Hero = () => {
 
           <HeroStage cascade={cascade} />
 
-          <div className="flex min-h-16 flex-col justify-center gap-1 border-t border-[color:var(--hero-hairline)] px-3.5 py-2.5">
+          <div className="flex min-h-16 flex-col justify-center gap-1 border-t border-[color:var(--hero-hairline)] px-3.5 py-2.5 narrow:min-h-7 narrow:py-0.5 narrow-short:min-h-6">
             {visibleLogLines.map((line) => (
               <p
                 key={line.id}
-                className="font-mono-ui text-[11px] leading-relaxed text-[color:var(--hero-ground-text)]"
+                className="font-mono-ui text-[11px] leading-relaxed text-[color:var(--hero-ground-text)] narrow:not-last:hidden"
               >
                 <span className="text-[color:var(--hero-accent-text)]">❯</span>
                 <span className="mx-1.5 text-[color:var(--hero-ground-muted)]">{line.time}</span>

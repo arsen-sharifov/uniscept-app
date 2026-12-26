@@ -2,6 +2,7 @@
 @import './styles/themes.css';
 @import './styles/landing.css';
 @import './styles/scrollbar.css';
+@import './styles/viewport.css';
 @import '@xyflow/react/dist/style.css';
 @import '../components/Canvas/canvas.css';
 @import '../components/Mascot/mascot.css';
@@ -13,9 +14,40 @@
 @source '../**/*.{ts,tsx,js,jsx}';
 
 :root {
-  --toast-safe-right: 1rem;
+  --toolbar-width: 3.5rem;
+  --toast-safe-right: calc(1rem + var(--safe-right));
+  --toolbar-bar-height: calc(3.625rem + var(--safe-bottom));
+  --toolbar-inset-right: 0px;
+  --toolbar-inset-bottom: 0px;
 }
 
 :root[data-has-toolbar] {
-  --toast-safe-right: 5.5rem;
+  --toast-safe-right: calc(var(--toolbar-width) + 2rem + var(--safe-right));
+  --toolbar-inset-right: calc(var(--toolbar-width) + 1.25rem + var(--safe-right));
+}
+
+@media (pointer: coarse) {
+  :root[data-has-toolbar],
+  :root[data-has-toolbar] body {
+    overscroll-behavior-x: none;
+  }
+}
+
+@variant compact {
+  :root {
+    --toolbar-width: 5rem;
+  }
+
+  :root[data-has-toolbar] {
+    --toast-safe-right: calc(var(--toolbar-width) + 1rem + var(--safe-right));
+    --toolbar-inset-right: calc(var(--toolbar-width) + 0.5rem + var(--safe-right));
+  }
+}
+
+@variant narrow {
+  :root[data-has-toolbar] {
+    --toast-safe-right: calc(1rem + var(--safe-right));
+    --toolbar-inset-right: 0px;
+    --toolbar-inset-bottom: var(--toolbar-bar-height);
+  }
 }

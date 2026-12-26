@@ -1,12 +1,12 @@
 'use client';
 
-import { clsx } from 'clsx';
 import { Download, LoaderCircle } from 'lucide-react';
 
 import { useTranslations } from '@/i18n';
 
-import { EXPORT_FORMATS, ICON_STROKE } from '../consts';
+import { ICON_STROKE } from '../consts';
 import { useExportMenu } from '../hooks';
+import { ExportFormats } from './ExportFormats';
 
 interface IExportMenuProps {
   threadId: string;
@@ -33,7 +33,7 @@ export const ExportMenu = ({ threadId, threadName }: IExportMenuProps) => {
         aria-controls={open ? menuId : undefined}
         onClick={toggle}
         onKeyDown={handleKeyDown}
-        className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-[color:var(--text-muted)] transition-colors hover:bg-[color:var(--surface-overlay)] hover:text-[color:var(--text)] focus-visible:ring-2 focus-visible:ring-[color:var(--ring-focus)] focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40 motion-reduce:transition-none"
+        className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-[color:var(--text-muted)] transition-colors hover:bg-[color:var(--surface-overlay)] hover:text-[color:var(--text)] focus-visible:ring-2 focus-visible:ring-[color:var(--ring-focus)] focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40 motion-reduce:transition-none pointer-coarse:h-11 pointer-coarse:w-11"
       >
         {loading ? (
           <LoaderCircle
@@ -65,24 +65,7 @@ export const ExportMenu = ({ threadId, threadName }: IExportMenuProps) => {
             onKeyDown={handleKeyDown}
             className="outline-none"
           >
-            {EXPORT_FORMATS.map((format) => (
-              <button
-                key={format}
-                type="button"
-                role="menuitem"
-                aria-disabled={isBlocked}
-                onClick={() => exportFormat(format)}
-                className={clsx(
-                  'flex w-full items-center justify-between gap-3 rounded-lg px-2 py-2.5 text-left text-[13px] transition-colors hover:bg-[color:var(--surface-overlay)] focus-visible:bg-[color:var(--surface-overlay)] focus-visible:ring-2 focus-visible:ring-[color:var(--ring-focus)] focus-visible:outline-none motion-reduce:transition-none',
-                  isBlocked ? 'cursor-wait opacity-50' : 'cursor-pointer',
-                )}
-              >
-                <span className="font-semibold">{format.toUpperCase()}</span>
-                <span className="text-xs text-[color:var(--text-muted)]">
-                  {t.platform.canvas.export.formats[format]}
-                </span>
-              </button>
-            ))}
+            <ExportFormats isBlocked={isBlocked} onExport={exportFormat} />
           </div>
 
           {(loading || hint) && (

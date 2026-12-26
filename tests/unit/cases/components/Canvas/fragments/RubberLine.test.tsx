@@ -47,7 +47,7 @@ describe('RubberLine', () => {
 
     describe('WHEN the pointer moves', () => {
       beforeEach(() => {
-        fireEvent.mouseMove(window, { clientX: 420, clientY: 300 });
+        fireEvent.pointerMove(window, { clientX: 420, clientY: 300 });
       });
 
       test('THEN a line runs from the center of the picked node to the cursor', () => {
@@ -63,7 +63,7 @@ describe('RubberLine', () => {
 
     describe('WHEN the pointer moves and the connection then ends', () => {
       beforeEach(() => {
-        fireEvent.mouseMove(window, { clientX: 420, clientY: 300 });
+        fireEvent.pointerMove(window, { clientX: 420, clientY: 300 });
         act(() => useCanvasStore.getState().setPendingConnection(null));
       });
 
@@ -72,10 +72,21 @@ describe('RubberLine', () => {
       });
     });
 
+    describe('WHEN a finger moves after the mouse', () => {
+      beforeEach(() => {
+        fireEvent.pointerMove(window, { clientX: 420, clientY: 300 });
+        fireEvent.pointerMove(window, { clientX: 60, clientY: 80, pointerType: 'touch' });
+      });
+
+      test('THEN no line is left behind', () => {
+        expect(rubberLine()).not.toBeInTheDocument();
+      });
+    });
+
     describe('WHEN the pointer moves after another tool was picked', () => {
       beforeEach(() => {
         act(() => useCanvasStore.setState({ activeTool: ECanvasTool.Select }));
-        fireEvent.mouseMove(window, { clientX: 420, clientY: 300 });
+        fireEvent.pointerMove(window, { clientX: 420, clientY: 300 });
       });
 
       test('THEN no line is drawn', () => {
@@ -98,7 +109,7 @@ describe('RubberLine', () => {
 
     describe('WHEN the pointer moves', () => {
       beforeEach(() => {
-        fireEvent.mouseMove(window, { clientX: 420, clientY: 300 });
+        fireEvent.pointerMove(window, { clientX: 420, clientY: 300 });
       });
 
       test('THEN the line and the cursor dot take the objection color', () => {
@@ -121,7 +132,7 @@ describe('RubberLine', () => {
 
     describe('WHEN the pointer moves', () => {
       beforeEach(() => {
-        fireEvent.mouseMove(window, { clientX: 420, clientY: 300 });
+        fireEvent.pointerMove(window, { clientX: 420, clientY: 300 });
       });
 
       test('THEN no line is drawn', () => {
@@ -142,7 +153,7 @@ describe('RubberLine', () => {
 
     describe('WHEN the pointer moves', () => {
       beforeEach(() => {
-        fireEvent.mouseMove(window, { clientX: 420, clientY: 300 });
+        fireEvent.pointerMove(window, { clientX: 420, clientY: 300 });
       });
 
       test('THEN no line is drawn', () => {

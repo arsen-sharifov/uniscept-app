@@ -3,10 +3,10 @@
 import type { XYPosition } from '@xyflow/react';
 
 import type { ICanvasExportNode } from '@interfaces';
+import { FLOW_NODE_SELECTOR } from '@constants';
 
 import {
   BULLET_MARKER,
-  CANVAS_NODE_SELECTOR,
   EDITOR_PLACEHOLDER_SELECTOR,
   EXPORT_NODE_SELECTOR,
   EXPORT_OMIT_SELECTOR,
@@ -85,7 +85,7 @@ const placeExportClone = (
 };
 
 export const cloneExportNodes = (root: HTMLElement, stage: HTMLElement): ICanvasExportNode[] => {
-  const placed = Array.from(root.querySelectorAll<HTMLElement>(CANVAS_NODE_SELECTOR)).map((wrapper) => {
+  const placed = Array.from(root.querySelectorAll<HTMLElement>(FLOW_NODE_SELECTOR)).map((wrapper) => {
     const source = wrapper.querySelector<HTMLElement>(EXPORT_NODE_SELECTOR);
     if (!source || !wrapper.dataset.id) throw new Error('A canvas node is not ready');
 

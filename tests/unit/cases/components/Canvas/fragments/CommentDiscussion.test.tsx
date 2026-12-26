@@ -1,4 +1,5 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
+import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
 import type { IComment } from '@interfaces';
@@ -13,9 +14,14 @@ vi.mock('@/i18n', () => import('@mocks/i18n'));
 const onToggle = vi.fn();
 const onReply = vi.fn();
 
-const renderComment = (comment: IComment) => <p key={comment.id}>{comment.text}</p>;
+const renderComment = (comment: IComment, _isReply: boolean, repliesToggle?: ReactNode) => (
+  <article key={comment.id}>
+    <p>{comment.text}</p>
+    {repliesToggle}
+  </article>
+);
 
-const repliesToggle = (count: number) =>
+const getRepliesToggle = (count: number) =>
   screen.getByRole('button', { name: translate('platform.canvas.comments.showReplies', { count }) });
 
 beforeEach(() => {
@@ -44,18 +50,18 @@ describe('CommentDiscussion', () => {
       test('THEN the comment shows with the number of its replies and the replies stay hidden', () => {
         expect(screen.getByText('Open question')).toBeInTheDocument();
         expect(screen.queryByText('First answer')).not.toBeInTheDocument();
-        expect(repliesToggle(2)).toHaveAttribute('aria-expanded', 'false');
+        expect(getRepliesToggle(2)).toHaveAttribute('aria-expanded', 'false');
       });
 
       test('THEN the avatars of the people who replied show beside the count', () => {
-        expect(within(repliesToggle(2)).getByText('D')).toHaveAttribute('aria-hidden', 'true');
-        expect(repliesToggle(2).lastElementChild?.childElementCount).toBe(2);
+        expect(within(getRepliesToggle(2)).getByText('D')).toHaveAttribute('aria-hidden', 'true');
+        expect(getRepliesToggle(2).lastElementChild?.childElementCount).toBe(2);
       });
     });
 
     describe('WHEN the count is clicked', () => {
       beforeEach(() => {
-        fireEvent.click(repliesToggle(2));
+        fireEvent.click(getRepliesToggle(2));
       });
 
       test('THEN it asks to open the replies', () => {
@@ -139,8 +145,8 @@ describe('CommentDiscussion', () => {
 
     describe('WHEN it renders', () => {
       test('THEN the toggle shows three avatars and each person only once', () => {
-        expect(repliesToggle(5).lastElementChild?.childElementCount).toBe(3);
-        expect(within(repliesToggle(5)).getAllByText('D')).toHaveLength(1);
+        expect(getRepliesToggle(5).lastElementChild?.childElementCount).toBe(3);
+        expect(within(getRepliesToggle(5)).getAllByText('D')).toHaveLength(1);
       });
     });
   });

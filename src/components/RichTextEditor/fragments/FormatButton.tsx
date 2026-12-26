@@ -21,7 +21,7 @@ export const FormatButton = ({ icon: Icon, label, shortcut, active, iconStyle, o
     title={shortcut ? `${label} ${shortcut}` : label}
     onClick={onClick}
     className={clsx(
-      'flex h-7 w-7 shrink-0 items-center justify-center rounded-lg transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-[color:var(--ring-focus)] focus-visible:outline-none motion-reduce:transition-none',
+      'flex h-7 w-7 shrink-0 items-center justify-center rounded-lg transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-[color:var(--ring-focus)] focus-visible:outline-none motion-reduce:transition-none pointer-coarse:h-11 pointer-coarse:w-11 narrow:w-auto narrow:min-w-0 narrow:flex-1',
       active
         ? 'bg-[color:var(--accent-soft)] text-[color:var(--accent-text)]'
         : 'text-[color:var(--text-muted)] hover:bg-[color:var(--surface-overlay)] hover:text-[color:var(--text-strong)]',

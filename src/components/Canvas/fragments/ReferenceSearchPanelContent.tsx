@@ -114,7 +114,7 @@ export const ReferenceSearchPanelContent = ({
       aria-modal="true"
       data-tour="canvasReferenceSearch"
       aria-label={t.platform.canvas.referenceSearch.placeholder}
-      className="fixed inset-auto z-50 flex max-h-[calc(100dvh-1rem)] w-80 animate-rise-up flex-col overflow-hidden rounded-xl border border-[color:var(--border)] bg-[color:var(--surface)] font-grotesk text-[color:var(--text)] shadow-[var(--shadow-modal)] motion-reduce:animate-none"
+      className="fixed inset-auto z-50 flex max-h-[calc(var(--usable-height)-1rem)] w-80 max-w-[calc(100vw-1rem)] animate-rise-up flex-col overflow-hidden rounded-xl border border-[color:var(--border)] bg-[color:var(--surface)] font-grotesk text-[color:var(--text)] shadow-[var(--shadow-modal)] motion-reduce:animate-none"
     >
       <div className="flex items-center gap-2 border-b border-[color:var(--border)] px-2.5 py-2.5">
         <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-[color:var(--accent-soft)] text-[color:var(--accent-text)]">
@@ -136,7 +136,7 @@ export const ReferenceSearchPanelContent = ({
             aria-controls={filtered.length > 0 ? listboxId : undefined}
             aria-activedescendant={activeOptionId}
             aria-autocomplete="list"
-            className="min-w-0 flex-1 bg-transparent text-sm text-[color:var(--text-strong)] caret-[color:var(--accent)] outline-none placeholder:text-[color:var(--text-muted)]"
+            className="min-w-0 flex-1 bg-transparent text-sm text-[color:var(--text-strong)] caret-[color:var(--accent)] outline-none placeholder:text-[color:var(--text-muted)] pointer-coarse:text-base"
           />
         </div>
       </div>
@@ -155,7 +155,7 @@ export const ReferenceSearchPanelContent = ({
       </div>
 
       {filtered.length > 0 && (
-        <div className="flex items-center justify-between border-t border-[color:var(--border)] bg-[color:var(--surface-overlay)] px-3 py-1.5 font-mono-ui text-[9.5px] tracking-[0.04em] text-[color:var(--text-muted)] lowercase">
+        <div className="flex items-center justify-between border-t border-[color:var(--border)] bg-[color:var(--surface-overlay)] px-3 py-1.5 font-mono-ui text-[9.5px] tracking-[0.04em] text-[color:var(--text-muted)] lowercase pointer-coarse:hidden">
           {[
             { key: '↵', label: t.platform.canvas.referenceSearch.actionLink },
             { key: '↑↓', label: t.platform.canvas.referenceSearch.actionNavigate },

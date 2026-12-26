@@ -41,26 +41,31 @@ export const useInlineEdit = ({
     setOriginalName(name);
   }, []);
 
-  const commitRename = useCallback(() => {
-    const name = editValue.trim();
-    if (editingId && name && name !== originalName) {
-      onRename?.(editingId, name);
-    }
-    setEditingId(null);
-    onAutoEditHandled?.();
-  }, [editingId, editValue, originalName, onRename, onAutoEditHandled]);
+  const saveName = useCallback(
+    (isConfirmed: boolean) => {
+      const name = editValue.trim();
+      if (editingId && name && name !== originalName) {
+        onRename?.(editingId, name);
+      }
+      setEditingId(null);
+      onAutoEditHandled?.(isConfirmed);
+    },
+    [editingId, editValue, originalName, onRename, onAutoEditHandled],
+  );
+
+  const commitRename = useCallback(() => saveName(false), [saveName]);
 
   const cancelEditing = useCallback(() => {
     setEditingId(null);
-    onAutoEditHandled?.();
+    onAutoEditHandled?.(false);
   }, [onAutoEditHandled]);
 
   const handleKeyDown = useCallback(
     (event: KeyboardEvent) => {
-      if (event.key === 'Enter') commitRename();
+      if (event.key === 'Enter') saveName(true);
       if (event.key === 'Escape') cancelEditing();
     },
-    [commitRename, cancelEditing],
+    [saveName, cancelEditing],
   );
 
   return {

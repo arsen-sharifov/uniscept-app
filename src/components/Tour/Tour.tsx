@@ -12,8 +12,10 @@ interface ITourProps {
   workspaceId: string | null;
   workspaceCount: number;
   threadId: string | null;
+  isDrawerOpen?: boolean;
   onCreateExample: (name: string) => Promise<string | null>;
   onDeleteExample: (id: string) => Promise<void>;
+  onSidebarChange?: (isOpen: boolean) => void;
 }
 
 export const Tour = ({
@@ -21,8 +23,10 @@ export const Tour = ({
   workspaceId,
   workspaceCount,
   threadId,
+  isDrawerOpen = false,
   onCreateExample,
   onDeleteExample,
+  onSidebarChange,
 }: ITourProps) => {
   useOnboarding();
 
@@ -49,7 +53,7 @@ export const Tour = ({
       <TourOffer />
       <GuidePicker snapshot={snapshot} />
       <TourCelebration />
-      {hint && <TourHint hint={hint} />}
+      {hint && !isDrawerOpen && <TourHint hint={hint} />}
       {run &&
         guide &&
         (guide.id === EXAMPLE_GUIDE_ID ? (
@@ -58,11 +62,20 @@ export const Tour = ({
             guide={guide}
             stepIndex={run.stepIndex}
             snapshot={snapshot}
+            isDrawerOpen={isDrawerOpen}
             onCreateExample={onCreateExample}
             onDeleteExample={onDeleteExample}
+            onSidebarChange={onSidebarChange}
           />
         ) : (
-          <TourRun key={guide.id} guide={guide} stepIndex={run.stepIndex} snapshot={snapshot} />
+          <TourRun
+            key={guide.id}
+            guide={guide}
+            stepIndex={run.stepIndex}
+            snapshot={snapshot}
+            isDrawerOpen={isDrawerOpen}
+            onSidebarChange={onSidebarChange}
+          />
         ))}
     </>
   );

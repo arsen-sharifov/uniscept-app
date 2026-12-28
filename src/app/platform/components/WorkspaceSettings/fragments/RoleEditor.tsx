@@ -79,7 +79,7 @@ export const RoleEditor = ({ role, granter, onSave, onCancel }: IRoleEditorProps
         <div
           role="radiogroup"
           aria-label={t.platform.workspaceSettings.roles.iconLabel}
-          className="grid grid-cols-6 gap-2"
+          className="grid grid-cols-6 gap-2 narrow:grid-cols-4"
         >
           {ROLE_ICONS.map((option) => (
             <button
@@ -133,7 +133,7 @@ export const RoleEditor = ({ role, granter, onSave, onCancel }: IRoleEditorProps
         <button
           type="button"
           onClick={onCancel}
-          className="cursor-pointer rounded-lg border border-[color:var(--border-strong)] px-4 py-2 font-grotesk text-sm font-medium text-[color:var(--text-muted)] transition-[color,background-color,scale] duration-150 hover:bg-[color:var(--surface-overlay)] hover:text-[color:var(--text-strong)] focus-visible:ring-2 focus-visible:ring-[color:var(--ring-focus)] focus-visible:outline-none active:scale-95 motion-reduce:transition-none"
+          className="cursor-pointer rounded-lg border border-[color:var(--border-strong)] px-4 py-2 font-grotesk text-sm font-medium text-[color:var(--text-muted)] transition-[color,background-color,scale] duration-150 hover:bg-[color:var(--surface-overlay)] hover:text-[color:var(--text-strong)] focus-visible:ring-2 focus-visible:ring-[color:var(--ring-focus)] focus-visible:outline-none active:scale-95 motion-reduce:transition-none pointer-coarse:min-h-11"
         >
           {t.platform.workspaceSettings.roles.cancel}
         </button>

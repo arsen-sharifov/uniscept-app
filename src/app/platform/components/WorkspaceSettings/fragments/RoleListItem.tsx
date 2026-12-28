@@ -34,7 +34,7 @@ export const RoleListItem = ({ role, canManage, canDelete, onEdit, onDelete }: I
         editable && 'hover:border-[color:var(--border-strong)] hover:shadow-[var(--shadow-card-hover)]',
       )}
     >
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-3 narrow:flex-wrap">
         <span
           className={clsx(
             'flex h-8 w-8 shrink-0 items-center justify-center rounded-lg',
@@ -73,11 +73,11 @@ export const RoleListItem = ({ role, canManage, canDelete, onEdit, onDelete }: I
               }}
             />
           ) : (
-            <div className="flex shrink-0 items-center gap-1">
+            <div className="flex shrink-0 items-center gap-1 narrow:w-full narrow:gap-2">
               <button
                 type="button"
                 onClick={() => onEdit(role)}
-                className="cursor-pointer rounded-lg px-2.5 py-1 font-grotesk text-xs font-medium text-[color:var(--text-muted)] transition-[color,background-color,scale] duration-150 hover:bg-[color:var(--surface-overlay)] hover:text-[color:var(--text-strong)] focus-visible:ring-2 focus-visible:ring-[color:var(--ring-focus)] focus-visible:outline-none active:scale-95 motion-reduce:transition-none"
+                className="cursor-pointer rounded-lg px-2.5 py-1 font-grotesk text-xs font-medium text-[color:var(--text-muted)] transition-[color,background-color,scale] duration-150 hover:bg-[color:var(--surface-overlay)] hover:text-[color:var(--text-strong)] focus-visible:ring-2 focus-visible:ring-[color:var(--ring-focus)] focus-visible:outline-none active:scale-95 motion-reduce:transition-none pointer-coarse:min-h-11 pointer-coarse:px-4 narrow:flex-1 narrow:ring-1 narrow:ring-[color:var(--border)] narrow:ring-inset"
               >
                 {t.platform.workspaceSettings.roles.edit}
               </button>
@@ -85,7 +85,7 @@ export const RoleListItem = ({ role, canManage, canDelete, onEdit, onDelete }: I
                 <button
                   type="button"
                   onClick={() => setConfirmingDelete(true)}
-                  className="cursor-pointer rounded-lg px-2.5 py-1 font-grotesk text-xs font-medium text-[color:var(--text-subtle)] transition-[color,background-color,scale] duration-150 hover:bg-[color:var(--status-error-bg)] hover:text-[color:var(--status-error)] focus-visible:ring-2 focus-visible:ring-[color:var(--ring-focus)] focus-visible:outline-none active:scale-95 motion-reduce:transition-none"
+                  className="cursor-pointer rounded-lg px-2.5 py-1 font-grotesk text-xs font-medium text-[color:var(--text-subtle)] transition-[color,background-color,scale] duration-150 hover:bg-[color:var(--status-error-bg)] hover:text-[color:var(--status-error)] focus-visible:ring-2 focus-visible:ring-[color:var(--ring-focus)] focus-visible:outline-none active:scale-95 motion-reduce:transition-none pointer-coarse:min-h-11 pointer-coarse:px-4 narrow:flex-1 narrow:ring-1 narrow:ring-[color:var(--border)] narrow:ring-inset"
                 >
                   {t.platform.workspaceSettings.roles.delete}
                 </button>
@@ -105,13 +105,21 @@ export const RoleListItem = ({ role, canManage, canDelete, onEdit, onDelete }: I
           <Tooltip key={definition.key} text={t.platform.workspaceSettings.permissions[definition.key].name}>
             <span
               className={clsx(
-                'flex h-6 w-6 items-center justify-center rounded-md border',
+                'flex h-6 w-6 items-center justify-center rounded-md border pointer-coarse:h-7 pointer-coarse:w-auto pointer-coarse:gap-1.5 pointer-coarse:px-2',
                 role[definition.key]
                   ? 'border-[color:var(--border-active)] bg-[color:var(--accent-soft)] text-[color:var(--accent-text)]'
                   : 'border-dashed border-[color:var(--border-strong)] text-[color:var(--text-faint)]',
               )}
             >
-              <definition.icon className="h-3.5 w-3.5" aria-hidden />
+              <definition.icon className="h-3.5 w-3.5 shrink-0" aria-hidden />
+              <span
+                className={clsx(
+                  'hidden font-grotesk text-xs pointer-coarse:inline',
+                  !role[definition.key] && 'text-[color:var(--text-subtle)]',
+                )}
+              >
+                {t.platform.workspaceSettings.permissions[definition.key].name}
+              </span>
             </span>
           </Tooltip>
         ))}

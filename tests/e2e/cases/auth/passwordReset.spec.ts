@@ -6,6 +6,7 @@ import type { IE2ESeededAccount } from '../../interfaces';
 import {
   assignClientAddress,
   deleteAccount,
+  fillField,
   getErrorToast,
   getSidebar,
   openSection,
@@ -29,7 +30,7 @@ guestTest.describe('password reset', () => {
       await page.goto('/login');
       await page.getByRole('link', { name: COPY.auth.signIn.forgotPassword }).click();
       await page.waitForURL(/\/forgot-password$/);
-      await page.getByLabel(COPY.auth.forgotPassword.email).fill(account.email);
+      await fillField(page.getByLabel(COPY.auth.forgotPassword.email), account.email);
       await page.getByRole('button', { name: COPY.auth.forgotPassword.submit, exact: true }).click();
     });
 
@@ -56,8 +57,8 @@ guestTest.describe('password reset', () => {
     guestTest.describe('WHEN they follow the emailed link and save a new password', () => {
       guestTest.beforeEach(async ({ page }) => {
         await page.goto(await readResetLink(account.email));
-        await page.getByLabel(COPY.auth.resetPassword.password, { exact: true }).fill(NEW_PASSWORD);
-        await page.getByLabel(COPY.auth.resetPassword.confirmPassword, { exact: true }).fill(NEW_PASSWORD);
+        await fillField(page.getByLabel(COPY.auth.resetPassword.password, { exact: true }), NEW_PASSWORD);
+        await fillField(page.getByLabel(COPY.auth.resetPassword.confirmPassword, { exact: true }), NEW_PASSWORD);
         await page.getByRole('button', { name: COPY.auth.resetPassword.submit, exact: true }).click();
         await page.waitForURL(/\/platform/);
       });
@@ -70,8 +71,8 @@ guestTest.describe('password reset', () => {
     guestTest.describe('WHEN they save a new password, sign out and sign in with it', () => {
       guestTest.beforeEach(async ({ page }) => {
         await page.goto(await readResetLink(account.email));
-        await page.getByLabel(COPY.auth.resetPassword.password, { exact: true }).fill(NEW_PASSWORD);
-        await page.getByLabel(COPY.auth.resetPassword.confirmPassword, { exact: true }).fill(NEW_PASSWORD);
+        await fillField(page.getByLabel(COPY.auth.resetPassword.password, { exact: true }), NEW_PASSWORD);
+        await fillField(page.getByLabel(COPY.auth.resetPassword.confirmPassword, { exact: true }), NEW_PASSWORD);
         await page.getByRole('button', { name: COPY.auth.resetPassword.submit, exact: true }).click();
         await page.waitForURL(/\/platform/);
         await signOut(page);
@@ -86,13 +87,13 @@ guestTest.describe('password reset', () => {
     guestTest.describe('WHEN they save a new password, sign out and try the old one', () => {
       guestTest.beforeEach(async ({ page }) => {
         await page.goto(await readResetLink(account.email));
-        await page.getByLabel(COPY.auth.resetPassword.password, { exact: true }).fill(NEW_PASSWORD);
-        await page.getByLabel(COPY.auth.resetPassword.confirmPassword, { exact: true }).fill(NEW_PASSWORD);
+        await fillField(page.getByLabel(COPY.auth.resetPassword.password, { exact: true }), NEW_PASSWORD);
+        await fillField(page.getByLabel(COPY.auth.resetPassword.confirmPassword, { exact: true }), NEW_PASSWORD);
         await page.getByRole('button', { name: COPY.auth.resetPassword.submit, exact: true }).click();
         await page.waitForURL(/\/platform/);
         await signOut(page);
-        await page.getByLabel(COPY.auth.signIn.email).fill(account.email);
-        await page.getByLabel(COPY.auth.signIn.password).fill(account.password);
+        await fillField(page.getByLabel(COPY.auth.signIn.email), account.email);
+        await fillField(page.getByLabel(COPY.auth.signIn.password), account.password);
         await page.getByRole('button', { name: COPY.auth.signIn.submit, exact: true }).click();
       });
 
@@ -106,13 +107,13 @@ guestTest.describe('password reset', () => {
       guestTest.beforeEach(async ({ page }) => {
         const resetLink = await readResetLink(account.email);
         await page.goto(resetLink);
-        await page.getByLabel(COPY.auth.resetPassword.password, { exact: true }).fill(NEW_PASSWORD);
-        await page.getByLabel(COPY.auth.resetPassword.confirmPassword, { exact: true }).fill(NEW_PASSWORD);
+        await fillField(page.getByLabel(COPY.auth.resetPassword.password, { exact: true }), NEW_PASSWORD);
+        await fillField(page.getByLabel(COPY.auth.resetPassword.confirmPassword, { exact: true }), NEW_PASSWORD);
         await page.getByRole('button', { name: COPY.auth.resetPassword.submit, exact: true }).click();
         await page.waitForURL(/\/platform/);
         await page.goto(resetLink);
-        await page.getByLabel(COPY.auth.resetPassword.password, { exact: true }).fill(account.password);
-        await page.getByLabel(COPY.auth.resetPassword.confirmPassword, { exact: true }).fill(account.password);
+        await fillField(page.getByLabel(COPY.auth.resetPassword.password, { exact: true }), account.password);
+        await fillField(page.getByLabel(COPY.auth.resetPassword.confirmPassword, { exact: true }), account.password);
         await page.getByRole('button', { name: COPY.auth.resetPassword.submit, exact: true }).click();
       });
 
@@ -138,7 +139,7 @@ guestTest.describe('password reset', () => {
       await signIn(otherPage, account.email, account.password);
       await assignClientAddress(page);
       await page.goto('/forgot-password');
-      await page.getByLabel(COPY.auth.forgotPassword.email).fill(account.email);
+      await fillField(page.getByLabel(COPY.auth.forgotPassword.email), account.email);
       await page.getByRole('button', { name: COPY.auth.forgotPassword.submit, exact: true }).click();
       await expect(page.getByRole('button', { name: COPY.auth.forgotPassword.resend })).toBeVisible();
     });
@@ -151,8 +152,8 @@ guestTest.describe('password reset', () => {
     guestTest.describe('WHEN a new password is saved and the other device opens the platform again', () => {
       guestTest.beforeEach(async ({ page }) => {
         await page.goto(await readResetLink(account.email));
-        await page.getByLabel(COPY.auth.resetPassword.password, { exact: true }).fill(NEW_PASSWORD);
-        await page.getByLabel(COPY.auth.resetPassword.confirmPassword, { exact: true }).fill(NEW_PASSWORD);
+        await fillField(page.getByLabel(COPY.auth.resetPassword.password, { exact: true }), NEW_PASSWORD);
+        await fillField(page.getByLabel(COPY.auth.resetPassword.confirmPassword, { exact: true }), NEW_PASSWORD);
         await page.getByRole('button', { name: COPY.auth.resetPassword.submit, exact: true }).click();
         await page.waitForURL(/\/platform/);
         await otherPage.goto('/platform');
@@ -172,7 +173,7 @@ guestTest.describe('password reset', () => {
       email = `${uniqueLabel('paused')}@${E2E_ACCOUNT_DOMAIN}`;
       await assignClientAddress(page);
       await page.goto('/forgot-password');
-      await page.getByLabel(COPY.auth.forgotPassword.email).fill(email);
+      await fillField(page.getByLabel(COPY.auth.forgotPassword.email), email);
       await page.getByRole('button', { name: COPY.auth.forgotPassword.submit, exact: true }).click();
       await expect(
         page.getByRole('status').filter({ hasText: COPY.auth.forgotPassword.sent.replace('{email}', email) }),
@@ -243,7 +244,7 @@ guestTest.describe('password reset', () => {
     guestTest.beforeEach(async ({ page }) => {
       email = `${uniqueLabel('typed')}@${E2E_ACCOUNT_DOMAIN}`;
       await page.goto('/login');
-      await page.getByLabel(COPY.auth.signIn.email).fill(email);
+      await fillField(page.getByLabel(COPY.auth.signIn.email), email);
     });
 
     guestTest.describe('WHEN they follow the forgotten password link', () => {
@@ -270,7 +271,7 @@ guestTest.describe('password reset', () => {
 
     guestTest.describe('WHEN a reset link is asked for it', () => {
       guestTest.beforeEach(async ({ page }) => {
-        await page.getByLabel(COPY.auth.forgotPassword.email).fill(email);
+        await fillField(page.getByLabel(COPY.auth.forgotPassword.email), email);
         await page.getByRole('button', { name: COPY.auth.forgotPassword.submit, exact: true }).click();
       });
 
@@ -289,7 +290,7 @@ guestTest.describe('password reset', () => {
           data: { email },
           headers: { 'x-forwarded-for': clientAddress },
         });
-        await page.getByLabel(COPY.auth.forgotPassword.email).fill(email);
+        await fillField(page.getByLabel(COPY.auth.forgotPassword.email), email);
         const [refused] = await Promise.all([
           page.waitForResponse((response) => response.url().endsWith('/auth/password-reset')),
           page.getByRole('button', { name: COPY.auth.forgotPassword.submit, exact: true }).click(),
@@ -331,7 +332,7 @@ guestTest.describe('password reset', () => {
 
     guestTest.describe('WHEN a reset link is asked for from an English page', () => {
       guestTest.beforeEach(async ({ page }) => {
-        await page.getByLabel(COPY.auth.forgotPassword.email).fill(account.email);
+        await fillField(page.getByLabel(COPY.auth.forgotPassword.email), account.email);
         await page.getByRole('button', { name: COPY.auth.forgotPassword.submit, exact: true }).click();
       });
 

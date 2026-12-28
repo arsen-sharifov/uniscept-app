@@ -4,6 +4,8 @@ export * from './DropLineIndicator';
 export * from './GripActivator';
 export * from './InlineRenameInput';
 export * from './ItemActionButton';
+export * from './ItemActions';
+export * from './ItemActionsMenu';
 export * from './ItemActionsToolbar';
 export * from './ItemIcon';
 export * from './ItemLabel';

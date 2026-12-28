@@ -5,15 +5,14 @@ import { clsx } from 'clsx';
 import { LayoutGrid, Pencil, Settings, Trash2 } from 'lucide-react';
 import type { MouseEvent } from 'react';
 
-import type { IInlineEdit, IWorkspaceItem, TWorkspaceDropZone } from '@interfaces';
+import type { IInlineEdit, IItemAction, IWorkspaceItem, TWorkspaceDropZone } from '@interfaces';
 
 import { SelectionStrip } from '@/components/SelectionStrip';
 import { useTranslations } from '@/i18n';
 
 import { DropLineIndicator } from './DropLineIndicator';
 import { GripActivator } from './GripActivator';
-import { ItemActionButton } from './ItemActionButton';
-import { ItemActionsToolbar } from './ItemActionsToolbar';
+import { ItemActions } from './ItemActions';
 import { ItemIcon } from './ItemIcon';
 import { ItemLabel } from './ItemLabel';
 import { ItemRowButton } from './ItemRowButton';
@@ -52,6 +51,34 @@ export const SortableWorkspaceItem = ({
 
   const handleClick = (event: MouseEvent) => onClick(workspace.id, event);
 
+  const manageActions: IItemAction[] = [
+    {
+      key: 'rename',
+      icon: Pencil,
+      tone: 'neutral',
+      title: t.platform.sidebar.rename,
+      onClick: () => edit.startEditing(workspace.id, workspace.name),
+    },
+    {
+      key: 'delete',
+      icon: Trash2,
+      tone: 'danger',
+      title: t.platform.sidebar.delete,
+      onClick: () => onRequestDelete(workspace.id, workspace.name),
+    },
+  ];
+  const actions: IItemAction[] = [
+    {
+      key: 'settings',
+      icon: Settings,
+      tone: 'neutral',
+      title: t.platform.sidebar.workspaceSettings,
+      tour: isActive ? 'sidebarWorkspaceRowSettings' : undefined,
+      onClick: () => onRequestSettings(workspace.id),
+    },
+    ...(workspace.canManageWorkspace ? manageActions : []),
+  ];
+
   return (
     <div
       ref={setNodeRef}
@@ -66,7 +93,7 @@ export const SortableWorkspaceItem = ({
 
       <div
         className={clsx(
-          'relative flex min-h-7 min-w-0 items-stretch overflow-hidden',
+          'relative flex min-h-7 min-w-0 items-stretch overflow-hidden pointer-coarse:min-h-11',
           isDragging && 'pointer-events-none rounded-lg opacity-40 shadow-[var(--shadow-card-hover)]',
         )}
       >
@@ -76,7 +103,7 @@ export const SortableWorkspaceItem = ({
           isSelected={isSelected}
           size="compact"
           onClick={handleClick}
-          className="cursor-pointer"
+          className={clsx('cursor-pointer', !isEditing && 'pointer-coarse:px-11')}
         >
           <ItemIcon icon={LayoutGrid} isHighlighted={isActive} hidesOnHover={!isEditing} />
           <ItemLabel name={workspace.name} isEditing={isEditing} edit={edit} />
@@ -96,31 +123,7 @@ export const SortableWorkspaceItem = ({
         )}
 
         {!isDragging && !isEditing && (
-          <ItemActionsToolbar isActive={isActive} isSelected={isSelected}>
-            <ItemActionButton
-              icon={Settings}
-              tone="neutral"
-              title={t.platform.sidebar.workspaceSettings}
-              tour={isActive ? 'sidebarWorkspaceRowSettings' : undefined}
-              onClick={() => onRequestSettings(workspace.id)}
-            />
-            {workspace.canManageWorkspace && (
-              <>
-                <ItemActionButton
-                  icon={Pencil}
-                  tone="neutral"
-                  title={t.platform.sidebar.rename}
-                  onClick={() => edit.startEditing(workspace.id, workspace.name)}
-                />
-                <ItemActionButton
-                  icon={Trash2}
-                  tone="danger"
-                  title={t.platform.sidebar.delete}
-                  onClick={() => onRequestDelete(workspace.id, workspace.name)}
-                />
-              </>
-            )}
-          </ItemActionsToolbar>
+          <ItemActions itemName={workspace.name} actions={actions} isActive={isActive} isSelected={isSelected} />
         )}
       </div>
     </div>

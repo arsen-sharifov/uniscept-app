@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
-import { beforeEach, describe, expect, test, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
+import { rectAt, stubProperty } from '@mocks/browser';
 import { TRANSLATIONS } from '@mocks/i18n';
 import { NonForwardingTrigger, TOOLTIP_HELP_TEXT } from '@mocks/tooltip';
 import { Tooltip } from '@/components/Tooltip';
@@ -21,6 +22,45 @@ describe('Tooltip', () => {
 
         expect(trigger).toHaveAttribute('type', 'button');
         expect(trigger).toHaveAccessibleDescription(TOOLTIP_HELP_TEXT);
+      });
+    });
+  });
+
+  describe('GIVEN a tooltip in a browser that does not focus tapped buttons', () => {
+    beforeEach(() => {
+      render(<Tooltip text={TOOLTIP_HELP_TEXT} />);
+    });
+
+    describe('WHEN the info trigger is tapped', () => {
+      beforeEach(() => {
+        fireEvent.click(screen.getByRole('button', { name: TRANSLATIONS.common.moreInfo }));
+      });
+
+      test('THEN the trigger takes focus, which shows the help text', () => {
+        expect(screen.getByRole('button', { name: TRANSLATIONS.common.moreInfo })).toHaveFocus();
+      });
+    });
+  });
+
+  describe('GIVEN a tooltip near the right edge of a narrow window', () => {
+    beforeEach(() => {
+      stubProperty(window, 'innerWidth', 360);
+      vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue(
+        rectAt({ left: 200, top: 100, width: 200, height: 24 }),
+      );
+    });
+
+    afterEach(() => {
+      vi.restoreAllMocks();
+    });
+
+    describe('WHEN it renders', () => {
+      beforeEach(() => {
+        render(<Tooltip text={TOOLTIP_HELP_TEXT} />);
+      });
+
+      test('THEN the help text shifts left to stay inside the window', () => {
+        expect(screen.getByRole('tooltip').style.getPropertyValue('--tooltip-shift')).toBe('-48px');
       });
     });
   });

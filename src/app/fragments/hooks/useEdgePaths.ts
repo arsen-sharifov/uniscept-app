@@ -3,11 +3,13 @@
 import { type RefObject, useCallback, useEffect, useState } from 'react';
 
 import type { IHeroEdge, IHeroEdgePath, IRect } from '@interfaces';
+import { useMediaQuery } from '@hooks';
 
-import { HERO_REMEASURE_DELAY_MS } from '../consts';
+import { DESKTOP_QUERY, HERO_REMEASURE_DELAY_MS } from '../consts';
 import { buildEdgePath, measureLayoutRect } from '../utils';
 
 export const useEdgePaths = (stageRef: RefObject<HTMLElement | null>, edges: IHeroEdge[]): IHeroEdgePath[] => {
+  const isStacked = !useMediaQuery(DESKTOP_QUERY);
   const [paths, setPaths] = useState<IHeroEdgePath[]>([]);
 
   const measure = useCallback(() => {
@@ -26,11 +28,11 @@ export const useEdgePaths = (stageRef: RefObject<HTMLElement | null>, edges: IHe
           const source = rectOf(edge.source);
           const target = rectOf(edge.target);
 
-          return source && target ? buildEdgePath(edge, source, target) : null;
+          return source && target ? buildEdgePath(edge, source, target, isStacked) : null;
         })
         .filter((path): path is IHeroEdgePath => path !== null),
     );
-  }, [edges, stageRef]);
+  }, [edges, isStacked, stageRef]);
 
   useEffect(() => {
     measure();

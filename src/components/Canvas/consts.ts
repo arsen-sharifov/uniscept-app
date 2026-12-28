@@ -9,10 +9,11 @@ import type {
   INodeBandStyle,
   TCanvasPattern,
   TEdgeKind,
+  TFitPadding,
   TNodeBandTone,
   TVisibleSaveStatus,
 } from '@interfaces';
-
+import { FLOW_NODE_SELECTOR } from '@constants';
 import { ECanvasTool, LineToBar } from '@/components/tools';
 
 export const HANDLE_POSITIONS: IHandlePosition[] = [
@@ -47,8 +48,32 @@ export const RUBBER_LINE_DOT_STROKE_WIDTH = 1.5;
 
 export const CONNECTION_RADIUS = 32;
 export const NODE_DRAG_THRESHOLD = 3;
-export const OPEN_COMMENTS_Z_INDEX = 2000;
+export const TOUCH_MOVE_TOLERANCE_PX = 10;
+export const RAISED_NODE_Z_INDEX = 2000;
 export const OVERLAY_VIEWPORT_MARGIN = 8;
+
+export const DRAGGABLE_NODE_SELECTOR = `${FLOW_NODE_SELECTOR}.draggable`;
+
+export const LONG_PRESS_MS = 500;
+export const FLOW_SURFACE_SELECTOR = '.react-flow';
+export const LONG_PRESS_IGNORED_SELECTOR = '.react-flow__handle, .nokey, [contenteditable="true"], input, textarea';
+
+export const FLOW_VIEWPORT_SELECTOR = '.react-flow__viewport';
+export const NODE_CARD_SELECTOR = `.nokey, ${FLOW_NODE_SELECTOR}`;
+export const NODE_REVEAL_MARGIN_PX = 12;
+export const NODE_READING_ZOOM = 1;
+export const NODE_ENLARGE_BELOW_ZOOM = 0.85;
+export const NODE_ENLARGE_DURATION_MS = 200;
+export const TOOLBAR_SELECTOR = '[data-toolbar]';
+export const COMMENTS_SHEET_SELECTOR = '[data-comments-sheet]';
+export const BAR_STRIP_SELECTOR = '[data-bar-strip]';
+export const SELECTION_REVEAL_DELAY_MS = 320;
+export const SELECTION_REVEAL_DURATION_MS = 220;
+
+export const TOUCH_SCALE_PROPERTY = '--canvas-touch-scale';
+export const TOUCH_SCALE_MIN = 0.5;
+export const TOUCH_SCALE_MAX = 2;
+export const TOUCH_SCALE_STEP = 0.25;
 
 export const ZOOM_STEP_FACTOR = 1.25;
 export const ZOOM_MIN = 0.2;
@@ -112,6 +137,7 @@ export const LOAD_TIMEOUT_MS = 15000;
 export const LOAD_TIMEOUT_MESSAGE = 'Request timed out';
 
 export const FRESH_FIT_PADDING = 0.22;
+export const COMPACT_FIT_PADDING: TFitPadding = { top: '20px', right: '16px', bottom: '20px', left: '16px' };
 export const FIT_REQUEST_DURATION_MS = 240;
 
 export const NODE_BAND_TONES: Record<TNodeBandTone, INodeBandStyle> = {

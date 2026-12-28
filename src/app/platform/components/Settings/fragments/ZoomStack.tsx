@@ -28,7 +28,7 @@ export const ZoomStack = ({ value, onChange, label }: IZoomStackProps) => (
           aria-checked={isActive}
           onClick={() => onChange(option)}
           className={clsx(
-            'group relative flex-1 cursor-pointer rounded-lg py-2.5 font-grotesk text-[13px] font-semibold tracking-tight tabular-nums',
+            'group relative flex-1 cursor-pointer rounded-lg py-2.5 font-grotesk text-[13px] font-semibold tracking-tight tabular-nums pointer-coarse:min-h-11',
             'transition-[background-color,color,transform] duration-200 ease-out motion-reduce:transition-none',
             'focus-visible:ring-2 focus-visible:ring-[color:var(--ring-focus)] focus-visible:outline-none',
             'active:translate-y-px',

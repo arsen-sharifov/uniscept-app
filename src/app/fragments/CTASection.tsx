@@ -16,17 +16,17 @@ export const CTASection = () => {
 
       <div className="relative mx-auto max-w-4xl py-8 text-center">
         <div>
-          <h2 className="font-grotesk text-[clamp(2.8rem,5.5vw,4.75rem)] leading-[1.04] font-medium tracking-[-0.02em] text-[color:var(--hero-title)]">
+          <h2 className="font-grotesk text-[clamp(2.8rem,5.5vw,4.75rem)] leading-[1.04] font-medium tracking-[-0.02em] text-[color:var(--hero-title)] narrow:text-[2.25rem]">
             {t.landing.cta.title1}
             <br />
             <span className="text-[color:var(--hero-accent-text)]">{t.landing.cta.title2}</span>
           </h2>
-          <p className="mx-auto mt-6 max-w-2xl font-grotesk text-lg leading-relaxed text-[color:var(--hero-ground-muted)] lg:text-xl">
+          <p className="mx-auto mt-6 max-w-2xl font-grotesk text-lg leading-relaxed text-balance text-[color:var(--hero-ground-muted)] lg:text-xl">
             {t.landing.cta.subtitle}
           </p>
           <Link
             href="/signup"
-            className="group mt-10 inline-flex items-center gap-2.5 rounded-md bg-[color:var(--hero-lime)] px-8 py-4 font-mono-ui text-[12.5px] font-bold tracking-[0.14em] text-[color:var(--hero-lime-ink)] uppercase shadow-[0_16px_40px_-14px_var(--hero-lime-glow)] transition-colors duration-200 hover:bg-[color:var(--hero-lime-strong)] focus-visible:ring-2 focus-visible:ring-[color:var(--hero-lime-glow)] focus-visible:outline-none"
+            className="group mt-10 inline-flex items-center gap-2.5 rounded-md bg-[color:var(--hero-lime)] px-8 py-4 font-mono-ui text-[12.5px] font-bold tracking-[0.14em] text-[color:var(--hero-lime-ink)] uppercase shadow-[0_16px_40px_-14px_var(--hero-lime-glow)] transition-colors duration-200 hover:bg-[color:var(--hero-lime-strong)] focus-visible:ring-2 focus-visible:ring-[color:var(--hero-lime-glow)] focus-visible:outline-none narrow:px-6"
           >
             {t.landing.cta.button}
             <ArrowRight

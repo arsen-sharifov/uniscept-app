@@ -52,6 +52,7 @@ describe('CanvasEdge', () => {
         expect(edgeGroup()).toHaveAttribute('data-kind', 'ordinary');
         expect(edgeGroup()).toHaveAttribute('data-ending', 'arrow');
         expect(edgeGroup()).not.toHaveAttribute('data-parallel');
+        expect(edgeGroup()).not.toHaveAttribute('data-crowded');
       });
     });
   });
@@ -122,6 +123,7 @@ describe('CanvasEdge', () => {
         expect(edgeGroup()).toHaveAttribute('data-kind', 'objection');
         expect(edgeGroup()).toHaveAttribute('data-ending', 'bar');
         expect(edgeGroup()).toHaveAttribute('data-parallel', 'true');
+        expect(edgeGroup()).toHaveAttribute('data-crowded', 'true');
       });
     });
   });

@@ -7,9 +7,10 @@ import type { IRichTextDocument, IRichTextValue, TTextColor } from '@interfaces'
 
 export type TFormattingToolbarMode = 'format' | 'link' | 'color';
 
-export interface IRichTextSubmitControl {
+export interface IRichTextEditorControls {
   disabled: boolean;
   submit: () => void;
+  cancel: () => void;
 }
 
 export interface IRichTextEditorOptions {
@@ -25,7 +26,7 @@ export interface IRichTextEditorOptions {
   onChange?: (document: IRichTextDocument) => void;
   onCancel?: () => void;
   onLeave?: (value: IRichTextValue) => void;
-  renderSubmit?: (control: IRichTextSubmitControl) => ReactNode;
+  renderControls?: (control: IRichTextEditorControls) => ReactNode;
 }
 
 export interface IEditorKeymapHandlers {
@@ -60,6 +61,7 @@ export interface IEditorSurfaceModel {
   toolbarKey: PluginKey;
   toolbarOptions: BubbleMenuProps['options'];
   submit: () => void;
+  cancel: () => void;
   handleToolbarBlur: (event: FocusEvent<HTMLElement>) => void;
 }
 

@@ -8,7 +8,7 @@ import { completePasswordReset, verifyPasswordReset } from '@api/client';
 import { useTranslations } from '@/i18n';
 import { event } from '@/lib/events';
 
-import { AuthButton, AuthField, AuthHeading, AuthLink, AuthNotice } from '../fragments';
+import { AuthButton, AuthField, AuthFootnote, AuthHeading, AuthLink, AuthNotice } from '../fragments';
 import { isUnfinishedInvitee } from '../utils';
 
 const ResetPasswordPage = () => {
@@ -98,9 +98,9 @@ const ResetPasswordPage = () => {
 
         <AuthNotice tone="alert">{t.auth.resetPassword.rejected}</AuthNotice>
 
-        <p className="mt-6 text-center font-grotesk text-sm text-[color:var(--hero-ground-muted)]">
+        <AuthFootnote>
           <AuthLink href="/forgot-password">{t.auth.resetPassword.requestNew}</AuthLink>
-        </p>
+        </AuthFootnote>
       </div>
     );
   }

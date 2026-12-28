@@ -6,8 +6,8 @@ import { useRef, useState, type MouseEvent } from 'react';
 
 import type { IInlineEdit, IMyInvitation, IWorkspaceItem } from '@interfaces';
 
-import { getInitials } from '@/components/Avatar';
 import { Popover } from '@/components/Popover';
+import { WorkspaceBadge } from '@/components/WorkspaceBadge';
 import { useTranslations } from '@/i18n';
 
 import { InvitationCard } from './InvitationCard';
@@ -70,7 +70,7 @@ export const WorkspaceSwitcher = ({
       }}
       placement="bottom-start"
       offset={6}
-      panelClassName="w-60 [--popover-cap:60vh]"
+      panelClassName="w-60 [--popover-cap:calc(var(--visible-height)*0.6)] compact:w-[min(18rem,calc(100vw-1rem))]"
       renderTrigger={(trigger) => (
         <button
           type="button"
@@ -81,18 +81,13 @@ export const WorkspaceSwitcher = ({
           }}
           data-tour="sidebarWorkspaceSwitcher"
           className={clsx(
-            'group flex w-full min-w-0 cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-left transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-[color:var(--ring-focus)] focus-visible:outline-none active:bg-[color:var(--accent-soft)] motion-reduce:transition-none',
+            'group flex w-full min-w-0 cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-left transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-[color:var(--ring-focus)] focus-visible:outline-none active:bg-[color:var(--accent-soft)] motion-reduce:transition-none pointer-coarse:min-h-11',
             open
               ? 'bg-[color:var(--surface-overlay)] ring-1 ring-[color:var(--border)] ring-inset'
               : 'hover:bg-[color:var(--surface-overlay)]',
           )}
         >
-          <span
-            aria-hidden
-            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-[color:var(--accent-soft)] font-mono-ui text-[11px] font-bold text-[color:var(--accent-text)] uppercase ring-1 ring-[color:var(--border-strong)]"
-          >
-            {active ? getInitials(active.name) : <LayoutGrid className="h-3.5 w-3.5" strokeWidth={2} />}
-          </span>
+          <WorkspaceBadge name={active?.name} />
           <span
             className={clsx(
               'min-w-0 flex-1 truncate font-grotesk text-sm font-semibold',
@@ -147,7 +142,7 @@ export const WorkspaceSwitcher = ({
           type="button"
           data-tour="sidebarWorkspaceCreate"
           onClick={() => onCreateWorkspace?.()}
-          className="flex shrink-0 cursor-pointer items-center gap-1 rounded-lg px-1.5 py-1 font-grotesk text-[11px] font-medium whitespace-nowrap text-[color:var(--accent-text)] transition-colors duration-150 hover:bg-[color:var(--accent-soft)] focus-visible:ring-2 focus-visible:ring-[color:var(--ring-focus)] focus-visible:outline-none active:bg-[color:var(--accent-soft)] motion-reduce:transition-none"
+          className="flex shrink-0 cursor-pointer items-center gap-1 rounded-lg px-1.5 py-1 font-grotesk text-[11px] font-medium whitespace-nowrap text-[color:var(--accent-text)] transition-colors duration-150 hover:bg-[color:var(--accent-soft)] focus-visible:ring-2 focus-visible:ring-[color:var(--ring-focus)] focus-visible:outline-none active:bg-[color:var(--accent-soft)] motion-reduce:transition-none pointer-coarse:min-h-11"
           title={t.platform.sidebar.newWorkspace}
         >
           <Plus className="h-3 w-3" />
@@ -168,7 +163,7 @@ export const WorkspaceSwitcher = ({
               type="button"
               data-tour="sidebarWorkspaceCreate"
               onClick={() => onCreateWorkspace?.()}
-              className="cursor-pointer rounded-lg bg-[color:var(--accent)] px-3 py-1.5 font-grotesk text-xs font-semibold text-[color:var(--on-accent)] shadow-[0_10px_28px_-12px_var(--accent-glow)] transition-colors duration-150 hover:bg-[color:var(--accent-strong)] focus-visible:ring-2 focus-visible:ring-[color:var(--ring-focus)] focus-visible:outline-none active:bg-[color:var(--accent-strong)] motion-reduce:transition-none"
+              className="cursor-pointer rounded-lg bg-[color:var(--accent)] px-3 py-1.5 font-grotesk text-xs font-semibold text-[color:var(--on-accent)] shadow-[0_10px_28px_-12px_var(--accent-glow)] transition-colors duration-150 hover:bg-[color:var(--accent-strong)] focus-visible:ring-2 focus-visible:ring-[color:var(--ring-focus)] focus-visible:outline-none active:bg-[color:var(--accent-strong)] motion-reduce:transition-none pointer-coarse:min-h-11"
             >
               {t.platform.sidebar.newWorkspace}
             </button>

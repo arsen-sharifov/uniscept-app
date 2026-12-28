@@ -108,6 +108,14 @@ export const seedLanguage = async (userId: string, language: string): Promise<vo
   if (error) throw new Error(`Could not set the language of ${userId}: ${error.message}`);
 };
 
+export const seedDefaultZoom = async (userId: string, defaultZoom: number): Promise<void> => {
+  const { error } = await getAdminClient()
+    .from('user_preferences')
+    .upsert({ user_id: userId, default_zoom: defaultZoom });
+
+  if (error) throw new Error(`Could not set the default zoom of ${userId}: ${error.message}`);
+};
+
 export const deleteOnboarding = async (userId: string): Promise<void> => {
   const { error } = await getAdminClient().from('user_onboarding').delete().eq('user_id', userId);
 

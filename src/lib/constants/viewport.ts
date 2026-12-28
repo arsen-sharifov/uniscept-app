@@ -1,0 +1,2 @@
+export const ON_SCREEN_KEYBOARD_MIN_HEIGHT_PX = 50;
+export const PINCH_ZOOM_MIN_SCALE = 1.01;

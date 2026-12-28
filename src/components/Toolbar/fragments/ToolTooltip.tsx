@@ -15,7 +15,7 @@ export const ToolTooltip = ({ tool, top, visible }: IToolTooltipProps) => (
     role="tooltip"
     aria-hidden={!visible}
     className={clsx(
-      'pointer-events-none fixed right-[4.75rem] z-50 transition-[opacity,transform] duration-150 ease-out motion-reduce:transition-none',
+      'pointer-events-none fixed right-[calc(var(--toolbar-width)+1.25rem+var(--safe-right))] z-50 transition-[opacity,transform] duration-150 ease-out motion-reduce:transition-none',
       visible ? 'translate-x-0 opacity-100' : 'translate-x-1 opacity-0',
     )}
     style={{ top }}

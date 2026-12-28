@@ -277,7 +277,7 @@ describe('EditorSurface', () => {
           clearOnSubmit
           onSubmit={onSubmit}
           onChange={onChange}
-          renderSubmit={({ disabled, submit }) => (
+          renderControls={({ disabled, submit }) => (
             <button type="button" disabled={disabled} onClick={submit}>
               Send
             </button>
@@ -427,6 +427,56 @@ describe('EditorSurface', () => {
 
       test('THEN the empty line prompts with the new placeholder', () => {
         expect(editorBox().querySelector('p')).toHaveAttribute('data-placeholder', SWITCHED_EDITOR_PLACEHOLDER);
+      });
+    });
+  });
+
+  describe('GIVEN an editor with its own save and cancel buttons', () => {
+    beforeEach(() => {
+      render(
+        <EditorSurface
+          text="Idea"
+          ariaLabel="Draft"
+          maxLength={100}
+          onSubmit={onSubmit}
+          onCancel={onCancel}
+          onLeave={onLeave}
+          renderControls={({ submit, cancel }) => (
+            <>
+              <button type="button" onClick={cancel}>
+                Cancel
+              </button>
+              <button type="button" onClick={submit}>
+                Done
+              </button>
+            </>
+          )}
+        />,
+      );
+    });
+
+    describe('WHEN Cancel is pressed and focus then leaves', () => {
+      beforeEach(() => {
+        fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+        fireEvent.blur(editorBox());
+      });
+
+      test('THEN only the cancel is reported', () => {
+        expect(onCancel).toHaveBeenCalledOnce();
+        expect(onLeave).not.toHaveBeenCalled();
+        expect(onSubmit).not.toHaveBeenCalled();
+      });
+    });
+
+    describe('WHEN Done is pressed and focus then leaves', () => {
+      beforeEach(() => {
+        fireEvent.click(screen.getByRole('button', { name: 'Done' }));
+        fireEvent.blur(editorBox());
+      });
+
+      test('THEN the text is submitted once', () => {
+        expect(onSubmit).toHaveBeenCalledExactlyOnceWith({ text: 'Idea' });
+        expect(onLeave).not.toHaveBeenCalled();
       });
     });
   });

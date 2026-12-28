@@ -58,6 +58,23 @@ describe('useVignettePhase', () => {
     });
   });
 
+  describe('GIVEN a vignette that is not running', () => {
+    beforeEach(() => {
+      phase = renderHook(() => useVignettePhase(3, VIGNETTE_INTERVAL_MS, false)).result;
+    });
+
+    describe('WHEN intervals pass', () => {
+      beforeEach(() => {
+        act(() => vi.advanceTimersByTime(VIGNETTE_INTERVAL_MS * 2));
+      });
+
+      test('THEN it stays on the first phase without a timer', () => {
+        expect(phase.current).toBe(0);
+        expect(vi.getTimerCount()).toBe(0);
+      });
+    });
+  });
+
   describe('GIVEN reduced motion before the vignette mounts', () => {
     beforeEach(() => {
       media.change(REDUCED_MOTION_QUERY, true);

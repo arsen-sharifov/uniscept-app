@@ -1,7 +1,7 @@
 import type { LucideIcon } from 'lucide-react';
 import type { KeyboardEvent, MouseEvent, RefObject } from 'react';
 
-import type { TCanvasExportFormat, TTourAnchor, TTranslations } from '@interfaces';
+import type { ICanvasAction, TCanvasExportFormat, TTourAnchor, TTranslations } from '@interfaces';
 
 export type TToolKind = 'mode' | 'action';
 
@@ -12,6 +12,7 @@ export interface IToolItem {
   icon: LucideIcon;
   label?: string;
   description?: string;
+  touchHint?: string;
   shortcut?: string;
   kind?: TToolKind;
   tone?: TToolTone;
@@ -42,6 +43,19 @@ export interface IToolbarModel {
   handleToolClick: (id: string) => void;
 }
 
+export interface IBarLayout {
+  barTools: IToolItem[];
+  sheetGroups: IToolGroup[];
+}
+
+export type TToolbarTone = TToolTone | 'neutral' | 'active';
+
+export interface ISelectionActions {
+  actions: ICanvasAction[];
+  linkActions: ICanvasAction[];
+  clearSelection: () => void;
+}
+
 export interface IToolAvailability {
   canUndo: boolean;
   canRedo: boolean;
@@ -53,6 +67,12 @@ export type TCanvasToolsTranslations = TTranslations['platform']['canvas']['tool
 export type TTextFormattingTranslations = TTranslations['platform']['canvas']['formatting'];
 
 export type TMenuOpener = 'pointer' | 'keyboard';
+
+export interface IUseToolbarMenuOptions {
+  isBusy?: boolean;
+  view?: string;
+  keepOpenSelector?: string;
+}
 
 interface IToolbarMenuModel {
   open: boolean;
@@ -68,10 +88,18 @@ export interface IToolbarMenu extends IToolbarMenuModel {
   close: (restoreFocus: boolean) => void;
 }
 
-export interface IExportMenuModel extends IToolbarMenuModel {
+export interface ICanvasExportState {
   disabled: boolean;
   loading: boolean;
   hint: string | null;
+}
+
+export interface ICanvasExportModel extends ICanvasExportState {
+  clearHint: () => void;
+  exportFormat: (format: TCanvasExportFormat) => Promise<boolean>;
+}
+
+export interface IExportMenuModel extends IToolbarMenuModel, ICanvasExportState {
   exportFormat: (format: TCanvasExportFormat) => void;
 }
 

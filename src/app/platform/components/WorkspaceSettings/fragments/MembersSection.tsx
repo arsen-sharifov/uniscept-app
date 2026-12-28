@@ -119,7 +119,7 @@ export const MembersSection = ({
               />
             </div>
             <RoleSelect
-              className="w-40"
+              className="w-40 narrow:min-w-32 narrow:flex-1"
               value={effectiveInviteRoleId}
               roles={assignableRoles}
               onChange={setInviteRoleId}
@@ -156,7 +156,7 @@ export const MembersSection = ({
                       <button
                         type="button"
                         onClick={() => onRevokeInvitation(invitation.id)}
-                        className="flex shrink-0 cursor-pointer items-center gap-1 rounded-lg px-2 py-1 font-grotesk text-xs font-medium text-[color:var(--text-muted)] opacity-0 transition-[color,background-color,opacity] duration-150 group-focus-within:opacity-100 group-hover:opacity-100 hover:bg-[color:var(--status-error-bg)] hover:text-[color:var(--status-error)] focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-[color:var(--ring-focus)] focus-visible:outline-none active:bg-[color:var(--status-error-soft)] active:text-[color:var(--status-error)] motion-reduce:transition-none"
+                        className="flex shrink-0 cursor-pointer items-center gap-1 rounded-lg px-2 py-1 font-grotesk text-xs font-medium text-[color:var(--text-muted)] opacity-0 transition-[color,background-color,opacity] duration-150 group-focus-within:opacity-100 group-hover:opacity-100 hover:bg-[color:var(--status-error-bg)] hover:text-[color:var(--status-error)] focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-[color:var(--ring-focus)] focus-visible:outline-none active:bg-[color:var(--status-error-soft)] active:text-[color:var(--status-error)] motion-reduce:transition-none pointer-coarse:min-h-11 pointer-coarse:opacity-100"
                       >
                         <X className="h-3.5 w-3.5" aria-hidden />
                         {t.platform.workspaceSettings.members.revoke}

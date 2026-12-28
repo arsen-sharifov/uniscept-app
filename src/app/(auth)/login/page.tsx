@@ -8,7 +8,7 @@ import { useTranslations } from '@/i18n';
 import { event } from '@/lib/events';
 import { useAuthFlowStore } from '@/lib/stores';
 
-import { AuthButton, AuthField, AuthHeading, AuthLink, AuthNotice } from '../fragments';
+import { AuthButton, AuthField, AuthFootnote, AuthHeading, AuthLink, AuthNotice } from '../fragments';
 
 const LoginPage = () => {
   const [email, setEmail] = useState('');
@@ -76,6 +76,7 @@ const LoginPage = () => {
           id="email"
           label={t.auth.signIn.email}
           type="email"
+          autoComplete="email"
           value={email}
           onChange={(inputEvent) => setEmail(inputEvent.target.value)}
           required
@@ -86,6 +87,7 @@ const LoginPage = () => {
           id="password"
           label={t.auth.signIn.password}
           type="password"
+          autoComplete="current-password"
           value={password}
           onChange={(inputEvent) => setPassword(inputEvent.target.value)}
           required
@@ -103,9 +105,9 @@ const LoginPage = () => {
         </AuthButton>
       </form>
 
-      <p className="mt-6 text-center font-grotesk text-sm text-[color:var(--hero-ground-muted)]">
+      <AuthFootnote>
         {t.auth.signIn.noAccount} <AuthLink href="/signup">{t.auth.signIn.signUpLink}</AuthLink>
-      </p>
+      </AuthFootnote>
     </div>
   );
 };

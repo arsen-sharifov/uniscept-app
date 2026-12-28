@@ -1,11 +1,12 @@
 import { DndContext } from '@dnd-kit/core';
 import { SortableContext } from '@dnd-kit/sortable';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
 import type { IFlattenedItem } from '@interfaces';
-import { MAX_NAME_LENGTH } from '@constants';
-import { TRANSLATIONS } from '@mocks/i18n';
+import { COARSE_POINTER_QUERY, MAX_NAME_LENGTH } from '@constants';
+import { stubMediaQueries } from '@mocks/browser';
+import { TRANSLATIONS, translate } from '@mocks/i18n';
 import { inlineEdit, MIXED_ROWS } from '@mocks/sidebar';
 import { SortableNavItem } from '@/components/Sidebar/fragments/dnd';
 import { usePermissionsStore } from '@/lib/stores';
@@ -16,6 +17,7 @@ const onItemClick = vi.fn();
 const onToggleCollapse = vi.fn();
 const onCreateThread = vi.fn();
 const onRequestDelete = vi.fn();
+const onRequestMove = vi.fn();
 const startEditing = vi.fn();
 const onDragStart = vi.fn();
 
@@ -50,8 +52,17 @@ const grip = () => screen.queryByRole('button', { name: TRANSLATIONS.platform.si
 
 const action = (title: string) => screen.queryByTitle(title);
 
+const moreButton = (name: string) =>
+  screen.getByRole('button', { name: translate('platform.sidebar.rowActions', { name }) });
+
+const menuItems = () =>
+  within(screen.getByRole('dialog'))
+    .getAllByRole('button')
+    .map((item) => item.textContent);
+
 afterEach(() => {
   usePermissionsStore.getState().clearAccess();
+  vi.unstubAllGlobals();
 });
 
 describe('SortableNavItem', () => {
@@ -323,6 +334,87 @@ describe('SortableNavItem', () => {
           'maxlength',
           String(MAX_NAME_LENGTH),
         );
+      });
+    });
+  });
+
+  describe('GIVEN a folder row on a touch screen for a structure manager', () => {
+    beforeEach(() => {
+      stubMediaQueries().change(COARSE_POINTER_QUERY, true);
+      usePermissionsStore.setState({ canManageStructure: true });
+      renderRow(row('f1'), { onRequestMove });
+    });
+
+    describe('WHEN it renders', () => {
+      test('THEN one button named after the row stands for all its actions', () => {
+        expect(moreButton('Folder f1')).toHaveAttribute('aria-expanded', 'false');
+        expect(action(TRANSLATIONS.platform.sidebar.rename)).not.toBeInTheDocument();
+      });
+    });
+
+    describe('WHEN that button is pressed', () => {
+      beforeEach(() => {
+        fireEvent.click(moreButton('Folder f1'));
+      });
+
+      test('THEN the menu lists every action of the row without opening it', () => {
+        expect(menuItems()).toEqual([
+          TRANSLATIONS.platform.sidebar.newThread,
+          TRANSLATIONS.platform.sidebar.rename,
+          TRANSLATIONS.platform.sidebar.moveToFolder,
+          TRANSLATIONS.platform.sidebar.delete,
+        ]);
+        expect(onToggleCollapse).not.toHaveBeenCalled();
+      });
+
+      test('THEN the tour can find the move in it', () => {
+        expect(screen.getByRole('button', { name: TRANSLATIONS.platform.sidebar.moveToFolder })).toHaveAttribute(
+          'data-tour',
+          'sidebarRowMove',
+        );
+      });
+    });
+
+    describe('WHEN the move is picked from the menu', () => {
+      beforeEach(() => {
+        fireEvent.click(moreButton('Folder f1'));
+        fireEvent.click(screen.getByRole('button', { name: TRANSLATIONS.platform.sidebar.moveToFolder }));
+      });
+
+      test('THEN the move of that row is requested and the menu closes', () => {
+        expect(onRequestMove).toHaveBeenCalledExactlyOnceWith('f1');
+        expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+      });
+    });
+  });
+
+  describe('GIVEN a thread row on a touch screen where moving is off', () => {
+    beforeEach(() => {
+      stubMediaQueries().change(COARSE_POINTER_QUERY, true);
+      usePermissionsStore.setState({ canManageStructure: true });
+      renderRow(row('t2'));
+      fireEvent.click(moreButton('Thread t2'));
+    });
+
+    describe('WHEN its menu is open', () => {
+      test('THEN it offers only rename and delete', () => {
+        expect(menuItems()).toEqual([TRANSLATIONS.platform.sidebar.rename, TRANSLATIONS.platform.sidebar.delete]);
+      });
+    });
+  });
+
+  describe('GIVEN a thread row on a touch screen for a member who may not manage the structure', () => {
+    beforeEach(() => {
+      stubMediaQueries().change(COARSE_POINTER_QUERY, true);
+      usePermissionsStore.setState({ canManageStructure: false });
+      renderRow(row('t2'), { onRequestMove });
+    });
+
+    describe('WHEN it renders', () => {
+      test('THEN there is no button for actions', () => {
+        expect(
+          screen.queryByRole('button', { name: translate('platform.sidebar.rowActions', { name: 'Thread t2' }) }),
+        ).not.toBeInTheDocument();
       });
     });
   });

@@ -92,7 +92,7 @@ export const MemberRow = ({
     return (
       <div className="flex items-center gap-1.5">
         <RoleSelect
-          className="w-32"
+          className="w-32 narrow:flex-1"
           value={member.roleId}
           roles={roles}
           onChange={handleRoleChange}
@@ -104,7 +104,7 @@ export const MemberRow = ({
             onClick={() => setConfirmingRemove(true)}
             title={t.platform.workspaceSettings.members.remove}
             aria-label={t.platform.workspaceSettings.members.remove}
-            className="cursor-pointer rounded-lg p-1.5 text-[color:var(--text-subtle)] opacity-0 transition-[color,background-color,opacity] duration-150 group-focus-within:opacity-100 group-hover:opacity-100 hover:bg-[color:var(--status-error-bg)] hover:text-[color:var(--status-error)] focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-[color:var(--ring-focus)] focus-visible:outline-none active:bg-[color:var(--status-error-soft)] active:text-[color:var(--status-error)] motion-reduce:transition-none"
+            className="flex cursor-pointer items-center justify-center rounded-lg p-1.5 text-[color:var(--text-subtle)] opacity-0 transition-[color,background-color,opacity] duration-150 group-focus-within:opacity-100 group-hover:opacity-100 hover:bg-[color:var(--status-error-bg)] hover:text-[color:var(--status-error)] focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-[color:var(--ring-focus)] focus-visible:outline-none active:bg-[color:var(--status-error-soft)] active:text-[color:var(--status-error)] motion-reduce:transition-none pointer-coarse:h-11 pointer-coarse:w-11 pointer-coarse:opacity-100"
           >
             <Trash2 className="h-3.5 w-3.5" aria-hidden />
           </button>
@@ -114,7 +114,7 @@ export const MemberRow = ({
   };
 
   return (
-    <div className="group flex items-center gap-3 px-3 py-2.5 transition-colors duration-150 first:rounded-t-xl last:rounded-b-xl hover:bg-[color:var(--surface-overlay)] motion-reduce:transition-none">
+    <div className="group flex items-center gap-3 px-3 py-2.5 transition-colors duration-150 first:rounded-t-xl last:rounded-b-xl hover:bg-[color:var(--surface-overlay)] motion-reduce:transition-none narrow:flex-wrap">
       <Avatar name={displayName} icon={member.avatarIcon} size="sm" />
       <div className="min-w-0 flex-1">
         <p className="flex items-center gap-1.5 font-grotesk text-sm font-medium text-[color:var(--text-strong)]">
@@ -127,7 +127,7 @@ export const MemberRow = ({
         </p>
         <p className="truncate font-mono-ui text-[10px] text-[color:var(--text-label)]">{member.email}</p>
       </div>
-      <div className="shrink-0">{renderControl()}</div>
+      <div className={clsx('shrink-0', canManage && !member.isOwner && 'narrow:w-full')}>{renderControl()}</div>
     </div>
   );
 };

@@ -45,12 +45,13 @@ export const GripActivator = ({
       'pointer-events-none absolute top-1/2 flex h-4 w-4 -translate-y-1/2 cursor-grab touch-none items-center justify-center rounded-lg opacity-0 transition-opacity duration-150 select-none active:cursor-grabbing motion-reduce:transition-none',
       'group-hover/item:pointer-events-auto group-hover/item:opacity-100',
       'focus-visible:pointer-events-auto focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-[color:var(--ring-focus)] focus-visible:outline-none',
+      'pointer-coarse:pointer-events-auto pointer-coarse:inset-y-0 pointer-coarse:left-0 pointer-coarse:h-auto pointer-coarse:w-11 pointer-coarse:translate-y-0 pointer-coarse:opacity-100',
       ITEM_ROW_INSETS[size].grip,
       isActive
         ? 'text-[color:var(--accent-text)]'
         : 'text-[color:var(--text-muted)] hover:text-[color:var(--text-strong)] active:text-[color:var(--accent-text)]',
     )}
   >
-    <GripVertical className="h-3 w-3" strokeWidth={2.5} />
+    <GripVertical className="h-3 w-3 pointer-coarse:h-4 pointer-coarse:w-4" strokeWidth={2.5} />
   </button>
 );

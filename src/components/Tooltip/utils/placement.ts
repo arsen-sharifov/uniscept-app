@@ -1,4 +1,6 @@
-import type { ISize, ITooltipPosition, TTooltipPlacement } from '@interfaces';
+import type { IScreenPoint, ISize, ITooltipPosition, TTooltipPlacement } from '@interfaces';
+
+import { clampToArea, readUsableArea } from '@/lib/utils';
 
 import { PLACEMENT_FALLBACK_ORDER, TRIGGER_GAP, VIEWPORT_MARGIN } from '../consts';
 
@@ -11,14 +13,15 @@ export const getOppositePlacement = (placement: TTooltipPlacement): TTooltipPlac
 };
 
 export const fitsInViewport = (placement: TTooltipPlacement, trigger: DOMRect, tooltip: ISize): boolean => {
-  if (placement === 'top') return trigger.top - TRIGGER_GAP - tooltip.height >= VIEWPORT_MARGIN;
+  const { x, y, width, height } = readUsableArea();
 
-  if (placement === 'bottom')
-    return trigger.bottom + TRIGGER_GAP + tooltip.height <= window.innerHeight - VIEWPORT_MARGIN;
+  if (placement === 'top') return trigger.top - TRIGGER_GAP - tooltip.height >= y + VIEWPORT_MARGIN;
 
-  if (placement === 'left') return trigger.left - TRIGGER_GAP - tooltip.width >= VIEWPORT_MARGIN;
+  if (placement === 'bottom') return trigger.bottom + TRIGGER_GAP + tooltip.height <= y + height - VIEWPORT_MARGIN;
 
-  return trigger.right + TRIGGER_GAP + tooltip.width <= window.innerWidth - VIEWPORT_MARGIN;
+  if (placement === 'left') return trigger.left - TRIGGER_GAP - tooltip.width >= x + VIEWPORT_MARGIN;
+
+  return trigger.right + TRIGGER_GAP + tooltip.width <= x + width - VIEWPORT_MARGIN;
 };
 
 export const choosePlacement = (preferred: TTooltipPlacement, trigger: DOMRect, tooltip: ISize): TTooltipPlacement => {
@@ -27,33 +30,29 @@ export const choosePlacement = (preferred: TTooltipPlacement, trigger: DOMRect, 
   return candidates.find((candidate) => fitsInViewport(candidate, trigger, tooltip)) ?? preferred;
 };
 
-const computeBeforeClamp = (
-  placement: TTooltipPlacement,
-  trigger: DOMRect,
-  tooltip: ISize,
-): { top: number; left: number } => {
+const computeBeforeClamp = (placement: TTooltipPlacement, trigger: DOMRect, tooltip: ISize): IScreenPoint => {
   if (placement === 'top') {
     return {
-      top: trigger.top - TRIGGER_GAP - tooltip.height,
-      left: trigger.left + trigger.width / 2 - tooltip.width / 2,
+      y: trigger.top - TRIGGER_GAP - tooltip.height,
+      x: trigger.left + trigger.width / 2 - tooltip.width / 2,
     };
   }
   if (placement === 'bottom') {
     return {
-      top: trigger.bottom + TRIGGER_GAP,
-      left: trigger.left + trigger.width / 2 - tooltip.width / 2,
+      y: trigger.bottom + TRIGGER_GAP,
+      x: trigger.left + trigger.width / 2 - tooltip.width / 2,
     };
   }
   if (placement === 'left') {
     return {
-      top: trigger.top + trigger.height / 2 - tooltip.height / 2,
-      left: trigger.left - TRIGGER_GAP - tooltip.width,
+      y: trigger.top + trigger.height / 2 - tooltip.height / 2,
+      x: trigger.left - TRIGGER_GAP - tooltip.width,
     };
   }
 
   return {
-    top: trigger.top + trigger.height / 2 - tooltip.height / 2,
-    left: trigger.right + TRIGGER_GAP,
+    y: trigger.top + trigger.height / 2 - tooltip.height / 2,
+    x: trigger.right + TRIGGER_GAP,
   };
 };
 
@@ -62,10 +61,12 @@ export const computeTooltipPosition = (
   trigger: DOMRect,
   tooltip: ISize,
 ): ITooltipPosition => {
-  const raw = computeBeforeClamp(placement, trigger, tooltip);
-
-  const left = Math.max(VIEWPORT_MARGIN, Math.min(raw.left, window.innerWidth - tooltip.width - VIEWPORT_MARGIN));
-  const top = Math.max(VIEWPORT_MARGIN, Math.min(raw.top, window.innerHeight - tooltip.height - VIEWPORT_MARGIN));
+  const { x: left, y: top } = clampToArea(
+    computeBeforeClamp(placement, trigger, tooltip),
+    tooltip,
+    readUsableArea(),
+    VIEWPORT_MARGIN,
+  );
 
   return {
     top,
@@ -74,4 +75,16 @@ export const computeTooltipPosition = (
     arrowLeft: trigger.left + trigger.width / 2 - left,
     arrowTop: trigger.top + trigger.height / 2 - top,
   };
+};
+
+export const keepPanelInView = (panel: HTMLElement | null): void => {
+  if (!panel) return;
+
+  const { left, top, width, height } = panel.getBoundingClientRect();
+  const currentShift = Number.parseFloat(panel.style.getPropertyValue('--tooltip-shift')) || 0;
+  const start = left - currentShift;
+  const { x } = clampToArea({ x: start, y: top }, { width, height }, readUsableArea(), VIEWPORT_MARGIN);
+
+  const shift = x - start;
+  if (shift !== currentShift) panel.style.setProperty('--tooltip-shift', `${shift}px`);
 };

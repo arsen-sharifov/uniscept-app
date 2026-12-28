@@ -9,5 +9,5 @@ interface IAuthPanelProps {
 }
 
 export const AuthPanel = ({ className, children }: IAuthPanelProps) => (
-  <div className={clsx(LANDING_SURFACE_CLASSES.sheet, 'p-8', className)}>{children}</div>
+  <div className={clsx(LANDING_SURFACE_CLASSES.sheet, 'p-8 compact:p-5', className)}>{children}</div>
 );

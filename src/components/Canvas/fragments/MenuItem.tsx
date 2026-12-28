@@ -32,7 +32,7 @@ export const MenuItem = ({
     title={disabled ? hint : undefined}
     onClick={disabled ? undefined : onClick}
     className={clsx(
-      'flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-left text-[12px] tracking-tight transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--ring-focus)] focus-visible:outline-none focus-visible:ring-inset motion-reduce:transition-none',
+      'flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-left text-[12px] tracking-tight transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--ring-focus)] focus-visible:outline-none focus-visible:ring-inset motion-reduce:transition-none pointer-coarse:min-h-11 pointer-coarse:text-[14px]',
       disabled && 'cursor-not-allowed text-[color:var(--text-subtle)]',
       !disabled &&
         accent === 'emerald' &&
@@ -62,7 +62,7 @@ export const MenuItem = ({
     </span>
 
     {shortcut && !disabled && (
-      <span className="inline-flex h-4 min-w-4 shrink-0 items-center justify-center rounded-md border border-[color:var(--border)] bg-[color:var(--surface-overlay)] px-1 font-mono-ui text-[9px] tracking-[0.08em] text-[color:var(--text-label)]">
+      <span className="inline-flex h-4 min-w-4 shrink-0 items-center justify-center rounded-md border border-[color:var(--border)] bg-[color:var(--surface-overlay)] px-1 font-mono-ui text-[9px] tracking-[0.08em] text-[color:var(--text-label)] pointer-coarse:hidden">
         {shortcut}
       </span>
     )}

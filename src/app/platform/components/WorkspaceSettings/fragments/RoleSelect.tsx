@@ -56,6 +56,7 @@ export const RoleSelect = ({ value, roles, onChange, ariaLabel, className }: IRo
     const selectedIndex = roles.findIndex((role) => role.id === value);
     window.addEventListener('keydown', onKeyDown, true);
     focusItem(Math.max(selectedIndex, 0));
+    menuRef.current?.scrollIntoView({ block: 'nearest' });
 
     return () => window.removeEventListener('keydown', onKeyDown, true);
   }, [open, roles, value, focusItem]);
@@ -75,7 +76,7 @@ export const RoleSelect = ({ value, roles, onChange, ariaLabel, className }: IRo
         aria-expanded={open}
         aria-label={selectedLabel ? `${ariaLabel}: ${selectedLabel}` : ariaLabel}
         className={clsx(
-          'flex w-full cursor-pointer items-center gap-1.5 rounded-lg border bg-[color:var(--surface-soft)] px-2.5 py-1.5 font-grotesk text-xs font-medium transition-[border-color,background-color] duration-150 focus-visible:ring-2 focus-visible:ring-[color:var(--ring-focus)] focus-visible:outline-none motion-reduce:transition-none',
+          'flex w-full cursor-pointer items-center gap-1.5 rounded-lg border bg-[color:var(--surface-soft)] px-2.5 py-1.5 font-grotesk text-xs font-medium transition-[border-color,background-color] duration-150 focus-visible:ring-2 focus-visible:ring-[color:var(--ring-focus)] focus-visible:outline-none motion-reduce:transition-none pointer-coarse:min-h-11',
           open
             ? 'border-[color:var(--accent)]'
             : 'border-[color:var(--border-strong)] hover:border-[color:var(--text-subtle)] active:border-[color:var(--accent)]',
@@ -99,7 +100,7 @@ export const RoleSelect = ({ value, roles, onChange, ariaLabel, className }: IRo
           tabIndex={-1}
           aria-label={ariaLabel}
           onKeyDown={handleKeyDown}
-          className="absolute top-full left-0 z-20 mt-1 max-h-56 min-w-full overflow-y-auto rounded-xl border border-[color:var(--border)] bg-[color:var(--surface)] p-1 shadow-[var(--shadow-modal)] outline-none"
+          className="absolute top-full left-0 z-20 mt-1 max-h-56 min-w-full overflow-y-auto rounded-xl border border-[color:var(--border)] bg-[color:var(--surface)] p-1 shadow-[var(--shadow-modal)] outline-none narrow:max-w-full"
         >
           {roles.map((role) => {
             const isSelected = role.id === value;
@@ -113,7 +114,7 @@ export const RoleSelect = ({ value, roles, onChange, ariaLabel, className }: IRo
                 tabIndex={-1}
                 onClick={() => select(role.id)}
                 className={clsx(
-                  'relative flex w-full cursor-pointer items-center gap-2 rounded-lg px-2.5 py-1.5 text-left font-grotesk text-xs font-medium transition-colors duration-150 focus:ring-2 focus:ring-[color:var(--ring-focus)] focus:outline-none motion-reduce:transition-none',
+                  'relative flex w-full cursor-pointer items-center gap-2 rounded-lg px-2.5 py-1.5 text-left font-grotesk text-xs font-medium transition-colors duration-150 focus:ring-2 focus:ring-[color:var(--ring-focus)] focus:outline-none motion-reduce:transition-none pointer-coarse:min-h-11',
                   isSelected
                     ? 'bg-[color:var(--accent-soft)] pl-3.5 text-[color:var(--accent-text)]'
                     : 'text-[color:var(--text)] hover:bg-[color:var(--surface-overlay)] focus:bg-[color:var(--surface-overlay)]',

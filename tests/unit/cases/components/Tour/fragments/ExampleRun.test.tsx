@@ -3,7 +3,7 @@ import { type ReactNode, StrictMode } from 'react';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
 import type { TTourStepKey } from '@interfaces';
-import { EXAMPLE_CANVAS_TIMEOUT_MS } from '@constants';
+import { COMPACT_SCREEN_QUERY, EXAMPLE_CANVAS_TIMEOUT_MS } from '@constants';
 import {
   elementAt,
   scrollerAt,
@@ -15,6 +15,7 @@ import {
 } from '@mocks/browser';
 import { THREAD_ID, questionNode } from '@mocks/canvas';
 import { event } from '@mocks/events';
+import { LANDSCAPE_COMMENTS_RECT, LANDSCAPE_PHONE_SCREEN, LANDSCAPE_STEP_CARD_SIZE } from '@mocks/geometry';
 import { TRANSLATIONS } from '@mocks/i18n';
 import {
   snapshot,
@@ -41,13 +42,14 @@ const indexOf = (copyKey: TTourStepKey) => guide.steps.findIndex((step) => step.
 
 const threadStep = indexOf('exampleThread');
 const capsuleStep = indexOf('exampleCapsule');
+const doubtStep = indexOf('exampleDoubt');
 const resolvedStep = indexOf('exampleResolved');
 
-const exampleRun = (stepIndex: number) => (
+const exampleRun = (stepIndex: number, state = snapshot()) => (
   <ExampleRun
     guide={guide}
     stepIndex={stepIndex}
-    snapshot={snapshot()}
+    snapshot={state}
     onCreateExample={onCreateExample}
     onDeleteExample={onDeleteExample}
   />
@@ -308,6 +310,31 @@ describe('ExampleRun', () => {
 
       test('THEN the card docks in the bottom-left corner, clear of the middle of the canvas', () => {
         expect(screen.getByRole('dialog')).toHaveStyle({ left: '12px', top: '536px' });
+      });
+    });
+  });
+
+  describe('GIVEN the scene that leaves a comment on a phone held sideways', () => {
+    beforeEach(() => {
+      stubProperty(window, 'innerWidth', LANDSCAPE_PHONE_SCREEN.width);
+      stubProperty(window, 'innerHeight', LANDSCAPE_PHONE_SCREEN.height);
+      stubProperty(document, 'elementsFromPoint', () => []);
+      vi.spyOn(HTMLDialogElement.prototype, 'offsetWidth', 'get').mockReturnValue(LANDSCAPE_STEP_CARD_SIZE.width);
+      vi.spyOn(HTMLDialogElement.prototype, 'offsetHeight', 'get').mockReturnValue(LANDSCAPE_STEP_CARD_SIZE.height);
+      stubMediaQueries().change(COMPACT_SCREEN_QUERY, true);
+      document.body.append(elementAt({ 'data-tour': 'canvasCommentsPanel' }, LANDSCAPE_COMMENTS_RECT));
+      useOnboardingStore.setState({ run: { guideId: EXAMPLE_GUIDE_ID, stepIndex: doubtStep } });
+    });
+
+    describe('WHEN the comments open along the bottom', () => {
+      beforeEach(() => {
+        render(exampleRun(doubtStep, snapshot({ openCommentsNodeId: 'bean' })));
+        act(() => observer.resize());
+        act(() => frames.flush());
+      });
+
+      test('THEN the card moves up and leaves the comment readable', () => {
+        expect(screen.getByRole('dialog')).toHaveStyle({ left: '432px', top: '12px' });
       });
     });
   });

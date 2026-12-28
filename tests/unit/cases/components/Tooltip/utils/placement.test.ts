@@ -1,11 +1,12 @@
 import { beforeEach, describe, expect, test } from 'vitest';
 
-import { domRect } from '@mocks/browser';
+import { domRect, elementAt } from '@mocks/browser';
 import {
   choosePlacement,
   computeTooltipPosition,
   fitsInViewport,
   getOppositePlacement,
+  keepPanelInView,
 } from '@/components/Tooltip/utils';
 
 beforeEach(() => {
@@ -227,6 +228,42 @@ describe('computeTooltipPosition', () => {
           arrowLeft: 27,
           arrowTop: 20,
         });
+      });
+    });
+  });
+});
+
+describe('keepPanelInView', () => {
+  let panel: HTMLElement | null;
+
+  describe('GIVEN a panel that sticks out past the left edge', () => {
+    beforeEach(() => {
+      panel = elementAt({}, { left: -40, top: 100, width: 200, height: 24 });
+    });
+
+    describe('WHEN it is kept in view', () => {
+      beforeEach(() => {
+        keepPanelInView(panel);
+      });
+
+      test('THEN it shifts right up to the viewport margin', () => {
+        expect(panel?.style.getPropertyValue('--tooltip-shift')).toBe('48px');
+      });
+    });
+  });
+
+  describe('GIVEN a shifted panel that would now fit without the shift', () => {
+    beforeEach(() => {
+      panel = elementAt({ style: '--tooltip-shift: 48px' }, { left: 148, top: 100, width: 200, height: 24 });
+    });
+
+    describe('WHEN it is kept in view', () => {
+      beforeEach(() => {
+        keepPanelInView(panel);
+      });
+
+      test('THEN the shift goes away', () => {
+        expect(panel?.style.getPropertyValue('--tooltip-shift')).toBe('0px');
       });
     });
   });

@@ -4,6 +4,7 @@ import type { IE2ESeededAccount } from '../../interfaces';
 import {
   declineTourOffer,
   deleteAccountByEmail,
+  fillField,
   getUserMenuTrigger,
   getWorkspacePanel,
   getWorkspaceRow,
@@ -50,8 +51,8 @@ test.describe('workspace join', () => {
         await page.getByRole('button', { name: COPY.auth.join.accept, exact: true }).click();
         await page.getByRole('button', { name: COPY.auth.signUp.planStep.continue }).click();
         await expect(page.getByRole('heading', { name: COPY.auth.signUp.inviteHeading })).toBeVisible();
-        await page.getByLabel(COPY.auth.signUp.accountStep.name).fill('Invited Teammate');
-        await page.getByLabel(COPY.auth.signUp.accountStep.password).fill(E2E_ACCOUNT_PASSWORD);
+        await fillField(page.getByLabel(COPY.auth.signUp.accountStep.name), 'Invited Teammate');
+        await fillField(page.getByLabel(COPY.auth.signUp.accountStep.password), E2E_ACCOUNT_PASSWORD);
         await page.getByRole('button', { name: COPY.auth.signUp.accountStep.join, exact: true }).click();
         await page.waitForURL(/\/platform/);
         await declineTourOffer(page);

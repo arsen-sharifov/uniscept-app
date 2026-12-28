@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 
 import type { IScreenPoint } from '@interfaces';
-
+import { FLOW_NODE_SELECTOR } from '@constants';
 import { useCanvasStore } from '@/lib/stores';
 
 import {
@@ -25,10 +25,16 @@ export const RubberLine = () => {
   useEffect(() => {
     if (!pendingConnection) return;
 
-    const onMove = (event: MouseEvent) => {
+    const onMove = (event: PointerEvent) => {
+      if (event.pointerType === 'touch') {
+        setCursorScreen(null);
+
+        return;
+      }
+
       setCursorScreen({ x: event.clientX, y: event.clientY });
 
-      const element = document.querySelector(`.react-flow__node[data-id="${pendingConnection}"]`);
+      const element = document.querySelector(`${FLOW_NODE_SELECTOR}[data-id="${pendingConnection}"]`);
       if (!element) return;
 
       const rect = element.getBoundingClientRect();
@@ -38,10 +44,10 @@ export const RubberLine = () => {
       });
     };
 
-    window.addEventListener('mousemove', onMove);
+    window.addEventListener('pointermove', onMove);
 
     return () => {
-      window.removeEventListener('mousemove', onMove);
+      window.removeEventListener('pointermove', onMove);
       setCursorScreen(null);
       setSourceScreen(null);
     };

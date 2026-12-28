@@ -4,21 +4,21 @@ import { useEffect, type RefObject } from 'react';
 
 export const useClickOutside = <T extends HTMLElement>(
   ref: RefObject<T | null>,
-  onOutside: () => void,
+  onOutside: (event: PointerEvent) => void,
   enabled: boolean = true,
 ): void => {
   useEffect(() => {
     if (!enabled) return;
 
-    const handleMouseDown = (event: MouseEvent) => {
+    const handlePointerDown = (event: PointerEvent) => {
       const node = ref.current;
       if (!node || !(event.target instanceof Node) || node.contains(event.target)) return;
 
-      onOutside();
+      onOutside(event);
     };
 
-    document.addEventListener('mousedown', handleMouseDown);
+    document.addEventListener('pointerdown', handlePointerDown);
 
-    return () => document.removeEventListener('mousedown', handleMouseDown);
+    return () => document.removeEventListener('pointerdown', handlePointerDown);
   }, [ref, onOutside, enabled]);
 };

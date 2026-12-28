@@ -2,16 +2,20 @@
 
 import { useEffect } from 'react';
 
-export const useEscapeKey = (onEscape: () => void, enabled: boolean = true): void => {
+export const useEscapeKey = (
+  onEscape: (event: KeyboardEvent) => void,
+  enabled: boolean = true,
+  capture: boolean = false,
+): void => {
   useEffect(() => {
     if (!enabled) return;
 
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onEscape();
+      if (event.key === 'Escape') onEscape(event);
     };
 
-    window.addEventListener('keydown', handleKeyDown);
+    window.addEventListener('keydown', handleKeyDown, capture);
 
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [onEscape, enabled]);
+    return () => window.removeEventListener('keydown', handleKeyDown, capture);
+  }, [onEscape, enabled, capture]);
 };

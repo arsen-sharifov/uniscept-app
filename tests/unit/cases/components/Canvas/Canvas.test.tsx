@@ -3,16 +3,18 @@ import { type Edge, ReactFlowProvider, useEdges } from '@xyflow/react';
 import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
+import { TOUCH_LAYOUT_QUERY } from '@constants';
 import { getCanvasContent } from '@api/client';
-import { stubAnimationFrame, stubMediaQueries, stubResizeObserver } from '@mocks/browser';
+import { PEN_POINTER, TOUCH_POINTER, stubAnimationFrame, stubMediaQueries, stubResizeObserver } from '@mocks/browser';
 import { THREAD_ID, canvasEdge, canvasNode, objectionEdge } from '@mocks/canvas';
 import { event } from '@mocks/events';
 import { TRANSLATIONS } from '@mocks/i18n';
 import { PRELOAD_ERROR } from '@mocks/richTextEditor';
 import { EDIT_ACCESS, READONLY_ACCESS } from '@mocks/roles';
 import { Canvas } from '@/components/Canvas';
-import { EDGE_OBJECTION_STROKE, EDGE_STROKE, OPEN_COMMENTS_Z_INDEX } from '@/components/Canvas/consts';
+import { EDGE_OBJECTION_STROKE, EDGE_STROKE, LONG_PRESS_MS, RAISED_NODE_Z_INDEX } from '@/components/Canvas/consts';
 import { preloadRichTextEditor } from '@/components/RichTextEditor';
+import { ECanvasTool } from '@/components/tools';
 import { PARALLEL_EDGE_INTERACTION_WIDTH, resetQueue } from '@/lib/canvas';
 import { useCanvasStore, usePermissionsStore } from '@/lib/stores';
 
@@ -23,6 +25,12 @@ vi.mock('next/navigation', () => import('@mocks/navigation'));
 vi.mock('@/components/RichTextEditor', () => import('@mocks/richTextEditor'));
 
 const flowPane = () => document.querySelector('.react-flow__pane') as HTMLElement;
+
+const tap = (target: HTMLElement) => {
+  fireEvent.pointerDown(target, TOUCH_POINTER);
+  fireEvent.pointerUp(target, TOUCH_POINTER);
+  fireEvent.click(target, { ...TOUCH_POINTER, detail: 1 });
+};
 
 let flowEdges: { current: Edge[] };
 
@@ -134,10 +142,10 @@ describe('Canvas', () => {
 
       test('THEN that node is raised above the others', () => {
         expect(screen.getByText('Node a').closest('[aria-roledescription="node"]')).toHaveStyle({
-          zIndex: String(OPEN_COMMENTS_Z_INDEX),
+          zIndex: String(RAISED_NODE_Z_INDEX),
         });
         expect(screen.getByText('Node b').closest('[aria-roledescription="node"]')).not.toHaveStyle({
-          zIndex: String(OPEN_COMMENTS_Z_INDEX),
+          zIndex: String(RAISED_NODE_Z_INDEX),
         });
       });
     });
@@ -166,6 +174,95 @@ describe('Canvas', () => {
       test('THEN the menu and the comments close', () => {
         expect(screen.queryByRole('menu')).not.toBeInTheDocument();
         expect(useCanvasStore.getState().openCommentsNodeId).toBeNull();
+      });
+    });
+  });
+
+  describe('GIVEN an editor using a finger on a loaded canvas', () => {
+    beforeEach(async () => {
+      vi.mocked(getCanvasContent).mockResolvedValue({
+        nodes: [canvasNode('a', { createdBy: 'user-1' })],
+        edges: [],
+        authors: {},
+      });
+      render(
+        <ReactFlowProvider>
+          <Canvas workspaceId="ws-1" threadId={THREAD_ID} />
+        </ReactFlowProvider>,
+      );
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(0);
+      });
+    });
+
+    describe('WHEN the very first tap lands on the empty pane with the comments open', () => {
+      beforeEach(() => {
+        act(() => useCanvasStore.getState().setOpenCommentsNodeId('a'));
+        tap(flowPane());
+      });
+
+      test('THEN the comments close', () => {
+        expect(useCanvasStore.getState().openCommentsNodeId).toBeNull();
+      });
+    });
+
+    describe('WHEN a tap with the add-node tool closes the pane menu', () => {
+      beforeEach(() => {
+        act(() => useCanvasStore.getState().setActiveTool(ECanvasTool.AddNode));
+        fireEvent.contextMenu(flowPane(), { clientX: 120, clientY: 80 });
+        tap(flowPane());
+      });
+
+      test('THEN it only closes the menu and adds nothing', () => {
+        expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+        expect(useCanvasStore.getState().nodes).toHaveLength(1);
+      });
+    });
+
+    describe('WHEN a finger rests on a node', () => {
+      beforeEach(() => {
+        fireEvent.pointerDown(screen.getByText('Node a'), TOUCH_POINTER);
+        act(() => vi.advanceTimersByTime(LONG_PRESS_MS));
+      });
+
+      test('THEN the node menu opens', () => {
+        expect(screen.getByRole('menuitem', { name: TRANSLATIONS.platform.canvas.context.edit })).toBeInTheDocument();
+      });
+    });
+
+    describe('WHEN a pen rests on the empty pane and lifts', () => {
+      beforeEach(() => {
+        fireEvent.pointerDown(flowPane(), PEN_POINTER);
+        act(() => vi.advanceTimersByTime(LONG_PRESS_MS));
+        fireEvent.pointerUp(flowPane(), PEN_POINTER);
+      });
+
+      test('THEN the pane menu stays open', () => {
+        expect(screen.getByText(TRANSLATIONS.platform.canvas.context.addNode)).toBeInTheDocument();
+      });
+    });
+
+    describe('WHEN a tap places a node', () => {
+      beforeEach(() => {
+        act(() => useCanvasStore.getState().setActiveTool(ECanvasTool.AddNode));
+        tap(flowPane());
+      });
+
+      test('THEN the new node opens for writing', () => {
+        expect(useCanvasStore.getState().nodes).toHaveLength(2);
+        expect(useCanvasStore.getState().editingNodeId).toBe(useCanvasStore.getState().nodes[1]?.id);
+      });
+    });
+
+    describe('WHEN a tap lands on the pane while a new node is being written', () => {
+      beforeEach(() => {
+        act(() => useCanvasStore.getState().setActiveTool(ECanvasTool.AddNode));
+        tap(flowPane());
+        tap(flowPane());
+      });
+
+      test('THEN the tap only leaves the editor and adds nothing', () => {
+        expect(useCanvasStore.getState().nodes).toHaveLength(2);
       });
     });
   });
@@ -333,6 +430,45 @@ describe('Canvas', () => {
             data: { kind: 'objection', bidirectional: false, isParallel: true },
           }),
         ]);
+      });
+    });
+  });
+
+  describe('GIVEN a resolved thread', () => {
+    const resolvedMark = () => screen.queryByText(TRANSLATIONS.platform.canvas.resolution.resolved);
+
+    const openThread = async () => {
+      vi.mocked(getCanvasContent).mockResolvedValue({
+        nodes: [canvasNode('n1', { isAnswer: true })],
+        edges: [],
+        authors: {},
+      });
+      render(
+        <ReactFlowProvider>
+          <Canvas workspaceId="ws-1" threadId={THREAD_ID} />
+        </ReactFlowProvider>,
+      );
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(0);
+      });
+    };
+
+    describe('WHEN it opens on a wide screen with a mouse', () => {
+      beforeEach(openThread);
+
+      test('THEN the canvas says that it is resolved', () => {
+        expect(resolvedMark()).toBeInTheDocument();
+      });
+    });
+
+    describe('WHEN it opens on a touch screen', () => {
+      beforeEach(async () => {
+        stubMediaQueries().change(TOUCH_LAYOUT_QUERY, true);
+        await openThread();
+      });
+
+      test('THEN the mark leaves the canvas to the nodes', () => {
+        expect(resolvedMark()).not.toBeInTheDocument();
       });
     });
   });

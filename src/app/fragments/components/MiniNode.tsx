@@ -43,7 +43,9 @@ export const MiniNode = ({ tone, label, nodeId, commentCount, className }: IMini
           )
         }
       />
-      <p className="font-grotesk text-[11.5px] leading-snug tracking-tight text-[color:var(--text-strong)]">{label}</p>
+      <p className="font-grotesk text-[11.5px] leading-snug tracking-tight text-[color:var(--text-strong)] narrow:text-[12.5px]">
+        {label}
+      </p>
     </div>
   );
 };

@@ -2,8 +2,8 @@ import { act, fireEvent, render, screen, within, type RenderResult } from '@test
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
 import type { IWorkspaceItem } from '@interfaces';
-
-import { domRect, stubAnimationFrame } from '@mocks/browser';
+import { COARSE_POINTER_QUERY } from '@constants';
+import { domRect, stubAnimationFrame, stubMediaQueries, stubScrollIntoView, stubVisualViewport } from '@mocks/browser';
 import { TRANSLATIONS, translate } from '@mocks/i18n';
 import { folderItem, myInvitation, threadItem, workspaceItem, BASE_WORKSPACES } from '@mocks/sidebar';
 import { Sidebar } from '@/components/Sidebar';
@@ -27,6 +27,7 @@ const onBulkDeleteWorkspaces = vi.fn();
 const onBulkMove = vi.fn();
 const onAcceptInvitation = vi.fn();
 const onDeclineInvitation = vi.fn();
+const onDrawerClose = vi.fn();
 
 const sidebarElement = (workspaces: IWorkspaceItem[], editingWorkspaceId?: string | null) => (
   <Sidebar
@@ -41,6 +42,21 @@ const sidebarElement = (workspaces: IWorkspaceItem[], editingWorkspaceId?: strin
     onBulkDeleteWorkspaces={onBulkDeleteWorkspaces}
   />
 );
+
+const drawerElement = (isDrawerOpen: boolean) => (
+  <>
+    <button type="button">Menu</button>
+    <Sidebar
+      isDrawerOpen={isDrawerOpen}
+      onDrawerClose={onDrawerClose}
+      items={[threadItem('t1')]}
+      workspaces={BASE_WORKSPACES}
+      activeWorkspaceId="ws-1"
+    />
+  </>
+);
+
+const drawer = () => screen.getByRole('complementary');
 
 const switcherTrigger = () => screen.getByRole('button', { expanded: false });
 
@@ -218,7 +234,7 @@ describe('Sidebar', () => {
       beforeEach(() => {
         view.rerender(sidebarElement([...BASE_WORKSPACES, workspaceItem('ws-2')], 'ws-2'));
         fireEvent.change(screen.getByDisplayValue('Workspace ws-2'), { target: { value: 'Research' } });
-        fireEvent.mouseDown(document.body);
+        fireEvent.pointerDown(document.body);
       });
 
       test('THEN the rename is dropped, reported done, and the switcher closes', () => {
@@ -766,6 +782,156 @@ describe('Sidebar', () => {
 
       test('THEN the rows under the rectangle are selected', () => {
         expect(selectedRows().map((row) => row.textContent)).toEqual(['Thread t1', 'Folder f1']);
+      });
+    });
+  });
+
+  describe('GIVEN a sidebar opened as a drawer from a menu button', () => {
+    beforeEach(() => {
+      usePermissionsStore.setState({ canManageStructure: true });
+      view = render(drawerElement(false));
+      screen.getByRole('button', { name: 'Menu' }).focus();
+      view.rerender(drawerElement(true));
+    });
+
+    describe('WHEN it opens', () => {
+      test('THEN the focus moves into it', () => {
+        expect(drawer()).toHaveFocus();
+      });
+    });
+
+    describe('WHEN it closes', () => {
+      beforeEach(() => {
+        view.rerender(drawerElement(false));
+      });
+
+      test('THEN the focus returns to the menu button', () => {
+        expect(screen.getByRole('button', { name: 'Menu' })).toHaveFocus();
+      });
+    });
+
+    describe('WHEN Escape is pressed', () => {
+      beforeEach(() => {
+        fireEvent.keyDown(drawer(), { key: 'Escape' });
+      });
+
+      test('THEN it asks to close', () => {
+        expect(onDrawerClose).toHaveBeenCalledOnce();
+      });
+    });
+
+    describe('WHEN the dimmed area beside it is pressed', () => {
+      beforeEach(() => {
+        fireEvent.click(document.querySelector('button[aria-hidden]')!);
+      });
+
+      test('THEN it asks to close', () => {
+        expect(onDrawerClose).toHaveBeenCalledOnce();
+      });
+    });
+
+    describe('WHEN Escape is pressed with the workspace switcher open', () => {
+      beforeEach(() => {
+        fireEvent.click(switcherTrigger());
+        fireEvent.keyDown(workspacePanel()!, { key: 'Escape' });
+      });
+
+      test('THEN only the switcher closes', () => {
+        expect(workspacePanel()).not.toBeInTheDocument();
+        expect(onDrawerClose).not.toHaveBeenCalled();
+      });
+    });
+
+    describe('WHEN Escape is pressed in a rename field', () => {
+      beforeEach(() => {
+        fireEvent.click(screen.getAllByTitle(TRANSLATIONS.platform.sidebar.rename)[0]!);
+        fireEvent.keyDown(screen.getByRole('textbox', { name: TRANSLATIONS.platform.sidebar.rename }), {
+          key: 'Escape',
+        });
+      });
+
+      test('THEN only the rename is dropped', () => {
+        expect(screen.queryByRole('textbox', { name: TRANSLATIONS.platform.sidebar.rename })).not.toBeInTheDocument();
+        expect(onDrawerClose).not.toHaveBeenCalled();
+      });
+    });
+
+    describe('WHEN the on-screen keyboard opens over a rename field', () => {
+      let scrollIntoView: ReturnType<typeof stubScrollIntoView>;
+
+      beforeEach(() => {
+        view.rerender(drawerElement(false));
+        const visualViewport = stubVisualViewport();
+        view.rerender(drawerElement(true));
+        fireEvent.click(screen.getAllByTitle(TRANSLATIONS.platform.sidebar.rename)[0]!);
+        scrollIntoView = stubScrollIntoView();
+        act(() => visualViewport.resize({ height: window.innerHeight / 2 }));
+      });
+
+      afterEach(() => {
+        vi.unstubAllGlobals();
+      });
+
+      test('THEN the field scrolls back into sight', () => {
+        expect(scrollIntoView.mock.contexts).toEqual([
+          screen.getByRole('textbox', { name: TRANSLATIONS.platform.sidebar.rename }),
+        ]);
+      });
+    });
+
+    describe('WHEN Escape is pressed over a delete confirmation', () => {
+      beforeEach(() => {
+        fireEvent.click(screen.getAllByTitle(TRANSLATIONS.platform.sidebar.delete)[0]!);
+        fireEvent.keyDown(screen.getByRole('alertdialog'), { key: 'Escape' });
+      });
+
+      test('THEN only the confirmation closes', () => {
+        expect(screen.getByRole('alertdialog')).toHaveClass('opacity-0');
+        expect(onDrawerClose).not.toHaveBeenCalled();
+      });
+    });
+
+    describe('WHEN Escape is pressed with a selection', () => {
+      beforeEach(() => {
+        fireEvent.click(screen.getByText('Thread t1'), { ctrlKey: true });
+        fireEvent.keyDown(drawer(), { key: 'Escape' });
+      });
+
+      test('THEN only the selection clears', () => {
+        expect(selectedRows()).toHaveLength(0);
+        expect(onDrawerClose).not.toHaveBeenCalled();
+      });
+    });
+  });
+
+  describe('GIVEN a touch screen and a structure the member may manage', () => {
+    beforeEach(() => {
+      stubMediaQueries().change(COARSE_POINTER_QUERY, true);
+      usePermissionsStore.setState({ canManageStructure: true });
+      render(
+        <Sidebar
+          items={[threadItem('t1'), folderItem('f1', [threadItem('t2')])]}
+          workspaces={BASE_WORKSPACES}
+          activeWorkspaceId="ws-1"
+          onBulkMove={onBulkMove}
+        />,
+      );
+    });
+
+    describe('WHEN a thread is moved into a folder from its menu', () => {
+      beforeEach(() => {
+        fireEvent.click(
+          screen.getByRole('button', { name: translate('platform.sidebar.rowActions', { name: 'Thread t1' }) }),
+        );
+        fireEvent.click(screen.getByRole('button', { name: TRANSLATIONS.platform.sidebar.moveToFolder }));
+        fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Folder f1' }));
+        fireEvent.click(
+          within(screen.getByRole('dialog')).getByRole('button', { name: TRANSLATIONS.platform.sidebar.move }),
+        );
+      });
+
+      test('THEN that thread alone goes to the end of the folder', () => {
+        expect(onBulkMove).toHaveBeenCalledExactlyOnceWith(new Set(['t1']), 'f1', 1);
       });
     });
   });

@@ -45,3 +45,10 @@ export interface IUnitGuardDecision {
   input: IUnitToolHookInput | IUnitPromptHookInput;
   expected: { decision: 'deny' | 'ask' | 'allow'; codex?: 'asks' | 'blocks' };
 }
+
+export interface IUnitTourStep {
+  anchorKey: string;
+  stepIndex: number;
+  lost: boolean;
+  isDrawerOpen?: boolean;
+}

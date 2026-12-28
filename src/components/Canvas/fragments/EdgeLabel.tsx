@@ -20,7 +20,7 @@ export const EdgeLabel = ({ edgeId, x, y, label: { copyKey, icon: Icon, classNam
     <div
       data-export-edge-label={edgeId}
       className={clsx(
-        'absolute flex items-center gap-1 rounded-full border bg-[color:var(--surface)] px-2 py-0.5 font-mono-ui text-[9px] font-bold tracking-[0.16em] whitespace-nowrap uppercase select-none',
+        'touch-target absolute flex items-center gap-1 rounded-full border bg-[color:var(--surface)] px-2 py-0.5 font-mono-ui text-[9px] font-bold tracking-[0.16em] whitespace-nowrap uppercase select-none pointer-coarse:pointer-events-auto',
         className,
       )}
       style={{ transform: `translate(-50%, -50%) translate(${x}px, ${y}px)` }}

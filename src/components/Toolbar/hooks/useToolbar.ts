@@ -8,6 +8,7 @@ import type { IToolbarModel } from '@interfaces';
 import { ECanvasTool, buildCanvasToolGroups, buildTextFormattingGroup, isCanvasTool } from '@/components/tools';
 import { useTranslations } from '@/i18n';
 import { useCanvasStore, usePermissionsStore } from '@/lib/stores';
+import { leaveActiveField } from '@/lib/utils';
 
 import { EDIT_GROUP_IDS } from '../consts';
 import { isToolDisabled } from '../utils';
@@ -52,6 +53,7 @@ export const useToolbar = (workspaceLoading = false): IToolbarModel => {
   );
 
   const handleToolClick = useCallback((id: string) => {
+    leaveActiveField();
     const store = useCanvasStore.getState();
 
     if (id === ECanvasTool.Undo) {

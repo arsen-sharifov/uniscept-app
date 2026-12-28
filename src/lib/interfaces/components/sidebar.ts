@@ -1,4 +1,7 @@
+import type { LucideIcon } from 'lucide-react';
 import type { KeyboardEvent, RefObject } from 'react';
+
+import type { TTourAnchor } from '@interfaces';
 
 export type TNavItemType = 'folder' | 'thread';
 
@@ -9,6 +12,16 @@ export type TSingleDeleteTitleKey = 'deleteWorkspaceTitle' | 'deleteFolderTitle'
 export type TItemActionTone = 'accent' | 'neutral' | 'danger';
 
 export type TItemRowSize = 'regular' | 'compact';
+
+export interface IItemAction {
+  key: string;
+  icon: LucideIcon;
+  tone: TItemActionTone;
+  title: string;
+  onClick: () => void;
+  tour?: TTourAnchor;
+  isMenuOnly?: boolean;
+}
 
 export interface IItemRowInsets {
   row: string;
@@ -76,10 +89,16 @@ export interface IUseDragSelectOptions {
   enabled?: boolean;
 }
 
+export interface IUseDrawerOptions {
+  isOpen: boolean;
+  hasSelection: boolean;
+  onClose?: () => void;
+}
+
 export interface IUseInlineEditOptions {
   items: IRenamableItem[];
   autoEditId?: string | null;
-  onAutoEditHandled?: () => void;
+  onAutoEditHandled?: (isConfirmed: boolean) => void;
   onRename?: (id: string, name: string) => void;
   findItem?: (id: string) => IRenamableItem | null | undefined;
 }

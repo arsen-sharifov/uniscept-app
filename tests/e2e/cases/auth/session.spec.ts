@@ -1,6 +1,15 @@
 import { COPY } from '../../consts';
 import { expect, guestTest, test } from '../../fixtures';
-import { deleteAccount, getErrorToast, getSidebar, seedAccount, signIn, signOut, uniqueLabel } from '../../utils';
+import {
+  deleteAccount,
+  fillField,
+  getErrorToast,
+  getSidebar,
+  seedAccount,
+  signIn,
+  signOut,
+  uniqueLabel,
+} from '../../utils';
 
 guestTest.describe('sign in', () => {
   guestTest.describe('GIVEN a confirmed account and no session', () => {
@@ -10,8 +19,8 @@ guestTest.describe('sign in', () => {
 
     guestTest.describe('WHEN the right credentials are submitted', () => {
       guestTest.beforeEach(async ({ page, account }) => {
-        await page.getByLabel(COPY.auth.signIn.email).fill(account.email);
-        await page.getByLabel(COPY.auth.signIn.password).fill(account.password);
+        await fillField(page.getByLabel(COPY.auth.signIn.email), account.email);
+        await fillField(page.getByLabel(COPY.auth.signIn.password), account.password);
         await page.getByRole('button', { name: COPY.auth.signIn.submit, exact: true }).click();
       });
 
@@ -23,8 +32,8 @@ guestTest.describe('sign in', () => {
 
     guestTest.describe('WHEN the password is wrong', () => {
       guestTest.beforeEach(async ({ page, account }) => {
-        await page.getByLabel(COPY.auth.signIn.email).fill(account.email);
-        await page.getByLabel(COPY.auth.signIn.password).fill('definitely-not-the-password');
+        await fillField(page.getByLabel(COPY.auth.signIn.email), account.email);
+        await fillField(page.getByLabel(COPY.auth.signIn.password), 'definitely-not-the-password');
         await page.getByRole('button', { name: COPY.auth.signIn.submit, exact: true }).click();
       });
 

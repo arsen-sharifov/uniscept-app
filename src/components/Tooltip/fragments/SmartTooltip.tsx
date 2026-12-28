@@ -34,6 +34,7 @@ export const SmartTooltip = ({
   const triggerRef = useRef<HTMLSpanElement>(null);
   const tooltipRef = useRef<HTMLDivElement>(null);
   const timerRef = useRef<number | null>(null);
+  const isTouchedRef = useRef(false);
   const [open, setOpen] = useState(false);
   const [position, setPosition] = useState<ITooltipPosition | null>(null);
 
@@ -70,7 +71,7 @@ export const SmartTooltip = ({
   };
 
   const handleEnter = () => {
-    if (disabled) return;
+    if (disabled || isTouchedRef.current) return;
     cancel();
     timerRef.current = window.setTimeout(() => {
       const trigger = triggerRef.current;
@@ -98,6 +99,9 @@ export const SmartTooltip = ({
       <span
         ref={triggerRef}
         className={className}
+        onPointerEnter={(event) => {
+          isTouchedRef.current = event.pointerType === 'touch';
+        }}
         onMouseEnter={handleEnter}
         onMouseLeave={handleLeave}
         onPointerDown={handleLeave}

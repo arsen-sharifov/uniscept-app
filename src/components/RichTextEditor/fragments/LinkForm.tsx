@@ -58,7 +58,7 @@ export const LinkForm = ({ editor, href, onDone }: ILinkFormProps) => {
   };
 
   return (
-    <form onSubmit={applyLink} className="flex flex-col gap-1">
+    <form onSubmit={applyLink} className="flex min-w-0 flex-col gap-1">
       <div className="flex items-center gap-0.5">
         <FormatButton icon={ChevronLeft} label={t.platform.canvas.formatting.back} onClick={close} />
 
@@ -79,14 +79,14 @@ export const LinkForm = ({ editor, href, onDone }: ILinkFormProps) => {
           aria-invalid={invalid}
           aria-describedby={invalid ? errorId : undefined}
           spellCheck={false}
-          className="mx-0.5 h-7 w-52 min-w-0 rounded-lg bg-[color:var(--surface-soft)] px-2 text-[12px] text-[color:var(--text-strong)] caret-[color:var(--accent)] outline-none placeholder:text-[color:var(--text-muted)] focus-visible:ring-2 focus-visible:ring-[color:var(--ring-focus)] aria-invalid:ring-1 aria-invalid:ring-[color:var(--status-error)]"
+          className="mx-0.5 h-7 w-52 min-w-0 rounded-lg bg-[color:var(--surface-soft)] px-2 text-[12px] text-[color:var(--text-strong)] caret-[color:var(--accent)] outline-none placeholder:text-[color:var(--text-muted)] focus-visible:ring-2 focus-visible:ring-[color:var(--ring-focus)] aria-invalid:ring-1 aria-invalid:ring-[color:var(--status-error)] pointer-coarse:h-11 pointer-coarse:text-base"
         />
 
         <button
           type="submit"
           aria-label={t.platform.canvas.formatting.applyLink}
           title={t.platform.canvas.formatting.applyLink}
-          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-[color:var(--accent-text)] transition-colors duration-150 hover:bg-[color:var(--accent-soft)] focus-visible:ring-2 focus-visible:ring-[color:var(--ring-focus)] focus-visible:outline-none motion-reduce:transition-none"
+          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-[color:var(--accent-text)] transition-colors duration-150 hover:bg-[color:var(--accent-soft)] focus-visible:ring-2 focus-visible:ring-[color:var(--ring-focus)] focus-visible:outline-none motion-reduce:transition-none pointer-coarse:h-11 pointer-coarse:w-11"
         >
           <Check aria-hidden className="h-3.5 w-3.5" strokeWidth={2.25} />
         </button>

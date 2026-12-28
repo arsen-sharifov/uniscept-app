@@ -4,14 +4,22 @@ import {
   BROWSER_VIEWPORT,
   CARD_SIZE,
   COMPACT_STEP_CARD_SIZE,
+  LANDSCAPE_COMMENTS_RECT,
+  LANDSCAPE_PHONE_SCREEN,
+  LANDSCAPE_STEP_CARD_SIZE,
   LEFT_OF_MIDDLE_ANCHOR_RECT,
   LOW_ANCHOR_RECT,
   NARROW_STEP_CARD_SIZE,
+  NOTCHED_AREA,
+  PHONE_LOW_ANCHOR_RECT,
+  PHONE_SCREEN,
+  PHONE_STEP_CARD_SIZE,
+  PHONE_TOP_ANCHOR_RECT,
   PLACEMENT_ANCHOR_RECT,
   RIGHT_OF_MIDDLE_ANCHOR_RECT,
   ZOOMED_LAPTOP_VIEWPORT,
 } from '@mocks/geometry';
-import { placeCard } from '@/components/Tour/utils';
+import { placeCard, placeCardInArea, readCardSide } from '@/components/Tour/utils';
 
 describe('placeCard', () => {
   describe('GIVEN an anchor with room on every side', () => {
@@ -133,6 +141,98 @@ describe('placeCard', () => {
           left: 720,
           top: 846,
         });
+      });
+    });
+  });
+
+  describe('GIVEN a card almost as wide as the screen that keeps to a corner', () => {
+    describe('WHEN the card is placed', () => {
+      test('THEN it goes to the top, away from the tools at the bottom', () => {
+        expect(placeCard(null, 'corner', PHONE_STEP_CARD_SIZE, PHONE_SCREEN)).toEqual({ left: 12, top: 12 });
+      });
+    });
+  });
+
+  describe('GIVEN a card much narrower than the screen that keeps to a corner', () => {
+    describe('WHEN the card is placed', () => {
+      test('THEN it goes to the bottom left', () => {
+        expect(placeCard(null, 'corner', CARD_SIZE, BROWSER_VIEWPORT)).toEqual({ left: 12, top: 728 });
+      });
+    });
+  });
+
+  describe('GIVEN a card docked on an upright phone', () => {
+    describe('WHEN nothing outside the canvas has to stay visible', () => {
+      test('THEN it goes to the top, away from the tools at the bottom', () => {
+        expect(placeCard(null, 'dock', PHONE_STEP_CARD_SIZE, PHONE_SCREEN)).toEqual({ left: 12, top: 12 });
+      });
+    });
+
+    describe('WHEN the anchor is at the bottom', () => {
+      test('THEN it stays at the top', () => {
+        expect(placeCard(PHONE_LOW_ANCHOR_RECT, 'dock', PHONE_STEP_CARD_SIZE, PHONE_SCREEN)).toEqual({
+          left: 12,
+          top: 12,
+        });
+      });
+    });
+
+    describe('WHEN the anchor is at the top', () => {
+      test('THEN it moves to the bottom', () => {
+        expect(placeCard(PHONE_TOP_ANCHOR_RECT, 'dock', PHONE_STEP_CARD_SIZE, PHONE_SCREEN)).toEqual({
+          left: 12,
+          top: 428,
+        });
+      });
+    });
+  });
+
+  describe('GIVEN a card docked on a phone held sideways', () => {
+    describe('WHEN nothing outside the canvas has to stay visible', () => {
+      test('THEN it goes to the bottom left', () => {
+        expect(placeCard(null, 'dock', LANDSCAPE_STEP_CARD_SIZE, LANDSCAPE_PHONE_SCREEN)).toEqual({
+          left: 12,
+          top: 153,
+        });
+      });
+    });
+
+    describe('WHEN the comments fill the bottom', () => {
+      test('THEN it moves to the corner that covers the least of them', () => {
+        expect(placeCard(LANDSCAPE_COMMENTS_RECT, 'dock', LANDSCAPE_STEP_CARD_SIZE, LANDSCAPE_PHONE_SCREEN)).toEqual({
+          left: 432,
+          top: 12,
+        });
+      });
+    });
+  });
+});
+
+describe('readCardSide', () => {
+  describe('GIVEN a usable area that starts below a notch', () => {
+    describe('WHEN the card sits in either half of it', () => {
+      test('THEN the half is named after the middle of the card', () => {
+        expect(readCardSide(20, CARD_SIZE, NOTCHED_AREA)).toBe('top');
+        expect(readCardSide(600, CARD_SIZE, NOTCHED_AREA)).toBe('bottom');
+      });
+    });
+  });
+});
+
+describe('placeCardInArea', () => {
+  describe('GIVEN a screen whose usable area starts away from its edges', () => {
+    describe('WHEN a card is placed beside an anchor', () => {
+      test('THEN it sits beside the anchor in screen coordinates', () => {
+        expect(placeCardInArea(PLACEMENT_ANCHOR_RECT, 'right', CARD_SIZE, NOTCHED_AREA)).toEqual({
+          left: 838,
+          top: 340,
+        });
+      });
+    });
+
+    describe('WHEN a card is placed in the corner', () => {
+      test('THEN the corner belongs to the usable area', () => {
+        expect(placeCardInArea(null, 'corner', CARD_SIZE, NOTCHED_AREA)).toEqual({ left: 52, top: 648 });
       });
     });
   });

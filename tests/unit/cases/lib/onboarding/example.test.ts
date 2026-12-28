@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
 import type { TExampleNodeKey, TExampleTarget } from '@interfaces';
-import { EXAMPLE_CANVAS_TIMEOUT_MS, EXAMPLE_COMMENT_RESERVE, EXAMPLE_NODES, EXAMPLE_STEP_DELAY_MS } from '@constants';
+import { EXAMPLE_CANVAS_TIMEOUT_MS, EXAMPLE_NODES, EXAMPLE_STEP_DELAY_MS } from '@constants';
 import { elementAt } from '@mocks/browser';
 import { THREAD_ID, questionNode } from '@mocks/canvas';
 import { TRANSLATIONS } from '@mocks/i18n';
@@ -9,20 +9,13 @@ import {
   EXAMPLE_CANVAS_RECT,
   EXAMPLE_CORNER_CARD_RECT,
   EXAMPLE_FIT_PADDING,
-  EXAMPLE_FLAT_CONTENT,
-  EXAMPLE_MARGINS,
-  EXAMPLE_SIDEBAR_CARD_RECT,
-  EXAMPLE_TALL_CONTENT,
+  PHONE_COMMENTS_RECT,
+  PHONE_EXAMPLE_CANVAS_RECT,
+  PHONE_TALL_COMMENTS_RECT,
 } from '@mocks/onboarding';
 import { FULL_ACCESS } from '@mocks/roles';
 import { ECanvasTool } from '@/components/tools';
-import {
-  createExampleIds,
-  pickExampleFitPadding,
-  playExampleAct,
-  waitForExampleCanvas,
-  writeExampleQuestion,
-} from '@/lib/onboarding';
+import { createExampleIds, playExampleAct, waitForExampleCanvas, writeExampleQuestion } from '@/lib/onboarding';
 import { useCanvasStore, usePermissionsStore } from '@/lib/stores';
 
 let ids: Record<TExampleTarget, string>;
@@ -47,59 +40,6 @@ afterEach(() => {
   canvas().clearCanvas();
   usePermissionsStore.getState().clearAccess();
   vi.useRealTimers();
-});
-
-describe('pickExampleFitPadding', () => {
-  describe('GIVEN no tour card on screen', () => {
-    describe('WHEN the padding is picked', () => {
-      test('THEN the canvas keeps its usual margins', () => {
-        expect(pickExampleFitPadding(EXAMPLE_CANVAS_RECT, null, EXAMPLE_TALL_CONTENT)).toEqual(EXAMPLE_MARGINS);
-      });
-    });
-  });
-
-  describe('GIVEN a tour card that stays over the sidebar', () => {
-    describe('WHEN the padding is picked', () => {
-      test('THEN the canvas keeps its usual margins', () => {
-        expect(pickExampleFitPadding(EXAMPLE_CANVAS_RECT, EXAMPLE_SIDEBAR_CARD_RECT, EXAMPLE_TALL_CONTENT)).toEqual(
-          EXAMPLE_MARGINS,
-        );
-      });
-    });
-  });
-
-  describe('GIVEN a tour card that reaches into the bottom-left of the canvas', () => {
-    describe('WHEN the padding is picked for a tall graph', () => {
-      test('THEN the graph moves to the free strip beside the card', () => {
-        expect(pickExampleFitPadding(EXAMPLE_CANVAS_RECT, EXAMPLE_CORNER_CARD_RECT, EXAMPLE_TALL_CONTENT)).toEqual({
-          ...EXAMPLE_MARGINS,
-          left: 148,
-        });
-      });
-    });
-
-    describe('WHEN the padding is picked for a wide flat graph', () => {
-      test('THEN the graph moves to the free strip above the card', () => {
-        expect(pickExampleFitPadding(EXAMPLE_CANVAS_RECT, EXAMPLE_CORNER_CARD_RECT, EXAMPLE_FLAT_CONTENT)).toEqual({
-          ...EXAMPLE_MARGINS,
-          bottom: 236,
-        });
-      });
-    });
-  });
-
-  describe('GIVEN room kept free for an open comments panel', () => {
-    describe('WHEN the padding is picked', () => {
-      test('THEN the reserve is added to the margin on its side', () => {
-        expect(pickExampleFitPadding(EXAMPLE_CANVAS_RECT, null, EXAMPLE_TALL_CONTENT, EXAMPLE_COMMENT_RESERVE)).toEqual(
-          {
-            ...EXAMPLE_MARGINS,
-            right: 368,
-          },
-        );
-      });
-    });
-  });
 });
 
 describe('waitForExampleCanvas', () => {
@@ -332,6 +272,21 @@ describe('playExampleAct', () => {
   });
 
   describe('GIVEN two competing options on the canvas', () => {
+    const leaveDoubtOnPhone = async (commentsRect: Partial<DOMRect>) => {
+      document.body.append(
+        elementAt({ 'data-tour': 'canvas' }, PHONE_EXAMPLE_CANVAS_RECT),
+        elementAt({ 'data-tour': 'canvasCommentsPanel' }, commentsRect),
+      );
+      const commented = playExampleAct(
+        { type: 'comment', key: 'bean' },
+        TRANSLATIONS.platform.onboarding.example,
+        ids,
+        isLive,
+      );
+      await vi.runAllTimersAsync();
+      await commented;
+    };
+
     beforeEach(async () => {
       const firstOption = playExampleAct(
         { type: 'argue', keys: ['capsule', 'oneButton'] },
@@ -387,6 +342,32 @@ describe('playExampleAct', () => {
       test('THEN the view closes in on that option and keeps room for its comments', () => {
         expect(canvas().fitOptions).toEqual({
           padding: { ...EXAMPLE_FIT_PADDING, right: '368px' },
+          nodeIds: [ids.bean],
+        });
+      });
+    });
+
+    describe('WHEN the doubt is left on a phone, where the comments open along the bottom', () => {
+      beforeEach(async () => {
+        await leaveDoubtOnPhone(PHONE_COMMENTS_RECT);
+      });
+
+      test('THEN the view keeps room above the comments instead of beside them', () => {
+        expect(canvas().fitOptions).toEqual({
+          padding: { top: '31px', right: '14px', bottom: '295px', left: '14px' },
+          nodeIds: [ids.bean],
+        });
+      });
+    });
+
+    describe('WHEN the doubt is left on a phone while the comments cover most of the canvas', () => {
+      beforeEach(async () => {
+        await leaveDoubtOnPhone(PHONE_TALL_COMMENTS_RECT);
+      });
+
+      test('THEN a fifth of the canvas is still left for the option', () => {
+        expect(canvas().fitOptions).toEqual({
+          padding: { top: '25px', right: '14px', bottom: '391px', left: '14px' },
           nodeIds: [ids.bean],
         });
       });

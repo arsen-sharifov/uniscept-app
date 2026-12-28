@@ -3,13 +3,15 @@
 import { useRef } from 'react';
 
 import type { TTourHint } from '@interfaces';
-import { SPOTLIGHT_RADIUS, TOUR_CARD_VIEWPORT_SHARE_VW, TOUR_HINT_WIDTH } from '@constants';
+import { NARROW_SCREEN_QUERY, SPOTLIGHT_RADIUS } from '@constants';
+import { useMediaQuery } from '@hooks';
 import { Mascot } from '@/components/Mascot';
 import { useTranslations } from '@/i18n';
 import { useOnboardingStore } from '@/lib/onboarding';
 
 import { TourButton } from './TourButton';
-import { useCardPosition, useTourGeometry } from '../hooks';
+import { HINT_ANCHOR } from '../consts';
+import { useAnchorInView, useCardPosition, useTourGeometry } from '../hooks';
 import { inflate } from '../utils';
 
 interface ITourHintProps {
@@ -22,8 +24,11 @@ export const TourHint = ({ hint }: ITourHintProps) => {
   const dismissHint = useOnboardingStore((state) => state.dismissHint);
 
   const cardRef = useRef<HTMLDialogElement>(null);
-  const { rect, blocked } = useTourGeometry('toolbarHelp', '');
-  const { top, left, measured } = useCardPosition(cardRef, rect, 'left');
+  const isToolbarAtBottom = useMediaQuery(NARROW_SCREEN_QUERY);
+  const { rect, anchor, blocked } = useTourGeometry(HINT_ANCHOR, '');
+  const { top, left, measured } = useCardPosition(cardRef, rect, isToolbarAtBottom ? 'top' : 'left');
+  useAnchorInView(anchor);
+
   const ring = rect && !blocked ? inflate(rect) : null;
 
   return (
@@ -50,10 +55,7 @@ export const TourHint = ({ hint }: ITourHintProps) => {
         style={{ top, left, visibility: measured && ring ? undefined : 'hidden' }}
         className="fixed inset-auto z-70 m-0 flex items-end gap-1 border-0 bg-transparent p-0 text-inherit"
       >
-        <div
-          className="max-h-[calc(100dvh-1.5rem)] overflow-y-auto rounded-2xl border border-[color:var(--border)] bg-[color:var(--surface)] px-4 py-4 text-[color:var(--text)] shadow-[var(--shadow-modal)]"
-          style={{ width: `min(${TOUR_HINT_WIDTH}px, ${TOUR_CARD_VIEWPORT_SHARE_VW}vw)` }}
-        >
+        <div className="max-h-[calc(var(--usable-height)-1.5rem)] w-[min(284px,42vw)] overflow-y-auto rounded-2xl border border-[color:var(--border)] bg-[color:var(--surface)] px-4 py-4 text-[color:var(--text)] shadow-[var(--shadow-modal)] compact:w-[min(284px,calc(100vw-5.75rem-var(--safe-left)-var(--safe-right)))]">
           <h3 className="font-grotesk text-[15px] leading-snug font-semibold tracking-tight text-[color:var(--text-strong)]">
             {t.platform.onboarding.continueHint[hint].title}
           </h3>

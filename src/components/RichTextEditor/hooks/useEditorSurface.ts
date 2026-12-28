@@ -13,12 +13,19 @@ import type {
   IRichTextValue,
   TFormattingToolbarMode,
 } from '@interfaces';
-
+import { COARSE_POINTER_QUERY } from '@constants';
+import { useMediaQuery } from '@hooks';
 import { fromPlainText, parseRichText, toRichTextValue } from '@/lib/richText';
 import { isTypingTarget } from '@/lib/utils';
 
 import { FOCUS_OPTIONS, TOOLBAR_POSITION } from '../consts';
-import { createEditorExtensions, createKeymapBinding, createPlaceholderBinding, createToolbarTracker } from '../utils';
+import {
+  buildTouchToolbarPosition,
+  createEditorExtensions,
+  createKeymapBinding,
+  createPlaceholderBinding,
+  createToolbarTracker,
+} from '../utils';
 
 const readDocument = (editor: Editor): IRichTextDocument => parseRichText(editor.getJSON()) ?? fromPlainText('');
 
@@ -37,7 +44,7 @@ export const useEditorSurface = ({
   onChange,
   onCancel,
   onLeave,
-}: Omit<IRichTextEditorOptions, 'renderSubmit'>): IEditorSurfaceModel => {
+}: Omit<IRichTextEditorOptions, 'renderControls'>): IEditorSurfaceModel => {
   const [menuHost, setMenuHost] = useState<HTMLDivElement | null>(null);
   const [toolbarMode, setToolbarMode] = useState<TFormattingToolbarMode>('format');
   const [keymap] = useState(createKeymapBinding);
@@ -50,6 +57,7 @@ export const useEditorSurface = ({
   const [toolbarTracker] = useState(() => createToolbarTracker(toolbarKey));
 
   const settledRef = useRef(false);
+  const isCoarse = useMediaQuery(COARSE_POINTER_QUERY);
 
   const editorProps = useMemo(
     () => ({
@@ -75,6 +83,15 @@ export const useEditorSurface = ({
     if (clearOnSubmit) editor.commands.clearContent(true);
   };
 
+  const cancelEditing = (): boolean => {
+    if (!onCancel || settledRef.current) return false;
+
+    settledRef.current = true;
+    onCancel();
+
+    return true;
+  };
+
   const leaveFrom = (editor: Editor, target: EventTarget | null) => {
     if (isWithin(editor, target)) return;
 
@@ -97,14 +114,14 @@ export const useEditorSurface = ({
 
   const toolbarOptions = useMemo(
     () => ({
-      ...TOOLBAR_POSITION,
+      ...(isCoarse ? buildTouchToolbarPosition(editor) : TOOLBAR_POSITION),
       onShow: () => toolbarTracker.start(editor),
       onHide: () => {
         toolbarTracker.stop();
         setToolbarMode('format');
       },
     }),
-    [editor, toolbarTracker],
+    [editor, isCoarse, toolbarTracker],
   );
 
   const empty = useEditorState({
@@ -119,14 +136,7 @@ export const useEditorSurface = ({
 
         return true;
       },
-      onCancel: () => {
-        if (!onCancel || settledRef.current) return false;
-
-        settledRef.current = true;
-        onCancel();
-
-        return true;
-      },
+      onCancel: cancelEditing,
       onLink: (current) => {
         if (current.state.selection.empty && !current.isActive('link')) return false;
 
@@ -172,6 +182,7 @@ export const useEditorSurface = ({
     toolbarKey,
     toolbarOptions,
     submit: () => submitFrom(editor),
+    cancel: cancelEditing,
     handleToolbarBlur: (event: FocusEvent<HTMLElement>) => leaveFrom(editor, event.relatedTarget),
   };
 };

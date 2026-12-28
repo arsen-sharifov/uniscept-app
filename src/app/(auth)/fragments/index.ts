@@ -1,5 +1,6 @@
 export * from './AuthButton';
 export * from './AuthField';
+export * from './AuthFootnote';
 export * from './AuthHeading';
 export * from './AuthInput';
 export * from './AuthLabel';

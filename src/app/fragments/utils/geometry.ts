@@ -2,7 +2,7 @@
 
 import type { XYPosition } from '@xyflow/react';
 
-import type { IHeroEdge, IHeroEdgePath, IRect } from '@interfaces';
+import type { IHandlePair, IHeroEdge, IHeroEdgePath, IRect } from '@interfaces';
 
 import { ARROW_LENGTH } from '@/lib/canvas/consts';
 import { findNearestSides, getHandleAnchor, offsetAlongSide } from '@/lib/canvas/utils';
@@ -32,13 +32,25 @@ export const measureLayoutRect = (element: HTMLElement, stage: HTMLElement): IRe
   return { ...layoutOffset(element, stage), width: element.offsetWidth, height: element.offsetHeight };
 };
 
-export const buildEdgePath = (edge: IHeroEdge, source: IRect, target: IRect): IHeroEdgePath => {
-  const { sourceHandle, targetHandle } = findNearestSides(source, target);
+const findStackedSides = (source: IRect, target: IRect): IHandlePair | null => {
+  const isSharingColumn = source.x < target.x + target.width && target.x < source.x + source.width;
+  if (!isSharingColumn) return null;
+  if (target.y >= source.y + source.height + ARROW_LENGTH) return { sourceHandle: 'bottom', targetHandle: 'top' };
+  if (source.y >= target.y + target.height + ARROW_LENGTH) return { sourceHandle: 'top', targetHandle: 'bottom' };
+
+  return null;
+};
+
+export const buildEdgePath = (edge: IHeroEdge, source: IRect, target: IRect, isStacked: boolean): IHeroEdgePath => {
+  const stackedSides = isStacked ? findStackedSides(source, target) : null;
+  const { sourceHandle, targetHandle } = stackedSides ?? findNearestSides(source, target);
   const start = getHandleAnchor(source, sourceHandle);
   const end = offsetAlongSide(getHandleAnchor(target, targetHandle), targetHandle, ARROW_LENGTH);
 
   const distance = Math.hypot(end.x - start.x, end.y - start.y);
+  const reach = stackedSides ? Math.abs(end.y - start.y) : Number.POSITIVE_INFINITY;
   const offset = Math.min(
+    reach,
     HERO_EDGE_CONTROL_MAX_PX,
     Math.max(HERO_EDGE_CONTROL_MIN_PX, distance * HERO_EDGE_CONTROL_RATIO),
   );

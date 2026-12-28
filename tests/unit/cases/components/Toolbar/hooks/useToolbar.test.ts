@@ -10,7 +10,10 @@ import { useCanvasStore, usePermissionsStore } from '@/lib/stores';
 
 vi.mock('@/i18n', () => import('@mocks/i18n'));
 
+const onLeave = vi.fn();
+
 let toolbar: { current: ReturnType<typeof useToolbar> };
+let field: HTMLTextAreaElement;
 
 afterEach(() => {
   useCanvasStore.getState().clearCanvas();
@@ -99,6 +102,33 @@ describe('useToolbar', () => {
       test('THEN the pan tool shows active while the stored tool stays select', () => {
         expect(toolbar.current.activeTool).toBe(ECanvasTool.Pan);
         expect(useCanvasStore.getState().activeTool).toBe(ECanvasTool.Select);
+      });
+    });
+  });
+
+  describe('GIVEN an editor whose text field keeps the focus when a button is tapped', () => {
+    beforeEach(() => {
+      usePermissionsStore.getState().setAccess('ws-1', 'user-1', EDIT_ACCESS);
+      useCanvasStore.getState().setEditingNodeId('n1');
+      toolbar = renderHook(() => useToolbar()).result;
+      field = document.createElement('textarea');
+      field.addEventListener('blur', () => onLeave(useCanvasStore.getState().editingNodeId));
+      document.body.append(field);
+      field.focus();
+    });
+
+    afterEach(() => {
+      field.remove();
+    });
+
+    describe('WHEN a canvas tool is tapped', () => {
+      beforeEach(() => {
+        act(() => toolbar.current.handleToolClick(ECanvasTool.AddNode));
+      });
+
+      test('THEN the field is left while its node is still being edited', () => {
+        expect(onLeave).toHaveBeenCalledExactlyOnceWith('n1');
+        expect(useCanvasStore.getState().editingNodeId).toBeNull();
       });
     });
   });

@@ -3,9 +3,25 @@ import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
 import type { ITourSnapshot, TGuideId, TTourStepKey } from '@interfaces';
-import { LOST_TARGET_MS } from '@constants';
-import { elementAt, stubAnimationFrame, stubPerformanceNow, stubResizeObserver } from '@mocks/browser';
-import { RUN_SWITCHER_RECT } from '@mocks/geometry';
+import { COMPACT_SCREEN_QUERY, LOST_TARGET_MS, SPOTLIGHT_PADDING, TOUR_VIEWPORT_MARGIN } from '@constants';
+import {
+  elementAt,
+  stubAnimationFrame,
+  stubMediaQueries,
+  stubPerformanceNow,
+  stubProperty,
+  stubResizeObserver,
+} from '@mocks/browser';
+import {
+  PHONE_FOCUSED_FIELD_RECT,
+  PHONE_MOVE_DIALOG_RECT,
+  PHONE_NODE_UNDER_CARD_RECT,
+  PHONE_ROW_MENU_RECT,
+  PHONE_SCREEN,
+  PHONE_STEP_CARD_SIZE,
+  PHONE_TREE_RECT,
+  RUN_SWITCHER_RECT,
+} from '@mocks/geometry';
 import { TRANSLATIONS } from '@mocks/i18n';
 import { NO_TOUR_ACCESS, snapshot } from '@mocks/onboarding';
 import { TourRun } from '@/components/Tour';
@@ -23,9 +39,10 @@ const tourRun = (guideId: TGuideId, copyKey: TTourStepKey, state: ITourSnapshot)
 const spotlightRing = () => document.querySelector('[data-tour-scrim] rect');
 
 let ring: Element | null;
+let observer: ReturnType<typeof stubResizeObserver>;
 
 beforeEach(() => {
-  stubResizeObserver();
+  observer = stubResizeObserver();
 });
 
 afterEach(() => useOnboardingStore.getState().forget());
@@ -119,6 +136,116 @@ describe('TourRun', () => {
       test('THEN the ring around the target pulses again', () => {
         expect(spotlightRing()).toBeInTheDocument();
         expect(spotlightRing()).not.toBe(ring);
+      });
+    });
+  });
+
+  describe('GIVEN the step that files a thread, on a touch screen', () => {
+    let frames: ReturnType<typeof stubAnimationFrame>;
+    let tree: HTMLElement;
+    let overlay: HTMLElement;
+
+    const cover = (anchor: string, rect: Partial<DOMRect>) => {
+      overlay = elementAt({ open: '' }, rect, 'dialog');
+      overlay.append(elementAt({ 'data-tour': anchor }, rect));
+      document.body.append(overlay);
+      stubProperty(document, 'elementsFromPoint', () => [overlay]);
+    };
+
+    beforeEach(() => {
+      frames = stubAnimationFrame();
+      tree = elementAt({ 'data-tour': 'sidebarTree' }, PHONE_TREE_RECT);
+      document.body.append(tree);
+      useOnboardingStore.setState({
+        run: { guideId: 'workspace', stepIndex: stepIndexOf('workspace', 'structureNest') },
+      });
+    });
+
+    afterEach(() => {
+      tree.remove();
+      overlay.remove();
+      vi.unstubAllGlobals();
+    });
+
+    describe('WHEN the row menu covers the tree', () => {
+      beforeEach(() => {
+        cover('sidebarRowMove', PHONE_ROW_MENU_RECT);
+        render(tourRun('workspace', 'structureNest', snapshot({ workspaceCount: 1, folderCount: 1 })));
+        act(() => frames.flush());
+      });
+
+      test('THEN the step keeps its instruction instead of calling the menu an obstacle', () => {
+        expect(screen.getByText(TRANSLATIONS.platform.onboarding.steps.structureNest.title)).toBeInTheDocument();
+        expect(screen.queryByText(TRANSLATIONS.platform.onboarding.blockedTitle)).not.toBeInTheDocument();
+      });
+    });
+
+    describe('WHEN the move dialog covers the tree', () => {
+      beforeEach(() => {
+        cover('sidebarMoveDialog', PHONE_MOVE_DIALOG_RECT);
+        render(tourRun('workspace', 'structureNest', snapshot({ workspaceCount: 1, folderCount: 1 })));
+        act(() => frames.flush());
+      });
+
+      test('THEN the step keeps its instruction and lights the dialog', () => {
+        expect(screen.getByText(TRANSLATIONS.platform.onboarding.steps.structureNest.title)).toBeInTheDocument();
+        expect(screen.queryByText(TRANSLATIONS.platform.onboarding.blockedTitle)).not.toBeInTheDocument();
+        expect(spotlightRing()).toHaveAttribute('y', String(PHONE_MOVE_DIALOG_RECT.top - SPOTLIGHT_PADDING));
+      });
+    });
+  });
+
+  describe('GIVEN a phone', () => {
+    let target: HTMLElement;
+
+    const openStep = (copyKey: TTourStepKey, state: ITourSnapshot) => {
+      const frames = stubAnimationFrame();
+      useOnboardingStore.setState({ run: { guideId: 'base', stepIndex: stepIndexOf('base', copyKey) } });
+      render(tourRun('base', copyKey, state));
+      act(() => observer.resize());
+      act(() => frames.flush());
+    };
+
+    beforeEach(() => {
+      stubProperty(window, 'innerWidth', PHONE_SCREEN.width);
+      stubProperty(window, 'innerHeight', PHONE_SCREEN.height);
+      vi.spyOn(HTMLDialogElement.prototype, 'offsetWidth', 'get').mockReturnValue(PHONE_STEP_CARD_SIZE.width);
+      vi.spyOn(HTMLDialogElement.prototype, 'offsetHeight', 'get').mockReturnValue(PHONE_STEP_CARD_SIZE.height);
+      stubMediaQueries().change(COMPACT_SCREEN_QUERY, true);
+    });
+
+    afterEach(() => {
+      target.remove();
+      vi.unstubAllGlobals();
+      vi.restoreAllMocks();
+    });
+
+    describe('WHEN a step about a node high on the canvas opens', () => {
+      beforeEach(() => {
+        stubProperty(document, 'elementsFromPoint', () => []);
+        target = elementAt({ 'data-tour': 'canvasNode' }, PHONE_NODE_UNDER_CARD_RECT);
+        document.body.append(target);
+        openStep('baseNodeText', snapshot({ workspaceCount: 1, threadId: 'thread-1' }));
+      });
+
+      test('THEN the card keeps its place at the top and leaves the node to the canvas', () => {
+        expect(screen.getByRole('dialog', { hidden: true })).toHaveStyle({ left: '12px', top: '12px' });
+      });
+    });
+
+    describe('WHEN a step about the sidebar opens while a name is being typed there', () => {
+      beforeEach(() => {
+        target = elementAt({}, PHONE_FOCUSED_FIELD_RECT, 'input');
+        document.body.append(target);
+        target.focus();
+        openStep('baseThread', snapshot({ workspaceCount: 1 }));
+      });
+
+      test('THEN the card moves to the bottom, off the field', () => {
+        expect(screen.getByRole('dialog', { hidden: true })).toHaveStyle({
+          left: '12px',
+          top: `${PHONE_SCREEN.height - PHONE_STEP_CARD_SIZE.height - TOUR_VIEWPORT_MARGIN}px`,
+        });
       });
     });
   });

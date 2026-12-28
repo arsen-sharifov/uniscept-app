@@ -127,6 +127,15 @@ export const DECIDE_VIGNETTE_TONES: ReadonlyMap<string, THeroEdgeTone> = new Map
 
 const HERO_REFUTED_CLAIM_ID = 'p2';
 
+export const HERO_CLAIM_CELL_CLASSES: Partial<Record<IHeroClaim['id'], string>> = {
+  q: 'col-span-2 row-start-1',
+  p1: 'col-start-1 row-start-2',
+  p2: 'col-start-2 row-start-2',
+  p5: 'col-start-2 row-start-3',
+  c1: 'col-span-2 row-start-4 narrow:col-span-1 narrow:col-start-1 narrow:row-start-3',
+  c2: 'col-span-2 row-start-5 narrow:row-start-4',
+};
+
 export const HERO_CLAIMS: IHeroClaim[] = [
   { id: 'q', code: 'T-001', kind: 'question', status: null, x: 24, y: 7, width: 16 },
   {
@@ -138,9 +147,8 @@ export const HERO_CLAIMS: IHeroClaim[] = [
     y: 25,
     width: 14,
     anchor: 'right',
-    align: 'end',
   },
-  { id: 'p1', code: 'P-01', kind: 'statement', status: 'valid', x: 4, y: 31, width: 14, align: 'start' },
+  { id: 'p1', code: 'P-01', kind: 'statement', status: 'valid', x: 4, y: 31, width: 14 },
   {
     id: 'c1',
     code: 'C-01',
@@ -150,7 +158,6 @@ export const HERO_CLAIMS: IHeroClaim[] = [
     y: 54,
     width: 15,
     anchor: 'right',
-    align: 'end',
   },
   { id: 'p3', code: 'P-03', kind: 'statement', status: 'valid', x: 8, y: 79, width: 13.5, desktopOnly: true },
   {
@@ -163,7 +170,6 @@ export const HERO_CLAIMS: IHeroClaim[] = [
     y: 77,
     width: 14.5,
     anchor: 'right',
-    align: 'start',
   },
 ];
 
@@ -175,7 +181,6 @@ const HERO_REPAIR_CLAIM: IHeroClaim = {
   x: 4,
   y: 58,
   width: 13.5,
-  align: 'start',
 };
 
 export const HERO_CLAIMS_REPAIRED: IHeroClaim[] = [
@@ -235,15 +240,19 @@ export const HERO_REMEASURE_DELAY_MS = 320;
 export const HERO_STAGE_DESIGN_WIDTH_PX = 600;
 
 export const HOW_IT_WORKS_STEP_DELAY_MS = 550;
+export const HOW_IT_WORKS_STEP_INTERVAL_MS = 3200;
 export const VALIDATION_VIGNETTE_PHASES = 3;
 export const VALIDATION_VIGNETTE_INTERVAL_MS = 3400;
 export const COLLABORATION_VIGNETTE_PHASES = 3;
 export const COLLABORATION_VIGNETTE_INTERVAL_MS = 2600;
 export const STREAM_DECISION_INDEX = 4;
 
+export const TYPE_CARET = '\u2060▍';
+
 export const TILT_MAX_DEG = 2.4;
 export const TICKER_DURATION_MS = 650;
 export const SCREEN_CENTER_LINE_MARGIN = '-50% 0px -50% 0px';
+export const CARD_CENTER_LINE_MARGIN = '0px -50% 0px -50%';
 export const SNAP_GESTURE_LOCK_MS = 900;
 export const SNAP_EDGE_TOLERANCE_PX = 4;
 export const SNAP_START_PADDING_PX = 20;

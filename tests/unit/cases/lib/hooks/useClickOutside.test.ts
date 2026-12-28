@@ -28,7 +28,7 @@ describe('useClickOutside', () => {
 
     describe('WHEN the press lands outside the container', () => {
       beforeEach(() => {
-        outside.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+        outside.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
       });
 
       test('THEN the callback fires', () => {
@@ -38,7 +38,7 @@ describe('useClickOutside', () => {
 
     describe('WHEN the press lands inside the container', () => {
       beforeEach(() => {
-        inside.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+        inside.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
       });
 
       test('THEN the callback stays silent', () => {
@@ -54,7 +54,7 @@ describe('useClickOutside', () => {
 
     describe('WHEN the press lands outside the container', () => {
       beforeEach(() => {
-        outside.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+        outside.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
       });
 
       test('THEN the callback stays silent', () => {
@@ -70,7 +70,7 @@ describe('useClickOutside', () => {
 
     describe('WHEN the press lands outside the container', () => {
       beforeEach(() => {
-        outside.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+        outside.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
       });
 
       test('THEN the callback stays silent', () => {
@@ -86,7 +86,7 @@ describe('useClickOutside', () => {
 
     describe('WHEN the press lands outside the container', () => {
       beforeEach(() => {
-        outside.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+        outside.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
       });
 
       test('THEN the callback stays silent', () => {

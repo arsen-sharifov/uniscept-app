@@ -32,6 +32,22 @@ describe('ResolutionBar', () => {
     });
   });
 
+  describe('GIVEN a resolved thread and a place for the mark in a row', () => {
+    beforeEach(() => {
+      useCanvasStore.setState({ nodes: [canvasNode('n1', { isAnswer: true })] });
+      render(<ResolutionBar isInline />);
+    });
+
+    describe('WHEN the mark renders', () => {
+      test('THEN it stands in the row instead of over the canvas', () => {
+        const mark = screen.getByText(TRANSLATIONS.platform.canvas.resolution.resolved).parentElement;
+
+        expect(mark).toHaveClass('ml-auto');
+        expect(mark).not.toHaveClass('absolute');
+      });
+    });
+  });
+
   describe('GIVEN a thread whose answer was saved as invalid earlier', () => {
     beforeEach(() => {
       useCanvasStore.getState().loadCanvas(THREAD_ID, {

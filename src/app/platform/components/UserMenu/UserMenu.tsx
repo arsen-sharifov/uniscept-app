@@ -89,7 +89,7 @@ export const UserMenu = ({ onSettingsClick }: IUserMenuProps) => {
           }}
           data-tour="sidebarUserMenu"
           className={clsx(
-            'group flex w-full min-w-0 items-center gap-2 rounded-xl px-2 py-1.5 text-left transition-colors focus-visible:ring-2 focus-visible:ring-[color:var(--ring-focus)] focus-visible:outline-none',
+            'group flex w-full min-w-0 items-center gap-2 rounded-xl px-2 py-1.5 text-left transition-colors focus-visible:ring-2 focus-visible:ring-[color:var(--ring-focus)] focus-visible:outline-none pointer-coarse:min-h-11',
             open ? 'bg-[color:var(--surface-overlay)]' : 'hover:bg-[color:var(--surface-overlay)]',
           )}
         >
@@ -118,7 +118,7 @@ export const UserMenu = ({ onSettingsClick }: IUserMenuProps) => {
             setOpen(false);
             onSettingsClick?.();
           }}
-          className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs text-[color:var(--text)] transition-colors hover:bg-[color:var(--surface-overlay)] hover:text-[color:var(--text-strong)] focus-visible:ring-2 focus-visible:ring-[color:var(--ring-focus)] focus-visible:outline-none"
+          className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs text-[color:var(--text)] transition-colors hover:bg-[color:var(--surface-overlay)] hover:text-[color:var(--text-strong)] focus-visible:ring-2 focus-visible:ring-[color:var(--ring-focus)] focus-visible:outline-none pointer-coarse:min-h-11"
         >
           <Settings className="h-3.5 w-3.5 text-[color:var(--text-muted)]" />
           <span>{t.platform.settings.title}</span>
@@ -126,7 +126,7 @@ export const UserMenu = ({ onSettingsClick }: IUserMenuProps) => {
         <button
           type="button"
           onClick={handleSignOut}
-          className="group flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs text-[color:var(--text)] transition-colors hover:bg-[color:var(--status-error-bg)] hover:text-[color:var(--status-error)] focus-visible:ring-2 focus-visible:ring-[color:var(--ring-focus)] focus-visible:outline-none"
+          className="group flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs text-[color:var(--text)] transition-colors hover:bg-[color:var(--status-error-bg)] hover:text-[color:var(--status-error)] focus-visible:ring-2 focus-visible:ring-[color:var(--ring-focus)] focus-visible:outline-none pointer-coarse:min-h-11"
         >
           <LogOut className="h-3.5 w-3.5 text-[color:var(--text-muted)] transition-colors group-hover:text-[color:var(--status-error)]" />
           <span>{t.platform.sidebar.signOut}</span>

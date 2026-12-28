@@ -33,9 +33,17 @@ export const useSnapPager = (containerRef: RefObject<HTMLElement | null>) => {
     let fallback: number | null = null;
     let quiet: number | null = null;
     let pendingTop: number | null = null;
+    let pendingExpiry: number | null = null;
+
+    const forgetPendingTop = () => {
+      pendingTop = null;
+
+      if (pendingExpiry !== null) window.clearTimeout(pendingExpiry);
+      pendingExpiry = null;
+    };
 
     const settle = () => {
-      pendingTop = null;
+      forgetPendingTop();
 
       if (fallback !== null) window.clearTimeout(fallback);
       fallback = null;
@@ -60,7 +68,9 @@ export const useSnapPager = (containerRef: RefObject<HTMLElement | null>) => {
     };
 
     const scrollWithin = (target: number, step: number) => {
+      forgetPendingTop();
       pendingTop = target;
+      pendingExpiry = window.setTimeout(forgetPendingTop, SNAP_GESTURE_LOCK_MS);
       container.scrollTo({ top: target, behavior: Math.abs(step) < SNAP_SMOOTH_STEP_PX ? 'instant' : glideBehavior });
     };
 
@@ -136,13 +146,7 @@ export const useSnapPager = (containerRef: RefObject<HTMLElement | null>) => {
     };
 
     container.addEventListener('wheel', handleWheel, { passive: false, signal: listeners.signal });
-    container.addEventListener(
-      'scrollend',
-      () => {
-        pendingTop = null;
-      },
-      { signal: listeners.signal },
-    );
+    container.addEventListener('scrollend', forgetPendingTop, { signal: listeners.signal });
 
     return () => {
       settle();

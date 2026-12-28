@@ -50,6 +50,41 @@ export const runRowAction = async (row: Locator, action: string): Promise<void> 
   await row.getByTitle(action).click();
 };
 
+export const getMenuButton = (page: Page): Locator =>
+  page.getByRole('button', { name: COPY.platform.sidebar.openMenu, exact: true });
+
+export const openDrawer = async (page: Page): Promise<Locator> => {
+  await getMenuButton(page).tap();
+
+  const sidebar = getSidebar(page);
+  await expect(sidebar).toBeInViewport({ ratio: 1 });
+
+  return sidebar;
+};
+
+export const openRowMenu = async (page: Page, row: Locator, name: string): Promise<Locator> => {
+  await row.getByRole('button', { name: COPY.platform.sidebar.rowActions.replace('{name}', name), exact: true }).tap();
+
+  const menu = page.getByRole('dialog').last();
+  await expect(menu).toBeVisible();
+
+  return menu;
+};
+
+export const runRowMenuAction = async (page: Page, row: Locator, name: string, action: string): Promise<void> => {
+  const menu = await openRowMenu(page, row, name);
+  await menu.getByRole('button', { name: action, exact: true }).tap();
+};
+
+export const moveToFolder = async (page: Page, folder: string): Promise<void> => {
+  const dialog = page
+    .getByRole('dialog')
+    .filter({ has: page.getByRole('heading', { name: COPY.platform.sidebar.moveToFolder }) });
+  await dialog.getByRole('button', { name: folder, exact: true }).tap();
+  await dialog.getByRole('button', { name: COPY.platform.sidebar.move, exact: true }).tap();
+  await expect(dialog).toBeHidden();
+};
+
 export const commitRename = async (row: Locator, name: string): Promise<void> => {
   const input = row.locator('input');
   await expect(input).toBeFocused();

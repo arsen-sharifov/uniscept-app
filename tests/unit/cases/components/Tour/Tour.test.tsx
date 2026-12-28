@@ -1,4 +1,5 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
+import { cloneElement } from 'react';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
 import { getCurrentUserId } from '@mocks/authApi';
@@ -17,6 +18,7 @@ vi.mock('@api/client', async () => ({
 
 const onCreateExample = vi.fn();
 const onDeleteExample = vi.fn();
+const onSidebarChange = vi.fn();
 
 let observer: ReturnType<typeof stubResizeObserver>;
 
@@ -149,6 +151,29 @@ describe('Tour', () => {
 
       test('THEN the hint is shown', () => {
         expect(screen.getByText(TRANSLATIONS.platform.onboarding.continueHint.afterTour.title)).toBeInTheDocument();
+      });
+    });
+
+    describe('WHEN the navigation drawer is open', () => {
+      beforeEach(() => {
+        render(cloneElement(tour, { isDrawerOpen: true, onSidebarChange }));
+      });
+
+      test('THEN the hint waits and leaves the drawer alone', () => {
+        expect(
+          screen.queryByText(TRANSLATIONS.platform.onboarding.continueHint.afterTour.title),
+        ).not.toBeInTheDocument();
+        expect(onSidebarChange).not.toHaveBeenCalled();
+      });
+    });
+
+    describe('WHEN the navigation drawer is closed', () => {
+      beforeEach(() => {
+        render(cloneElement(tour, { onSidebarChange }));
+      });
+
+      test('THEN the hint does not drive the drawer', () => {
+        expect(onSidebarChange).not.toHaveBeenCalled();
       });
     });
   });

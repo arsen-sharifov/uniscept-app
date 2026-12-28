@@ -19,6 +19,7 @@ import { event } from '@/lib/events';
 
 import { AuthButton } from './AuthButton';
 import { AuthField } from './AuthField';
+import { AuthFootnote } from './AuthFootnote';
 import { AuthHeading } from './AuthHeading';
 import { AuthInput } from './AuthInput';
 import { AuthLabel } from './AuthLabel';
@@ -143,7 +144,7 @@ export const SignUpFlow = ({ mode = 'signup', lockedEmail }: ISignUpFlowProps) =
         subtitle={step === 1 ? t.auth.signUp.planStep.subtitle : copy.subtitle}
       />
 
-      <div className="mb-6">
+      <div className="mb-6 compact:mb-4">
         <Stepper steps={[t.auth.signUp.steps.plan, t.auth.signUp.steps.account]} currentStep={step} />
       </div>
 
@@ -167,6 +168,10 @@ export const SignUpFlow = ({ mode = 'signup', lockedEmail }: ISignUpFlowProps) =
               <AuthInput
                 id="invite-code"
                 type="text"
+                autoComplete="off"
+                autoCapitalize="none"
+                autoCorrect="off"
+                spellCheck={false}
                 value={inviteCode}
                 onChange={(inputEvent) => setInviteCode(inputEvent.target.value)}
                 required
@@ -179,6 +184,7 @@ export const SignUpFlow = ({ mode = 'signup', lockedEmail }: ISignUpFlowProps) =
             id="name"
             label={t.auth.signUp.accountStep.name}
             type="text"
+            autoComplete="name"
             value={name}
             onChange={(inputEvent) => setName(inputEvent.target.value)}
             required
@@ -190,6 +196,7 @@ export const SignUpFlow = ({ mode = 'signup', lockedEmail }: ISignUpFlowProps) =
             id="email"
             label={t.auth.signUp.accountStep.email}
             type="email"
+            autoComplete="email"
             value={email}
             onChange={(inputEvent) => setEmail(inputEvent.target.value)}
             required
@@ -208,6 +215,7 @@ export const SignUpFlow = ({ mode = 'signup', lockedEmail }: ISignUpFlowProps) =
             id="password"
             label={t.auth.signUp.accountStep.password}
             type="password"
+            autoComplete="new-password"
             value={password}
             onChange={(inputEvent) => setPassword(inputEvent.target.value)}
             required
@@ -228,7 +236,7 @@ export const SignUpFlow = ({ mode = 'signup', lockedEmail }: ISignUpFlowProps) =
                 setError('');
                 setStep(1);
               }}
-              className="flex cursor-pointer items-center justify-center gap-1 rounded-lg border border-[color:var(--hero-hairline-strong)] bg-[color:var(--hero-chip-bg)] px-4 py-2.5 font-grotesk text-sm font-medium text-[color:var(--hero-ground-text)] transition-colors duration-200 hover:bg-[color:var(--hero-chip-hover)] focus-visible:ring-2 focus-visible:ring-[color:var(--hero-lime-glow)] focus-visible:outline-none active:bg-[color:var(--hero-chip-strong)]"
+              className="flex cursor-pointer items-center justify-center gap-1 rounded-lg border border-[color:var(--hero-hairline-strong)] bg-[color:var(--hero-chip-bg)] px-4 py-2.5 font-grotesk text-sm font-medium text-[color:var(--hero-ground-text)] transition-colors duration-200 hover:bg-[color:var(--hero-chip-hover)] focus-visible:ring-2 focus-visible:ring-[color:var(--hero-lime-glow)] focus-visible:outline-none active:bg-[color:var(--hero-chip-strong)] pointer-coarse:min-h-11"
             >
               <ArrowLeft aria-hidden className="h-4 w-4" />
               {t.auth.signUp.accountStep.back}
@@ -241,9 +249,9 @@ export const SignUpFlow = ({ mode = 'signup', lockedEmail }: ISignUpFlowProps) =
       )}
 
       {!isInvite && (
-        <p className="mt-6 text-center font-grotesk text-sm text-[color:var(--hero-ground-muted)]">
+        <AuthFootnote>
           {t.auth.signUp.hasAccount} <AuthLink href="/login">{t.auth.signUp.signInLink}</AuthLink>
-        </p>
+        </AuthFootnote>
       )}
     </div>
   );

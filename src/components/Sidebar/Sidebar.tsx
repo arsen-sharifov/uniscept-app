@@ -1,12 +1,13 @@
 'use client';
 
+import { clsx } from 'clsx';
 import { Files, FolderPlus, LayoutGrid, Plus, Sparkles } from 'lucide-react';
 import { useMemo, useState, type MouseEvent, type ReactNode } from 'react';
 
 import type { TDeleteTarget, TNavItem, TNavItemType, IWorkspaceItem, IMyInvitation } from '@interfaces';
 import { useEscapeKey } from '@hooks';
 import { Logo } from '@/components/Branding';
-import { ConfirmDialog } from '@/components/Modal';
+import { ConfirmDialog, Scrim } from '@/components/Modal';
 import { useTranslations } from '@/i18n';
 import { usePermissionsStore } from '@/lib/stores';
 
@@ -22,10 +23,13 @@ import {
   StructureActionButton,
   WorkspaceSwitcher,
 } from './fragments';
-import { useInlineEdit, useSelection } from './hooks';
+import { useDrawer, useInlineEdit, useSelection } from './hooks';
 import { collectIds, filterTree, getSiblings } from './utils';
 
 export interface ISidebarProps {
+  id?: string;
+  isDrawerOpen?: boolean;
+  onDrawerClose?: () => void;
   items?: TNavItem[];
   workspaces?: IWorkspaceItem[];
   activeWorkspaceId?: string;
@@ -36,7 +40,7 @@ export interface ISidebarProps {
   onRenameItem?: (id: string, name: string) => void;
   onCreateFolder?: () => void;
   editingItemId?: string | null;
-  onEditingComplete?: () => void;
+  onEditingComplete?: (isConfirmed: boolean) => void;
   editingWorkspaceId?: string | null;
   onWorkspaceEditingComplete?: () => void;
   onWorkspaceSelect?: (id: string) => void;
@@ -57,6 +61,9 @@ export interface ISidebarProps {
 }
 
 export const Sidebar = ({
+  id,
+  isDrawerOpen = false,
+  onDrawerClose,
   items = [],
   workspaces = [],
   loading = false,
@@ -111,7 +118,7 @@ export const Sidebar = ({
   });
 
   const [deleteTarget, setDeleteTarget] = useState<TDeleteTarget>(null);
-  const [showMoveDialog, setShowMoveDialog] = useState(false);
+  const [moveTargetIds, setMoveTargetIds] = useState<Set<string> | null>(null);
   const [query, setQuery] = useState('');
 
   const filteredItems = useMemo(() => filterTree(items, query.trim()), [items, query]);
@@ -161,14 +168,18 @@ export const Sidebar = ({
   const handleRequestDelete = (id: string, name: string, type: 'workspace' | TNavItemType) =>
     setDeleteTarget({ mode: 'single', id, name, type });
 
-  const handleBulkMoveConfirm = (targetParentId: string | null) => {
-    const position = getSiblings(items, targetParentId).filter((sibling) => !selectedIds.has(sibling.id)).length;
-    onBulkMove?.(selectedIds, targetParentId, position);
+  const handleMoveConfirm = (targetParentId: string | null) => {
+    if (!moveTargetIds) return;
+
+    const position = getSiblings(items, targetParentId).filter((sibling) => !moveTargetIds.has(sibling.id)).length;
+    onBulkMove?.(moveTargetIds, targetParentId, position);
     clearSelection();
-    setShowMoveDialog(false);
+    setMoveTargetIds(null);
   };
 
-  useEscapeKey(clearSelection, selectionCount > 0 && deleteTarget === null && !showMoveDialog);
+  useEscapeKey(clearSelection, selectionCount > 0 && deleteTarget === null && moveTargetIds === null);
+
+  const drawerRef = useDrawer({ isOpen: isDrawerOpen, hasSelection: selectionCount > 0, onClose: onDrawerClose });
 
   const isSearching = query.trim().length > 0;
   const showSearchEmpty = isSearching && filteredItems.length === 0;
@@ -176,7 +187,25 @@ export const Sidebar = ({
 
   return (
     <>
-      <aside className="app-glass scrollbar-hidden relative z-40 flex h-full w-[clamp(12.5rem,calc(8.5rem+12vw),16rem)] shrink-0 flex-col overflow-y-auto overscroll-contain rounded-2xl border border-[color:var(--border)] transition-[background-color,border-color] duration-200 ease-out select-none motion-reduce:transition-none">
+      {isDrawerOpen && (
+        <div className="fixed inset-0 z-45 hidden transition-opacity duration-200 ease-out motion-reduce:transition-none starting:opacity-0 compact:block">
+          <Scrim onClick={() => onDrawerClose?.()} />
+        </div>
+      )}
+
+      <aside
+        ref={drawerRef}
+        id={id}
+        aria-label={t.platform.sidebar.treeAriaLabel}
+        tabIndex={-1}
+        className={clsx(
+          'app-glass scrollbar-hidden relative z-40 flex h-full w-[clamp(12.5rem,calc(8.5rem+12vw),16rem)] shrink-0 flex-col overflow-y-auto overscroll-y-contain rounded-2xl border border-[color:var(--border)] transition-[background-color,border-color] duration-200 ease-out outline-none select-none motion-reduce:transition-none',
+          'compact:fixed compact:top-[var(--visible-top)] compact:left-0 compact:z-45 compact:h-[var(--visible-height)] compact:w-[min(20rem,calc(100vw-3.5rem))] compact:rounded-l-none compact:bg-[color:var(--surface)]! compact:pt-[var(--safe-top)] compact:pb-[calc(var(--edge-bottom)-var(--keyboard-inset))] compact:pl-[var(--safe-left)] compact:backdrop-filter-none! compact:motion-reduce:transition-none',
+          isDrawerOpen
+            ? 'compact:transition-[translate]'
+            : 'compact:invisible compact:-translate-x-full compact:transition-[translate,visibility]',
+        )}
+      >
         <div className="border-b border-[color:var(--border)] px-4 py-3">
           <Logo className="text-base text-[color:var(--text-strong)]" />
         </div>
@@ -250,6 +279,7 @@ export const Sidebar = ({
                 onRenameItem={onRenameItem}
                 onMoveItem={isSearching ? undefined : onMoveItem}
                 onBulkMove={isSearching ? undefined : onBulkMove}
+                onRequestMove={isSearching || !onBulkMove ? undefined : (itemId) => setMoveTargetIds(new Set([itemId]))}
                 autoEditId={editingItemId}
                 onAutoEditHandled={onEditingComplete}
               />
@@ -300,7 +330,7 @@ export const Sidebar = ({
               icon={Files}
               label={t('platform.sidebar.itemsSelected', { count: selectionCount })}
               onDelete={handleBulkDelete}
-              onMove={() => setShowMoveDialog(true)}
+              onMove={() => setMoveTargetIds(selectedIds)}
               onClear={clearSelection}
               lockedHint={canManageStructure ? undefined : t.platform.sidebar.structureLocked}
             />
@@ -321,11 +351,11 @@ export const Sidebar = ({
       />
 
       <MoveDialog
-        open={showMoveDialog}
+        open={moveTargetIds !== null}
         items={items}
-        selectedIds={selectedIds}
-        onMove={handleBulkMoveConfirm}
-        onCancel={() => setShowMoveDialog(false)}
+        selectedIds={moveTargetIds ?? selectedIds}
+        onMove={handleMoveConfirm}
+        onCancel={() => setMoveTargetIds(null)}
       />
     </>
   );

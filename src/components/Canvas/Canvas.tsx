@@ -1,11 +1,11 @@
 'use client';
 
 import { Background, ConnectionMode, type Edge, type Node, ReactFlow } from '@xyflow/react';
-import { type MouseEvent as ReactMouseEvent, useCallback, useEffect, useMemo, useState } from 'react';
+import { type MouseEvent as ReactMouseEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { ECanvasNodeType, type IAlignmentGuide, type TDefaultZoom, type TEdgeKind } from '@interfaces';
-import { DEFAULT_PREFERENCES } from '@constants';
-import { useEscapeKey } from '@hooks';
+import { COMPACT_SCREEN_QUERY, DEFAULT_PREFERENCES, TOUCH_LAYOUT_QUERY } from '@constants';
+import { useEscapeKey, useMediaQuery } from '@hooks';
 import { preloadRichTextEditor } from '@/components/RichTextEditor';
 import { ECanvasTool } from '@/components/tools';
 import {
@@ -18,6 +18,7 @@ import {
 } from '@/lib/canvas';
 import { event } from '@/lib/events';
 import { useCanvasStore, usePermissionsStore } from '@/lib/stores';
+import { leaveActiveField } from '@/lib/utils';
 
 import {
   BACKGROUND_DOT_GAP,
@@ -28,11 +29,12 @@ import {
   EDGE_KIND_BY_TOOL,
   EDGE_KIND_STYLES,
   NODE_DRAG_THRESHOLD,
-  OPEN_COMMENTS_Z_INDEX,
   PAN_BUTTONS_ALL,
   PAN_BUTTONS_MIDDLE,
   PRO_OPTIONS,
+  RAISED_NODE_Z_INDEX,
   SNAP_GRID,
+  TOUCH_MOVE_TOLERANCE_PX,
   ZOOM_MAX,
   ZOOM_MIN,
 } from './consts';
@@ -56,11 +58,16 @@ import {
 import {
   useCanvasContextMenu,
   useCanvasPattern,
+  useCanvasPointer,
   useCanvasSync,
   useCanvasTools,
   useCanvasViewport,
+  useLongPressMenu,
   useMiddlePan,
+  useNodeReveal,
   useReferenceSearch,
+  useSelectionReveal,
+  useTouchScale,
 } from './hooks';
 import { computeAlignmentGuides } from './utils';
 
@@ -95,14 +102,27 @@ export const Canvas = ({
   smartGuides = DEFAULT_PREFERENCES.smartGuides,
   defaultZoom = DEFAULT_PREFERENCES.defaultZoom,
 }: ICanvasProps) => {
+  const surfaceRef = useRef<HTMLDivElement>(null);
+  const isCompact = useMediaQuery(COMPACT_SCREEN_QUERY);
+  const isTouchLayout = useMediaQuery(TOUCH_LAYOUT_QUERY);
+
   const { saveState, loadFailed, retryLoad } = useCanvasSync(workspaceId, threadId);
   const referenceSearch = useReferenceSearch({ workspaceId, threadId });
-  const { defaultViewport, arriving, onMoveEnd } = useCanvasViewport({ threadId, defaultZoom });
+  const { defaultViewport, arriving, onMoveEnd } = useCanvasViewport({ threadId, defaultZoom, isCompact });
   const { contextMenu, closeContextMenu, onPaneContextMenu, onNodeContextMenu, onEdgeContextMenu } =
     useCanvasContextMenu();
-  const { onPaneClick, onNodeClick, onNodeDoubleClick, onEdgeClick, onConnect, isValidConnection } = useCanvasTools();
+  const { isTouch, trackPress, trackMove, wasBusyOnPress } = useCanvasPointer();
+  const { onPaneClick, onNodeClick, onNodeDoubleClick, onEdgeClick, onConnect, isValidConnection } = useCanvasTools({
+    shouldEditNewNode: isTouch,
+    shouldReleaseTool: isCompact,
+  });
   const middlePan = useMiddlePan();
   const canvasPattern = useCanvasPattern();
+
+  useLongPressMenu(surfaceRef);
+  useNodeReveal(surfaceRef, { threadId, shouldEnlarge: isTouchLayout });
+  useSelectionReveal(surfaceRef);
+  useTouchScale(surfaceRef);
 
   const canEditCanvas = usePermissionsStore((state) => state.canEditCanvas);
   const canComment = usePermissionsStore((state) => state.canComment);
@@ -111,7 +131,7 @@ export const Canvas = ({
   const nodes = useCanvasStore((state) => (state.threadId === threadId ? state.nodes : NO_NODES));
   const edges = useCanvasStore((state) => (state.threadId === threadId ? state.edges : NO_EDGES));
   const pendingConnection = useCanvasStore((state) => state.pendingConnection);
-  const openCommentsNodeId = useCanvasStore((state) => state.openCommentsNodeId);
+  const raisedNodeId = useCanvasStore((state) => state.openCommentsNodeId ?? (isTouch ? state.editingNodeId : null));
   const closeAllOverlays = useCanvasStore((state) => state.closeAllOverlays);
   const onNodesChange = useCanvasStore((state) => state.onNodesChange);
   const onEdgesChange = useCanvasStore((state) => state.onEdgesChange);
@@ -130,10 +150,10 @@ export const Canvas = ({
 
   const displayNodes = useMemo(
     () =>
-      openCommentsNodeId
-        ? nodes.map((node) => (node.id === openCommentsNodeId ? { ...node, zIndex: OPEN_COMMENTS_Z_INDEX } : node))
+      raisedNodeId
+        ? nodes.map((node) => (node.id === raisedNodeId ? { ...node, zIndex: RAISED_NODE_Z_INDEX } : node))
         : nodes,
-    [nodes, openCommentsNodeId],
+    [nodes, raisedNodeId],
   );
 
   const styledEdges = useMemo(() => {
@@ -175,11 +195,13 @@ export const Canvas = ({
 
   const handlePaneClick = useCallback(
     (event: ReactMouseEvent) => {
+      leaveActiveField();
       closeAllOverlays();
-      closeContextMenu();
+      if (isTouch && wasBusyOnPress()) return;
+
       onPaneClick(event);
     },
-    [closeAllOverlays, closeContextMenu, onPaneClick],
+    [closeAllOverlays, onPaneClick, isTouch, wasBusyOnPress],
   );
 
   const handleNodeDrag = useCallback(
@@ -197,6 +219,9 @@ export const Canvas = ({
 
   return (
     <div
+      ref={surfaceRef}
+      onPointerDownCapture={trackPress}
+      onPointerMoveCapture={trackMove}
       data-tour="canvas"
       data-canvas-thread={threadId}
       data-canvas-tool={activeTool}
@@ -234,11 +259,12 @@ export const Canvas = ({
         snapToGrid={snapToGrid}
         snapGrid={SNAP_GRID}
         panOnDrag={activeTool === ECanvasTool.Pan || middlePan ? PAN_BUTTONS_ALL : PAN_BUTTONS_MIDDLE}
-        selectionOnDrag={activeTool === ECanvasTool.Select}
+        selectionOnDrag={activeTool === ECanvasTool.Select && !isTouch}
         elementsSelectable={activeTool === ECanvasTool.Select}
         nodesDraggable={!middlePan && canEditCanvas}
         nodesConnectable={canEditCanvas}
-        nodeDragThreshold={NODE_DRAG_THRESHOLD}
+        connectOnClick={!isTouch}
+        nodeDragThreshold={isTouch ? TOUCH_MOVE_TOLERANCE_PX : NODE_DRAG_THRESHOLD}
         deleteKeyCode={null}
         proOptions={PRO_OPTIONS}
       >
@@ -257,7 +283,7 @@ export const Canvas = ({
 
       <RubberLine />
 
-      {contextMenu && <ContextMenu menu={contextMenu} onClose={closeContextMenu} />}
+      {contextMenu && <ContextMenu menu={contextMenu} shouldEditNewNode={isTouch} onClose={closeContextMenu} />}
 
       <AnswerChangeDialog />
 
@@ -267,7 +293,7 @@ export const Canvas = ({
 
       {loadFailed && !hydrated && <CanvasLoadError onRetry={retryLoad} />}
 
-      {hydrated && <ResolutionBar />}
+      {hydrated && !isTouchLayout && <ResolutionBar />}
 
       {hydrated && <SaveStatus state={saveState} />}
     </div>

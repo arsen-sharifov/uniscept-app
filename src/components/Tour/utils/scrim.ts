@@ -1,3 +1,5 @@
+'use client';
+
 import type { IAnchorRect } from '@interfaces';
 import { SCRIM_BOUND, SPOTLIGHT_PADDING, SPOTLIGHT_RADIUS } from '@constants';
 
@@ -20,12 +22,18 @@ const union = (first: IAnchorRect, second: IAnchorRect): IAnchorRect => {
   };
 };
 
-export const inflate = ({ top, left, width, height }: IAnchorRect): IAnchorRect => ({
-  top: top - SPOTLIGHT_PADDING,
-  left: left - SPOTLIGHT_PADDING,
-  width: width + SPOTLIGHT_PADDING * 2,
-  height: height + SPOTLIGHT_PADDING * 2,
-});
+const isEdgeToEdge = (rect: IAnchorRect): boolean =>
+  rect.left <= 0 && (right(rect) >= window.innerWidth || bottom(rect) >= window.innerHeight);
+
+export const inflate = (rect: IAnchorRect): IAnchorRect =>
+  isEdgeToEdge(rect)
+    ? rect
+    : {
+        top: rect.top - SPOTLIGHT_PADDING,
+        left: rect.left - SPOTLIGHT_PADDING,
+        width: rect.width + SPOTLIGHT_PADDING * 2,
+        height: rect.height + SPOTLIGHT_PADDING * 2,
+      };
 
 export const mergeHoles = (holes: readonly IAnchorRect[]): IAnchorRect[] => {
   const merged = holes.reduce<IAnchorRect[]>((kept, hole) => {

@@ -1,10 +1,11 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 
 import { PAN_TOOL, UNDO_TOOL, ZOOM_IN_TOOL } from '@mocks/toolbar';
 import { ToolButton } from '@/components/Toolbar/fragments';
 
 const onClick = vi.fn();
+const onPointerEnter = vi.fn();
 
 const selectionMark = () => document.querySelector('span[aria-hidden]');
 
@@ -95,6 +96,48 @@ describe('ToolButton', () => {
       test('THEN nothing runs and it does not flash', () => {
         expect(onClick).not.toHaveBeenCalled();
         expect(screen.getByRole('button', { name: 'Undo' })).not.toHaveClass('scale-[1.06]');
+      });
+    });
+  });
+
+  describe('GIVEN a tool that can show its name', () => {
+    beforeEach(() => {
+      render(<ToolButton tool={PAN_TOOL} active={false} onClick={onClick} onPointerEnter={onPointerEnter} />);
+    });
+
+    describe('WHEN it takes focus from the keyboard', () => {
+      beforeEach(() => {
+        fireEvent.keyDown(document.body, { key: 'Tab' });
+        act(() => screen.getByRole('button', { name: 'Pan' }).focus());
+      });
+
+      test('THEN it asks for the name', () => {
+        expect(onPointerEnter).toHaveBeenCalledOnce();
+      });
+    });
+
+    describe('WHEN it takes focus from a tap', () => {
+      beforeEach(() => {
+        fireEvent.pointerDown(screen.getByRole('button', { name: 'Pan' }), { pointerType: 'touch' });
+        fireEvent.mouseDown(screen.getByRole('button', { name: 'Pan' }));
+        act(() => screen.getByRole('button', { name: 'Pan' }).focus());
+      });
+
+      test('THEN no name is left on the screen', () => {
+        expect(onPointerEnter).not.toHaveBeenCalled();
+      });
+    });
+
+    describe('WHEN it takes focus from the keyboard after a swipe that began on it', () => {
+      beforeEach(() => {
+        fireEvent.pointerDown(screen.getByRole('button', { name: 'Pan' }), { pointerType: 'touch' });
+        fireEvent.pointerCancel(screen.getByRole('button', { name: 'Pan' }), { pointerType: 'touch' });
+        fireEvent.keyDown(document.body, { key: 'Tab' });
+        act(() => screen.getByRole('button', { name: 'Pan' }).focus());
+      });
+
+      test('THEN it asks for the name again', () => {
+        expect(onPointerEnter).toHaveBeenCalledOnce();
       });
     });
   });

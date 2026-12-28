@@ -1,6 +1,8 @@
 import { defineConfig, devices } from '@playwright/test';
 
 const isCi = !!process.env.GITHUB_ACTIONS;
+const mobileCases = /cases[\\/]mobile[\\/]/;
+const iphoneTag = /@iphone/;
 const port = 3000;
 const baseURL = `http://localhost:${port}`;
 
@@ -29,7 +31,19 @@ export default defineConfig({
   projects: [
     {
       name: 'chromium',
+      testIgnore: mobileCases,
       use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } },
+    },
+    {
+      name: 'android',
+      testMatch: mobileCases,
+      use: { ...devices['Pixel 7'], viewport: { width: 360, height: 640 } },
+    },
+    {
+      name: 'iphone',
+      testMatch: mobileCases,
+      grep: iphoneTag,
+      use: devices['iPhone 15'],
     },
   ],
   webServer: {

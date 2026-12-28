@@ -104,11 +104,12 @@ export const WorkspaceSettings = ({
       width="max-w-[960px]"
       overflowHidden
       labelledBy={titleId}
+      isFullScreenOnPhone
       className="h-[min(86dvh,56rem)]"
     >
       <div
         data-tour="workspaceSettingsModal"
-        className="relative flex h-full rounded-2xl font-grotesk text-[color:var(--text)]"
+        className="relative flex h-full rounded-2xl font-grotesk text-[color:var(--text)] compact:flex-col"
       >
         <WorkspaceSettingsSidebar activeSection={activeSection} onSectionChange={setActiveSection} />
 
@@ -116,15 +117,18 @@ export const WorkspaceSettings = ({
           type="button"
           onClick={onClose}
           aria-label={t.platform.workspaceSettings.close}
-          className="absolute top-4 right-4 z-10 cursor-pointer rounded-lg p-1.5 text-[color:var(--text-muted)] transition-[color,background-color,scale] duration-150 hover:bg-[color:var(--surface-overlay)] hover:text-[color:var(--text-strong)] focus-visible:ring-2 focus-visible:ring-[color:var(--ring-focus)] focus-visible:outline-none active:scale-95 motion-reduce:transition-none"
+          className="touch-target absolute top-4 right-4 z-10 cursor-pointer rounded-lg p-1.5 text-[color:var(--text-muted)] transition-[color,background-color,scale] duration-150 hover:bg-[color:var(--surface-overlay)] hover:text-[color:var(--text-strong)] focus-visible:ring-2 focus-visible:ring-[color:var(--ring-focus)] focus-visible:outline-none active:scale-95 motion-reduce:transition-none pointer-coarse:top-2 pointer-coarse:right-2 compact:top-3 compact:right-3"
         >
           <X className="h-4 w-4" aria-hidden />
         </button>
 
-        <div className="scrollbar-hidden @container min-w-0 flex-1 overflow-y-auto px-[clamp(1.25rem,3vw,2.5rem)] py-8">
+        <div
+          key={activeSection}
+          className="scrollbar-hidden @container min-w-0 flex-1 overflow-y-auto px-[clamp(1.25rem,3vw,2.5rem)] py-8 compact:min-h-0 compact:border-t compact:border-[color:var(--border)] compact:py-5"
+        >
           <h2
             id={titleId}
-            className="mb-6 font-grotesk text-lg font-semibold tracking-tight text-[color:var(--text-strong)]"
+            className="mb-6 font-grotesk text-lg font-semibold tracking-tight text-[color:var(--text-strong)] compact:sr-only"
           >
             {t.platform.workspaceSettings.sections[activeSection]}
           </h2>

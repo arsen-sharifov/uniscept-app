@@ -160,7 +160,7 @@ export const SecuritySection = ({
                       type="button"
                       onClick={handleRequestPasswordReset}
                       disabled={resetLinkAction.loading || !email}
-                      className="cursor-pointer rounded-sm font-medium text-[color:var(--accent-text)] underline-offset-4 transition-colors duration-200 ease-out hover:underline focus-visible:ring-2 focus-visible:ring-[color:var(--ring-focus)] focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:no-underline motion-reduce:transition-none"
+                      className="cursor-pointer rounded-sm font-medium text-[color:var(--accent-text)] underline-offset-4 transition-colors duration-200 ease-out hover:underline focus-visible:ring-2 focus-visible:ring-[color:var(--ring-focus)] focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:no-underline motion-reduce:transition-none pointer-coarse:inline-flex pointer-coarse:min-h-11 pointer-coarse:items-center"
                     >
                       {resetLinkAction.loading
                         ? t.platform.settings.security.sendingResetLink
@@ -188,8 +188,8 @@ export const SecuritySection = ({
             </div>
           </div>
 
-          <div className="mt-4 flex items-center justify-end gap-3">
-            <div className="min-w-0 flex-1 truncate text-[11.5px] leading-snug">
+          <div className="mt-4 flex items-center justify-end gap-3 narrow:flex-col narrow:items-stretch">
+            <div className="min-w-0 flex-1 truncate text-[11.5px] leading-snug narrow:flex-none narrow:whitespace-normal">
               {passwordAction.success && (
                 <span className="text-[color:var(--status-success)]">
                   {t.platform.settings.security.passwordUpdated}
@@ -215,7 +215,7 @@ export const SecuritySection = ({
         />
 
         <div className="relative overflow-hidden rounded-xl border border-[color:var(--status-error-border)] bg-[color:var(--status-error-bg)] p-5">
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3 narrow:flex-wrap">
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[color:var(--status-error-soft)] text-[color:var(--status-error)] ring-1 ring-[color:var(--status-error-border)]">
               <ShieldAlert className="h-4 w-4" strokeWidth={1.8} />
             </span>
@@ -232,7 +232,7 @@ export const SecuritySection = ({
                 type="button"
                 onClick={handleOpenDelete}
                 disabled={deletionCheck.loading}
-                className="shrink-0 cursor-pointer rounded-lg border border-[color:var(--status-error-border)] bg-transparent px-4 py-2 text-[12px] font-medium tracking-tight text-[color:var(--status-error)] transition-colors duration-200 ease-out hover:bg-[color:var(--status-error-soft)] focus-visible:ring-2 focus-visible:ring-[color:var(--ring-focus)] focus-visible:outline-none active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60 disabled:active:translate-y-0 motion-reduce:transition-none"
+                className="shrink-0 cursor-pointer rounded-lg border border-[color:var(--status-error-border)] bg-transparent px-4 py-2 text-[12px] font-medium tracking-tight text-[color:var(--status-error)] transition-colors duration-200 ease-out hover:bg-[color:var(--status-error-soft)] focus-visible:ring-2 focus-visible:ring-[color:var(--ring-focus)] focus-visible:outline-none active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60 disabled:active:translate-y-0 motion-reduce:transition-none pointer-coarse:min-h-11 narrow:w-full"
               >
                 {t.platform.settings.security.deleteAccount}
               </button>
@@ -272,7 +272,7 @@ export const SecuritySection = ({
                     type="button"
                     onClick={handleDelete}
                     disabled={deleteAction.loading || !deletePassword}
-                    className="cursor-pointer rounded-lg bg-[color:var(--status-error)] px-5 py-2 text-[13px] font-medium text-[color:var(--on-status)] shadow-[0_10px_28px_-12px_var(--status-error-soft)] transition-[opacity,transform,box-shadow] duration-200 ease-out hover:opacity-90 focus-visible:ring-2 focus-visible:ring-[color:var(--ring-focus)] focus-visible:outline-none active:translate-y-px disabled:cursor-not-allowed disabled:bg-[color:var(--surface-overlay)] disabled:text-[color:var(--text-subtle)] disabled:shadow-none disabled:active:translate-y-0 motion-reduce:transition-none"
+                    className="cursor-pointer rounded-lg bg-[color:var(--status-error)] px-5 py-2 text-[13px] font-medium text-[color:var(--on-status)] shadow-[0_10px_28px_-12px_var(--status-error-soft)] transition-[opacity,transform,box-shadow] duration-200 ease-out hover:opacity-90 focus-visible:ring-2 focus-visible:ring-[color:var(--ring-focus)] focus-visible:outline-none active:translate-y-px disabled:cursor-not-allowed disabled:bg-[color:var(--surface-overlay)] disabled:text-[color:var(--text-subtle)] disabled:shadow-none disabled:active:translate-y-0 motion-reduce:transition-none pointer-coarse:min-h-11"
                   >
                     {deleteAction.loading
                       ? t.platform.settings.security.deleting
@@ -285,7 +285,7 @@ export const SecuritySection = ({
                     setShowDeleteConfirm(false);
                     setDeletePassword('');
                   }}
-                  className="cursor-pointer rounded-lg border border-[color:var(--border-strong)] px-5 py-2 text-[13px] font-medium text-[color:var(--text)] transition-colors duration-200 ease-out hover:bg-[color:var(--surface-overlay)] focus-visible:ring-2 focus-visible:ring-[color:var(--ring-focus)] focus-visible:outline-none active:translate-y-px motion-reduce:transition-none"
+                  className="cursor-pointer rounded-lg border border-[color:var(--border-strong)] px-5 py-2 text-[13px] font-medium text-[color:var(--text)] transition-colors duration-200 ease-out hover:bg-[color:var(--surface-overlay)] focus-visible:ring-2 focus-visible:ring-[color:var(--ring-focus)] focus-visible:outline-none active:translate-y-px motion-reduce:transition-none pointer-coarse:min-h-11"
                 >
                   {t.platform.settings.security.cancel}
                 </button>

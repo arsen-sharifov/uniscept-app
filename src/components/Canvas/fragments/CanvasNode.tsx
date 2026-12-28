@@ -52,7 +52,7 @@ export const CanvasNode = ({ id, data, selected, width }: NodeProps<TCanvasNode>
         isPending && 'animate-node-pulse ring-2 ring-[color:var(--ref-border)] motion-reduce:animate-none',
       )}
     >
-      <NodeHandles type="source" revealClassName="group-hover/node:!opacity-100" />
+      <NodeHandles type="source" isSelected={selected && !isEditing} revealClassName="group-hover/node:!opacity-100" />
 
       <div className="flex min-w-0 flex-1 flex-col gap-1.5 px-4 py-3">
         {stateBand && <NodeBand tone={stateBand.tone} label={stateBand.label} />}

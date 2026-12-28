@@ -19,7 +19,8 @@ export const Toaster = () => {
   return createPortal(
     <section
       aria-label={t.common.notifications}
-      className="pointer-events-none fixed top-4 right-[var(--toast-safe-right)] z-90 flex w-[min(24rem,calc(100vw-var(--toast-safe-right)-1rem))] flex-col gap-2"
+      data-toaster
+      className="pointer-events-none fixed top-[calc(1rem+var(--edge-top))] right-[var(--toast-safe-right)] z-90 flex w-[min(24rem,calc(100vw-var(--toast-safe-right)-var(--safe-left)-1rem))] flex-col gap-2"
     >
       {[...toasts].reverse().map((toast) => (
         <ToastItem key={toast.id} toast={toast} onDismiss={dismiss} />

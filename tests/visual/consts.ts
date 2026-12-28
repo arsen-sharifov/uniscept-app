@@ -6,6 +6,9 @@ const CANVAS_NODE_SELECTOR = '.react-flow__node';
 const RESOLUTION_BAR_SELECTOR = '[class*="--decision-border"]';
 const VISUAL_TARGET_SELECTOR = '[data-visual-target]';
 
+const PHONE_VIEWPORT = { width: 390, height: 844 };
+const PHONE_LANDSCAPE_VIEWPORT = { width: 844, height: 390 };
+
 export const VISUAL_CONFIG: IVisualConfig = {
   themes: THEME_VALUES.filter((theme) => theme !== 'auto'),
   captures: {
@@ -195,6 +198,11 @@ export const VISUAL_CONFIG: IVisualConfig = {
     {
       name: 'resolution-bar-resolved',
       storyId: 'components-canvas-resolutionbar--resolved',
+      capture: 'target',
+    },
+    {
+      name: 'resolution-bar-inline',
+      storyId: 'components-canvas-resolutionbar--inline',
       capture: 'target',
     },
     {
@@ -401,9 +409,88 @@ export const VISUAL_CONFIG: IVisualConfig = {
       capture: 'aside',
     },
     {
+      name: 'toolbar-phone-bar',
+      storyId: 'components-toolbar--phone-bar',
+      capture: 'viewport',
+      viewport: PHONE_VIEWPORT,
+      hasTouch: true,
+    },
+    {
+      name: 'toolbar-phone-tool-sheet',
+      storyId: 'components-toolbar--phone-tool-sheet',
+      capture: 'viewport',
+      viewport: PHONE_VIEWPORT,
+      hasTouch: true,
+    },
+    {
+      name: 'toolbar-phone-landscape',
+      storyId: 'components-toolbar--phone-landscape',
+      capture: 'viewport',
+      viewport: PHONE_LANDSCAPE_VIEWPORT,
+      hasTouch: true,
+    },
+    {
+      name: 'toolbar-phone-picked-tool',
+      storyId: 'components-toolbar--phone-picked-tool',
+      capture: 'viewport',
+      viewport: PHONE_VIEWPORT,
+      hasTouch: true,
+    },
+    {
+      name: 'toolbar-phone-selected-node',
+      storyId: 'components-toolbar--phone-selected-node',
+      capture: 'viewport',
+      viewport: PHONE_VIEWPORT,
+      hasTouch: true,
+    },
+    {
+      name: 'section-nav',
+      storyId: 'components-sectionnav--default',
+      capture: 'viewport',
+    },
+    {
+      name: 'section-nav-phone-row',
+      storyId: 'components-sectionnav--phone-row',
+      capture: 'viewport',
+      viewport: PHONE_VIEWPORT,
+      hasTouch: true,
+    },
+    {
+      name: 'workspace-badge',
+      storyId: 'components-workspacebadge--default',
+      capture: 'target',
+    },
+    {
+      name: 'workspace-badge-without-workspace',
+      storyId: 'components-workspacebadge--without-workspace',
+      capture: 'target',
+    },
+    {
+      name: 'modal-full-screen-on-phone',
+      storyId: 'components-modal--full-screen-on-phone',
+      capture: 'viewport',
+      viewport: PHONE_VIEWPORT,
+      hasTouch: true,
+      urlArgs: 'open:true',
+    },
+    {
       name: 'sidebar-short-window',
       storyId: 'components-sidebar--short-window',
       capture: 'aside',
+    },
+    {
+      name: 'sidebar-drawer',
+      storyId: 'components-sidebar--drawer',
+      capture: 'viewport',
+      viewport: PHONE_VIEWPORT,
+      hasTouch: true,
+    },
+    {
+      name: 'canvas-node-comments-sheet',
+      storyId: 'components-canvas-canvasnode--comments-sheet',
+      capture: 'viewport',
+      viewport: PHONE_VIEWPORT,
+      hasTouch: true,
     },
     {
       name: 'modal-confirm-dialog',

@@ -13,12 +13,19 @@ export const useViewportChange = ({
   useEffect(() => {
     if (!enabled) return;
 
-    if (onScroll) window.addEventListener('scroll', onScroll, capture);
-    if (onResize) window.addEventListener('resize', onResize, capture);
+    const { visualViewport } = window;
+    const listeners = new AbortController();
+    const { signal } = listeners;
 
-    return () => {
-      if (onScroll) window.removeEventListener('scroll', onScroll, capture);
-      if (onResize) window.removeEventListener('resize', onResize, capture);
-    };
+    if (onScroll) {
+      window.addEventListener('scroll', onScroll, { capture, signal });
+      visualViewport?.addEventListener('scroll', onScroll, { signal });
+    }
+    if (onResize) {
+      window.addEventListener('resize', onResize, { capture, signal });
+      visualViewport?.addEventListener('resize', onResize, { signal });
+    }
+
+    return () => listeners.abort();
   }, [onScroll, onResize, enabled, capture]);
 };

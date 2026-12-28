@@ -45,7 +45,7 @@ export const MoveDialog = ({ open, items, selectedIds, onMove, onCancel }: IMove
 
   return (
     <Modal open={open} onClose={handleCancel} className="!rounded-xl" labelledBy={titleId}>
-      <div className="p-6">
+      <div data-tour="sidebarMoveDialog" className="p-6">
         <h2 id={titleId} className="mb-4 font-grotesk text-lg font-semibold text-[color:var(--text-strong)]">
           {t.platform.sidebar.moveToFolder}
         </h2>
@@ -75,14 +75,14 @@ export const MoveDialog = ({ open, items, selectedIds, onMove, onCancel }: IMove
           <button
             type="button"
             onClick={handleCancel}
-            className="cursor-pointer rounded-lg border border-[color:var(--border-strong)] px-4 py-2 font-grotesk text-sm font-medium text-[color:var(--text-muted)] transition-colors duration-150 hover:bg-[color:var(--surface-overlay)] hover:text-[color:var(--text-strong)] focus-visible:ring-2 focus-visible:ring-[color:var(--ring-focus)] focus-visible:outline-none active:bg-[color:var(--surface-overlay)] active:text-[color:var(--text-strong)] motion-reduce:transition-none"
+            className="cursor-pointer rounded-lg border border-[color:var(--border-strong)] px-4 py-2 font-grotesk text-sm font-medium text-[color:var(--text-muted)] transition-colors duration-150 hover:bg-[color:var(--surface-overlay)] hover:text-[color:var(--text-strong)] focus-visible:ring-2 focus-visible:ring-[color:var(--ring-focus)] focus-visible:outline-none active:bg-[color:var(--surface-overlay)] active:text-[color:var(--text-strong)] motion-reduce:transition-none pointer-coarse:min-h-11"
           >
             {t.platform.sidebar.cancel}
           </button>
           <button
             type="button"
             onClick={handleConfirm}
-            className="cursor-pointer rounded-lg bg-[color:var(--accent)] px-4 py-2 font-grotesk text-sm font-medium text-[color:var(--on-accent)] shadow-[0_10px_28px_-12px_var(--accent-glow)] transition-colors duration-150 hover:bg-[color:var(--accent-strong)] focus-visible:ring-2 focus-visible:ring-[color:var(--ring-focus)] focus-visible:outline-none active:bg-[color:var(--accent-strong)] motion-reduce:transition-none"
+            className="cursor-pointer rounded-lg bg-[color:var(--accent)] px-4 py-2 font-grotesk text-sm font-medium text-[color:var(--on-accent)] shadow-[0_10px_28px_-12px_var(--accent-glow)] transition-colors duration-150 hover:bg-[color:var(--accent-strong)] focus-visible:ring-2 focus-visible:ring-[color:var(--ring-focus)] focus-visible:outline-none active:bg-[color:var(--accent-strong)] motion-reduce:transition-none pointer-coarse:min-h-11"
           >
             {t.platform.sidebar.move}
           </button>

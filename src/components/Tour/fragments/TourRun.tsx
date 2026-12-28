@@ -3,20 +3,32 @@
 import { useEffect, useRef, useState } from 'react';
 
 import type { IGuideDefinition, IStepArrival, ITourSnapshot } from '@interfaces';
-
-import { joinAnchors, useOnboardingStore } from '@/lib/onboarding';
+import { COMPACT_SCREEN_QUERY } from '@constants';
+import { useMediaQuery } from '@hooks';
+import { isCanvasContent, joinAnchors, useOnboardingStore } from '@/lib/onboarding';
 
 import { TourSpotlight } from './TourSpotlight';
 import { TourStepCard } from './TourStepCard';
-import { useAnchorFocus, useAnchorInCanvasView, useAnchorInView, useTourGeometry } from '../hooks';
+import {
+  useAnchorFocus,
+  useAnchorInCanvasView,
+  useAnchorInView,
+  useAnchorRevealed,
+  useFocusedFieldRect,
+  useNodesClearOfCard,
+  useTourArea,
+  useTourGeometry,
+} from '../hooks';
 
 interface ITourRunProps {
   guide: IGuideDefinition;
   stepIndex: number;
   snapshot: ITourSnapshot;
+  isDrawerOpen?: boolean;
+  onSidebarChange?: (isOpen: boolean) => void;
 }
 
-export const TourRun = ({ guide, stepIndex, snapshot }: ITourRunProps) => {
+export const TourRun = ({ guide, stepIndex, snapshot, isDrawerOpen = false, onSidebarChange }: ITourRunProps) => {
   const advance = useOnboardingStore((state) => state.advance);
   const rewind = useOnboardingStore((state) => state.rewind);
   const quitRun = useOnboardingStore((state) => state.quitRun);
@@ -37,9 +49,17 @@ export const TourRun = ({ guide, stepIndex, snapshot }: ITourRunProps) => {
   const { rect, anchor, blocked, lit, open, lastRect, lost } = useTourGeometry(anchorKey, openKey);
   const inTheWay = step?.isDone && !done ? blocked : null;
 
+  const isCompact = useMediaQuery(COMPACT_SCREEN_QUERY);
+  const isDocked = isCompact && (step?.openAnchors?.includes('canvas') ?? false);
+  const fieldRect = useFocusedFieldRect(isCompact && !isDocked);
+  const targetRect = isDocked && anchor && isCanvasContent(anchor) ? null : (rect ?? lastRect);
+
+  useTourArea({ anchorKey, openKey, stepIndex, lost, isDrawerOpen, onSidebarChange });
+  useAnchorRevealed(anchorKey, stepIndex, lost);
   useAnchorFocus(anchor);
   useAnchorInView(anchor);
-  useAnchorInCanvasView(anchor);
+  useAnchorInCanvasView(isDocked ? null : anchor);
+  useNodesClearOfCard(isDocked ? joinAnchors(step?.nodes) : null, stepIndex, anchor);
 
   useEffect(() => {
     snapshotRef.current = snapshot;
@@ -65,7 +85,8 @@ export const TourRun = ({ guide, stepIndex, snapshot }: ITourRunProps) => {
       <TourSpotlight rect={inTheWay ?? rect} lit={lit} open={open} />
       <TourStepCard
         step={step}
-        rect={inTheWay ?? rect ?? lastRect}
+        placement={isDocked || fieldRect ? 'dock' : undefined}
+        rect={inTheWay ?? fieldRect ?? targetRect}
         lost={lost}
         settling={anchorKey !== '' && rect === null && !lost}
         blocked={inTheWay !== null}

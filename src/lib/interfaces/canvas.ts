@@ -9,15 +9,17 @@ import type {
   OnMoveEnd,
   Position,
   Viewport,
+  XYPosition,
 } from '@xyflow/react';
 import type { LucideIcon } from 'lucide-react';
-import type { CSSProperties, MouseEvent } from 'react';
+import type { CSSProperties, MouseEvent, PointerEvent } from 'react';
 
 import type { ISaveState } from './canvasSync';
 import type { TTranslations } from './i18n';
 import type { TDefaultZoom } from './preferences';
 import type { TAvatarIcon } from './profile';
 import type { IRichTextDocument, IRichTextValue } from './richText';
+import type { INodeEditAccess, IWorkspaceAccess } from './workspace';
 
 export enum ECanvasNodeType {
   Canvas = 'canvas-node',
@@ -154,6 +156,13 @@ export type TCanvasContextMenu =
   | { type: 'node'; x: number; y: number; nodeId: string }
   | { type: 'edge'; x: number; y: number; edgeId: string };
 
+export interface ICanvasPanels {
+  editingNodeId: string | null;
+  openCommentsNodeId: string | null;
+  referenceSearchPosition: XYPosition | null;
+  contextMenu: TCanvasContextMenu | null;
+}
+
 export interface ICanvasSnapshot {
   nodes: Array<TCanvasNode | TReferenceNode>;
   edges: Edge[];
@@ -245,6 +254,42 @@ export interface ISpan {
 }
 
 export type TMenuItemAccent = 'emerald' | 'red' | 'cyan' | 'neutral';
+
+export type TCanvasTranslations = TTranslations['platform']['canvas'];
+
+export type TCanvasActionId =
+  | 'addNode'
+  | 'addReference'
+  | 'open'
+  | 'edit'
+  | 'comment'
+  | 'connect'
+  | 'objection'
+  | 'valid'
+  | 'invalid'
+  | 'answer'
+  | 'duplicate'
+  | 'delete';
+
+export interface ICanvasAction {
+  id: TCanvasActionId;
+  icon: LucideIcon;
+  label: string;
+  shortcut?: string;
+  accent?: TMenuItemAccent;
+  isActive?: boolean;
+  isDisabled?: boolean;
+  hint?: string;
+  run: () => void;
+}
+
+export type TActionNode = Pick<Node, 'id' | 'type' | 'data'>;
+
+export interface INodeActionsOptions {
+  access: INodeEditAccess & Pick<IWorkspaceAccess, 'canComment'>;
+  canReadComments?: boolean;
+  onOpen: (url: string) => void;
+}
 
 export interface ICreateCanvasNodeInput {
   id: string;
@@ -379,6 +424,36 @@ export interface IUseCanvasSyncResult {
   retryLoad: () => void;
 }
 
+export interface IUseCanvasPointerResult {
+  isTouch: boolean;
+  trackPress: (event: PointerEvent) => void;
+  trackMove: (event: PointerEvent) => void;
+  wasBusyOnPress: () => boolean;
+}
+
+export interface ITouchPress {
+  pointerId: number;
+  x: number;
+  y: number;
+  timer: number;
+}
+
+export interface IUseNodeRevealOptions {
+  threadId: string;
+  shouldEnlarge: boolean;
+}
+
+export interface IRevealedViewport {
+  origin: Viewport;
+  applied: Viewport;
+  card: Element;
+}
+
+export interface IUseCanvasToolsOptions {
+  shouldEditNewNode?: boolean;
+  shouldReleaseTool?: boolean;
+}
+
 export interface IUseCanvasToolsResult {
   onPaneClick: (event: MouseEvent) => void;
   onNodeClick: NodeMouseHandler;
@@ -391,6 +466,7 @@ export interface IUseCanvasToolsResult {
 export interface IUseCanvasViewportOptions {
   threadId: string;
   defaultZoom: TDefaultZoom;
+  isCompact?: boolean;
 }
 
 export interface IUseCanvasViewportResult {

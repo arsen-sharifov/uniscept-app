@@ -106,7 +106,7 @@ describe('ContextMenu', () => {
 
     describe('WHEN the pointer goes down outside the menu', () => {
       beforeEach(() => {
-        fireEvent.mouseDown(document.body);
+        fireEvent.pointerDown(document.body);
       });
 
       test('THEN the menu closes', () => {
@@ -635,6 +635,73 @@ describe('ContextMenu', () => {
       test('THEN nothing is rendered and the menu closes itself', () => {
         expect(screen.queryByRole('menu')).not.toBeInTheDocument();
         expect(onClose).toHaveBeenCalledOnce();
+      });
+    });
+  });
+
+  describe('GIVEN the author opening the menu on their own node', () => {
+    beforeEach(() => {
+      usePermissionsStore.getState().setAccess('ws-1', 'user-1', EDIT_ACCESS);
+      useCanvasStore
+        .getState()
+        .loadCanvas(THREAD_ID, { nodes: [canvasNode('n1', { createdBy: 'user-1' })], edges: [], authors: {} });
+      render(<ContextMenu menu={nodeMenu('n1')} onClose={onClose} />);
+    });
+
+    describe('WHEN they pick Edit', () => {
+      beforeEach(() => {
+        fireEvent.click(screen.getByRole('menuitem', { name: TRANSLATIONS.platform.canvas.context.edit }));
+      });
+
+      test('THEN the text of the node opens for editing and the menu closes', () => {
+        expect(useCanvasStore.getState().editingNodeId).toBe('n1');
+        expect(onClose).toHaveBeenCalledOnce();
+      });
+    });
+  });
+
+  describe('GIVEN an editor opening the menu on a node somebody else wrote', () => {
+    beforeEach(() => {
+      usePermissionsStore.getState().setAccess('ws-1', 'user-1', FULL_ACCESS);
+      useCanvasStore
+        .getState()
+        .loadCanvas(THREAD_ID, { nodes: [canvasNode('n1', { createdBy: 'user-2' })], edges: [], authors: {} });
+    });
+
+    describe('WHEN the menu appears', () => {
+      beforeEach(() => {
+        render(<ContextMenu menu={nodeMenu('n1')} onClose={onClose} />);
+      });
+
+      test('THEN Edit is not offered', () => {
+        expect(
+          screen.queryByRole('menuitem', { name: TRANSLATIONS.platform.canvas.context.edit }),
+        ).not.toBeInTheDocument();
+      });
+    });
+  });
+
+  describe('GIVEN an editor opening the menu on the empty pane by touch', () => {
+    beforeEach(() => {
+      usePermissionsStore.getState().setAccess('ws-1', 'user-1', FULL_ACCESS);
+      useCanvasStore.getState().loadCanvas(THREAD_ID, { nodes: [], edges: [], authors: {} });
+      render(
+        <ContextMenu
+          menu={{ type: 'pane', x: 40, y: 60, flowX: 120, flowY: 80 }}
+          shouldEditNewNode
+          onClose={onClose}
+        />,
+      );
+    });
+
+    describe('WHEN a node is added from the menu', () => {
+      beforeEach(() => {
+        fireEvent.click(menuItem(TRANSLATIONS.platform.canvas.context.addNode));
+      });
+
+      test('THEN the new node opens for writing', () => {
+        expect(useCanvasStore.getState().nodes[0]).toMatchObject({ position: { x: 120, y: 80 } });
+        expect(useCanvasStore.getState().editingNodeId).toBe(useCanvasStore.getState().nodes[0]?.id);
       });
     });
   });

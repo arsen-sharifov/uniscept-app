@@ -7,8 +7,11 @@ import { TOOL_ANCHORS } from '@/components/Toolbar/consts';
 import {
   dismissOverlays,
   findAnchorElement,
+  findAnchorOpener,
+  isCanvasContent,
   joinAnchors,
   parseAnchors,
+  readTourArea,
   readTourGeometry,
   readVisibleAnchors,
   sameRect,
@@ -49,6 +52,34 @@ afterEach(() => {
   document.removeEventListener('keydown', onKeyDown);
   Reflect.deleteProperty(document, 'elementsFromPoint');
   vi.restoreAllMocks();
+});
+
+describe('findAnchorOpener', () => {
+  describe('GIVEN a button that opens the place of two anchors', () => {
+    beforeEach(() => {
+      mount('<button data-tour-opens="toolbarPan toolbarDelete"></button>');
+    });
+
+    describe('WHEN it is looked for', () => {
+      test('THEN each of them leads to it and another one does not', () => {
+        const button = document.querySelector('button');
+
+        expect(findAnchorOpener('toolbarPan')).toBe(button);
+        expect(findAnchorOpener('toolbarDelete')).toBe(button);
+        expect(findAnchorOpener('toolbarAnswer')).toBeNull();
+      });
+    });
+
+    describe('WHEN it is hidden', () => {
+      beforeEach(() => {
+        stubVisibility('button', false);
+      });
+
+      test('THEN it is of no use', () => {
+        expect(findAnchorOpener('toolbarPan')).toBeNull();
+      });
+    });
+  });
 });
 
 describe('readVisibleAnchors', () => {
@@ -420,6 +451,36 @@ describe('readTourGeometry', () => {
     });
   });
 
+  describe('GIVEN the menu of a node covering the node the step points at', () => {
+    beforeEach(() => {
+      mount('<div data-tour="canvasNode"></div><div role="menu" data-canvas-menu><button id="edit"></button></div>');
+      stubRect('[data-tour="canvasNode"]', { top: 100, left: 100, width: 200, height: 80 });
+      stubRect('[role="menu"]', { top: 120, left: 150, width: 200, height: 240 });
+      stubTopmost('#edit');
+    });
+
+    describe('WHEN the step lets the user work on the canvas', () => {
+      beforeEach(() => {
+        geometry = readTourGeometry(['canvasNode'], ['canvas']);
+      });
+
+      test('THEN the menu belongs to the step and does not block it', () => {
+        expect(geometry.blocked).toBeNull();
+        expect(geometry.open).toContainEqual({ top: 120, left: 150, width: 200, height: 240 });
+      });
+    });
+
+    describe('WHEN the step keeps the canvas closed', () => {
+      beforeEach(() => {
+        geometry = readTourGeometry(['canvasNode'], []);
+      });
+
+      test('THEN the menu blocks the target', () => {
+        expect(geometry.blocked).toEqual({ top: 120, left: 150, width: 200, height: 240 });
+      });
+    });
+  });
+
   describe('GIVEN a modal backdrop swallowing the clicks meant for the target', () => {
     beforeEach(() => {
       mount('<button data-tour="sidebarWorkspaceSwitcher"></button><div id="layer"><div role="dialog"></div></div>');
@@ -506,6 +567,52 @@ describe('readTourGeometry', () => {
 
       test('THEN nothing is spotlighted and nothing is punched through', () => {
         expect(geometry).toEqual({ rect: null, anchor: null, blocked: null, lit: [], open: [] });
+      });
+    });
+  });
+});
+
+describe('readTourArea', () => {
+  describe('GIVEN the anchors of a step', () => {
+    describe('WHEN the first one lives in the sidebar', () => {
+      test('THEN the step belongs to the sidebar', () => {
+        expect(readTourArea(['sidebarTree', 'canvas'], [])).toBe('sidebar');
+        expect(readTourArea(['userMenuSettings'], [])).toBe('sidebar');
+      });
+    });
+
+    describe('WHEN the first one lives on the canvas or in the toolbar', () => {
+      test('THEN the step belongs to the canvas', () => {
+        expect(readTourArea(['canvasNode'], [])).toBe('canvas');
+        expect(readTourArea(['toolbarExport'], [])).toBe('canvas');
+      });
+    });
+
+    describe('WHEN it only keeps the canvas open', () => {
+      test('THEN the step belongs to the canvas', () => {
+        expect(readTourArea([], ['canvas'])).toBe('canvas');
+      });
+    });
+
+    describe('WHEN it points into a dialog or nowhere', () => {
+      test('THEN the step belongs to neither', () => {
+        expect(readTourArea(['settingsModal'], [])).toBeNull();
+        expect(readTourArea([], [])).toBeNull();
+      });
+    });
+  });
+});
+
+describe('isCanvasContent', () => {
+  describe('GIVEN the anchors around a canvas', () => {
+    describe('WHEN they are checked', () => {
+      test('THEN the canvas and its nodes count while panels and tools do not', () => {
+        expect(
+          (['canvas', 'canvasQuestionNode', 'canvasNode', 'canvasNodeValid'] as const).every(isCanvasContent),
+        ).toBe(true);
+        expect((['canvasCommentsPanel', 'canvasReferenceSearch', 'toolbarSelect'] as const).some(isCanvasContent)).toBe(
+          false,
+        );
       });
     });
   });

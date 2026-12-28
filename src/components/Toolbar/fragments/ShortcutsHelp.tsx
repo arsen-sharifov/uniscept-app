@@ -30,7 +30,7 @@ export const ShortcutsHelp = ({ open, groups, activeTool, onClose }: IShortcutsH
   if (!open || typeof window === 'undefined') return null;
 
   return createPortal(
-    <div className="fixed inset-0 z-[60] flex items-center justify-center p-[clamp(0.75rem,2vw,1.5rem)]">
+    <div className="fixed inset-0 z-[60] flex items-center justify-center p-overlay">
       <Scrim onClick={onClose} blurred />
 
       <dialog
@@ -50,7 +50,7 @@ export const ShortcutsHelp = ({ open, groups, activeTool, onClose }: IShortcutsH
               <span className="truncate font-grotesk text-sm font-semibold tracking-tight text-[color:var(--text-strong)]">
                 {t.platform.canvas.shortcuts.title}
               </span>
-              <span className="truncate font-mono-ui text-[10px] tracking-[0.06em] text-[color:var(--text-muted)]">
+              <span className="truncate font-mono-ui text-[10px] tracking-[0.06em] text-[color:var(--text-muted)] narrow:whitespace-normal">
                 {t.platform.canvas.shortcuts.subtitle}
               </span>
             </div>
@@ -60,7 +60,7 @@ export const ShortcutsHelp = ({ open, groups, activeTool, onClose }: IShortcutsH
             autoFocus
             data-tour="shortcutsClose"
             onClick={onClose}
-            className="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-lg text-[color:var(--text-subtle)] transition-[background-color,color,box-shadow,transform] duration-150 ease-out outline-none hover:bg-[color:var(--surface-overlay)] hover:text-[color:var(--text-strong)] focus-visible:ring-2 focus-visible:ring-[color:var(--ring-focus)] active:scale-[0.94] motion-reduce:transition-none"
+            className="touch-target flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-lg text-[color:var(--text-subtle)] transition-[background-color,color,box-shadow,transform] duration-150 ease-out outline-none hover:bg-[color:var(--surface-overlay)] hover:text-[color:var(--text-strong)] focus-visible:ring-2 focus-visible:ring-[color:var(--ring-focus)] active:scale-[0.94] motion-reduce:transition-none"
             aria-label={t.platform.canvas.shortcuts.closeAriaLabel}
           >
             <X className="h-3.5 w-3.5" strokeWidth={ICON_STROKE} />
@@ -91,7 +91,7 @@ export const ShortcutsHelp = ({ open, groups, activeTool, onClose }: IShortcutsH
           <span className="truncate font-mono-ui text-[10px] tracking-[0.04em] text-[color:var(--text-muted)]">
             {t.platform.canvas.shortcuts.footerHint}
           </span>
-          <span className="flex shrink-0 items-center gap-1.5 font-mono-ui text-[10px] tracking-[0.04em] text-[color:var(--text-muted)]">
+          <span className="flex shrink-0 items-center gap-1.5 font-mono-ui text-[10px] tracking-[0.04em] text-[color:var(--text-muted)] pointer-coarse:hidden">
             <kbd className="flex h-5 items-center justify-center rounded-md border border-[color:var(--border-strong)] bg-[color:var(--surface-overlay)] px-1.5 font-mono-ui text-[10px] font-medium text-[color:var(--text)]">
               Esc
             </kbd>

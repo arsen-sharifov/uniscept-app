@@ -44,7 +44,7 @@ export const OwnershipTransferDialog = ({ member, onConfirm, onCancel }: IOwners
   const displayName = member.name || member.email;
 
   return createPortal(
-    <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 transition-opacity duration-200 ease-out motion-reduce:transition-none starting:opacity-0">
+    <div className="fixed inset-0 z-[60] flex items-center justify-center p-overlay transition-opacity duration-200 ease-out [--overlay-gap:1rem] motion-reduce:transition-none starting:opacity-0">
       <Scrim onClick={onCancel} blurred />
 
       <div
@@ -78,14 +78,14 @@ export const OwnershipTransferDialog = ({ member, onConfirm, onCancel }: IOwners
           <button
             type="button"
             onClick={onCancel}
-            className="cursor-pointer rounded-lg border border-[color:var(--border-strong)] px-4 py-2 font-grotesk text-sm font-medium text-[color:var(--text-muted)] transition-[color,background-color,scale] duration-150 hover:bg-[color:var(--surface-overlay)] hover:text-[color:var(--text-strong)] focus-visible:ring-2 focus-visible:ring-[color:var(--ring-focus)] focus-visible:outline-none active:scale-95 motion-reduce:transition-none"
+            className="cursor-pointer rounded-lg border border-[color:var(--border-strong)] px-4 py-2 font-grotesk text-sm font-medium text-[color:var(--text-muted)] transition-[color,background-color,scale] duration-150 hover:bg-[color:var(--surface-overlay)] hover:text-[color:var(--text-strong)] focus-visible:ring-2 focus-visible:ring-[color:var(--ring-focus)] focus-visible:outline-none active:scale-95 motion-reduce:transition-none pointer-coarse:min-h-11"
           >
             {t.platform.workspaceSettings.members.cancel}
           </button>
           <button
             type="button"
             onClick={onConfirm}
-            className="cursor-pointer rounded-lg bg-[color:var(--status-error)] px-4 py-2 font-grotesk text-sm font-medium text-[color:var(--on-status)] transition-[opacity,scale] duration-150 hover:opacity-90 focus-visible:ring-2 focus-visible:ring-[color:var(--ring-focus)] focus-visible:outline-none active:scale-95 motion-reduce:transition-none"
+            className="cursor-pointer rounded-lg bg-[color:var(--status-error)] px-4 py-2 font-grotesk text-sm font-medium text-[color:var(--on-status)] transition-[opacity,scale] duration-150 hover:opacity-90 focus-visible:ring-2 focus-visible:ring-[color:var(--ring-focus)] focus-visible:outline-none active:scale-95 motion-reduce:transition-none pointer-coarse:min-h-11"
           >
             {t.platform.workspaceSettings.members.transferConfirm}
           </button>

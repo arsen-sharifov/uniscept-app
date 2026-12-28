@@ -5,8 +5,10 @@ import { blockExternalRequests, expectVisualScreenshot, waitForStoryReady } from
 
 const { captures, cases, themes } = VISUAL_CONFIG;
 
-cases.forEach(({ name, storyId, capture, urlArgs }) => {
+cases.forEach(({ name, storyId, capture, urlArgs, viewport, hasTouch }) => {
   test.describe(name, () => {
+    test.use({ ...(viewport && { viewport }), ...(hasTouch && { hasTouch }) });
+
     test.describe(`GIVEN the ${storyId} story`, () => {
       test.beforeEach(async ({ page }) => {
         await blockExternalRequests(page);

@@ -206,6 +206,8 @@
       "move": "Move",
       "treeAriaLabel": "Navigation",
       "dragToReorder": "Drag to reorder",
+      "rowActions": "Actions: {name}",
+      "openMenu": "Open navigation",
       "resolved": "Resolved",
       "itemsSelected": "{count, plural, one {item selected} other {items selected}}",
       "workspacesSelected": "{count, plural, one {workspace selected} other {workspaces selected}}",
@@ -262,47 +264,58 @@
           },
           "pan": {
             "label": "Pan",
-            "description": "Hold and drag to pan the viewport."
+            "description": "Hold and drag to pan the viewport.",
+            "touchHint": "Drag to move around the canvas."
           },
           "zoomIn": {
             "label": "Zoom in",
-            "description": "Click anywhere to zoom in toward that point. Hold Shift to zoom out instead."
+            "description": "Click anywhere to zoom in toward that point. Hold Shift to zoom out instead.",
+            "touchHint": "Tap the place to zoom in on."
           },
           "zoomOut": {
             "label": "Zoom out",
-            "description": "Click anywhere to zoom out from that point. Hold Shift to zoom in instead."
+            "description": "Click anywhere to zoom out from that point. Hold Shift to zoom in instead.",
+            "touchHint": "Tap the place to zoom out from."
           },
           "addNode": {
             "label": "Add node",
-            "description": "Click anywhere on the canvas to drop a new node."
+            "description": "Click anywhere on the canvas to drop a new node.",
+            "touchHint": "Tap where the node should go."
           },
           "connect": {
             "label": "Connect",
-            "description": "Click two nodes to wire them together."
+            "description": "Click two nodes to wire them together.",
+            "touchHint": "Tap one node, then the other."
           },
           "connectObjection": {
             "label": "Connect as objection",
-            "description": "Click the objecting node, then the point it speaks against. If the objection shows the point is untrue, mark the point invalid. If it is true but the point still stands, answer it with an objection of your own."
+            "description": "Click the objecting node, then the point it speaks against. If the objection shows the point is untrue, mark the point invalid. If it is true but the point still stands, answer it with an objection of your own.",
+            "touchHint": "Tap the objection, then its target."
           },
           "delete": {
             "label": "Delete",
-            "description": "Click a node or edge to remove it."
+            "description": "Click a node or edge to remove it.",
+            "touchHint": "Tap a node or an edge to remove it."
           },
           "validPath": {
             "label": "Mark valid",
-            "description": "Mark clicked nodes as valid: the statement holds."
+            "description": "Mark clicked nodes as valid: the statement holds.",
+            "touchHint": "Tap the nodes that hold."
           },
           "invalidPath": {
             "label": "Mark invalid",
-            "description": "Mark clicked nodes as invalid: the statement does not hold."
+            "description": "Mark clicked nodes as invalid: the statement does not hold.",
+            "touchHint": "Tap the nodes that do not hold."
           },
           "answer": {
             "label": "Answer",
-            "description": "Mark a node as the discussion's final answer."
+            "description": "Mark a node as the discussion's final answer.",
+            "touchHint": "Tap the node that answers the question."
           },
           "crossReference": {
             "label": "Cross-reference",
-            "description": "Drop a reference to a node from another canvas."
+            "description": "Drop a reference to a node from another canvas.",
+            "touchHint": "Tap where the reference should go."
           },
           "undo": {
             "label": "Undo",
@@ -413,6 +426,7 @@
       },
       "context": {
         "ariaLabel": "Canvas actions",
+        "edit": "Edit",
         "addNode": "Add node",
         "addReference": "Add reference",
         "deleteEdge": "Delete edge",
@@ -448,6 +462,17 @@
         "ariaLabel": "Keyboard shortcuts",
         "closeAriaLabel": "Close",
         "activeBadge": "Active"
+      },
+      "bar": {
+        "add": "Add",
+        "tools": "Tools",
+        "more": "More",
+        "export": "Export",
+        "open": "Open",
+        "back": "Back",
+        "secondNode": "Now tap the second node.",
+        "leaveTool": "Stop using this tool",
+        "clearSelection": "Clear the selection"
       }
     },
     "onboarding": {
@@ -463,15 +488,15 @@
       "offerBody": "Build your first canvas step by step: a thread, a question, a few nodes, and a verdict. You do every step yourself, and you can leave at any time.",
       "offerAccept": "Start the tour",
       "offerDecline": "Not now",
-      "offerLater": "You can start it later from Tour and guides in the Help menu.",
+      "offerLater": "You can start it later from Tour and guides in the menu at the end of the toolbar.",
       "continueHint": {
         "afterTour": {
           "title": "Keep learning from here",
-          "body": "The other guides wait under Tour and guides in this Help menu. Pick one whenever you like."
+          "body": "The other guides wait under Tour and guides in this menu. Pick one whenever you like."
         },
         "afterDecline": {
           "title": "The tour will wait here",
-          "body": "Open Tour and guides from this Help menu whenever you're ready."
+          "body": "Open Tour and guides from this menu whenever you're ready."
         },
         "open": "Open guides",
         "dismiss": "Got it"
@@ -495,8 +520,8 @@
       "celebrationBody": "You have seen it all: building a canvas, judging it, linking threads together, and the settings around them. The Initiate badge is now on your profile.",
       "celebrationClose": "Back to work",
       "emptyPlatformTitle": "No thread open",
-      "emptyPlatformBody": "A thread holds one question and the canvas where you work it out. Create a new one or pick one from the list on the left.",
-      "emptyViewerBody": "A thread holds one question and the canvas where it gets worked out. Pick one from the list on the left.",
+      "emptyPlatformBody": "A thread holds one question and the canvas where you work it out. Create a new one or pick one from the sidebar.",
+      "emptyViewerBody": "A thread holds one question and the canvas where it gets worked out. Pick one from the sidebar.",
       "emptyWorkspaceTitle": "No workspace yet",
       "emptyWorkspaceBody": "Everything lives in a workspace: threads, members, and references. Create your first one to get started.",
       "emptyPlatformAction": "take the tour",
@@ -537,7 +562,7 @@
         },
         "baseQuestion": {
           "title": "Write the question",
-          "body": "The question node is already on the canvas. Click it, type the question you actually want answered, and press Enter."
+          "body": "The question node is already on the canvas. Click it, type the question you actually want answered, then press Enter or click outside the node."
         },
         "baseArgue": {
           "title": "How an argument is built",
@@ -549,7 +574,7 @@
         },
         "baseNodeText": {
           "title": "Write the claim",
-          "body": "Switch to the Select tool (key V), double-click your new node, type your claim, and press Enter."
+          "body": "Switch to the Select tool (key V), double-click your new node, and type your claim. On a touch screen, press and hold the node and choose Edit. Press Enter or click outside the node to finish."
         },
         "baseConnect": {
           "title": "Link it to the question",
@@ -605,7 +630,7 @@
         },
         "structureNest": {
           "title": "Put a thread inside it",
-          "body": "Create a thread inside the folder, or drag an existing one in."
+          "body": "Create a thread inside the folder, or move an existing one in: drag it by the handle, or use Move to folder in its menu on a touch screen."
         },
         "structureSearch": {
           "title": "Search when the list grows",
@@ -613,7 +638,7 @@
         },
         "structureMove": {
           "title": "Move things any time",
-          "body": "Drag threads and folders to reorder or re-file them. The canvas, comments, and references stay as they were."
+          "body": "Drag threads and folders by the handle on the left of the row to reorder or re-file them. The canvas, comments, and references stay as they were."
         },
         "referencesWhat": {
           "title": "What a reference is",
@@ -633,7 +658,7 @@
         },
         "referencesPick": {
           "title": "Pick the node to reference",
-          "body": "Search the other canvases in this workspace and pick a node. It lands as a read-only reference node; to link it, drag a connection from another node's edge onto it."
+          "body": "Search the other canvases in this workspace and pick a node. It lands as a read-only reference node; to link it, use the Connect tool: pick another node, then this one."
         },
         "referencesBoundary": {
           "title": "It stays inside the workspace",
@@ -645,7 +670,7 @@
         },
         "commentsOpen": {
           "title": "Open a node's comments",
-          "body": "Use the comment button on a node. The panel opens beside it."
+          "body": "Use the comment button on a node. The comments of this node open right away."
         },
         "commentsWrite": {
           "title": "Leave a comment",
@@ -665,7 +690,7 @@
         },
         "workspacesSettings": {
           "title": "Open the workspace settings",
-          "body": "Hover over the workspace row and click the gear. These settings apply to this workspace only."
+          "body": "Point at the workspace row and click the gear. On a touch screen, open the row menu and choose Workspace settings. These settings apply to this workspace only."
         },
         "workspacesGeneral": {
           "title": "The General section",
@@ -681,7 +706,7 @@
         },
         "membersOpen": {
           "title": "Open the workspace settings",
-          "body": "Open the workspace switcher, then click the gear on the row. Members and roles live there."
+          "body": "Open the workspace switcher, then the settings from the workspace row. Members and roles live there."
         },
         "membersSection": {
           "title": "Open the Members section",
@@ -757,7 +782,7 @@
         },
         "exportMenu": {
           "title": "Open the export menu",
-          "body": "The export button is at the bottom of the toolbar."
+          "body": "Export is at the end of the tools."
         },
         "exportFormat": {
           "title": "Pick a format",
@@ -773,11 +798,11 @@
         },
         "toolsSheet": {
           "title": "Open the shortcuts sheet",
-          "body": "Help is at the bottom of the toolbar, and Keyboard shortcuts is the first item in it."
+          "body": "Open the menu at the end of the toolbar and pick Keyboard shortcuts."
         },
         "toolsSheetRead": {
           "title": "One key per tool",
-          "body": "The same five groups as the toolbar: navigate, history, build, decide, link. Each tool has one key, and the keys keep working while the sheet is open."
+          "body": "The same five groups as the toolbar: navigate, history, build, decide, link. With a keyboard, each tool has one key, and the keys keep working while the sheet is open."
         },
         "toolsClose": {
           "title": "Close the sheet",
@@ -793,7 +818,7 @@
         },
         "toolsZoom": {
           "title": "Zoom",
-          "body": "A click zooms in on the spot you clicked, and Shift zooms out. Keys plus and minus."
+          "body": "A click zooms in on the spot you clicked, and Shift zooms out. Keys plus and minus. On a touch screen, pinch with two fingers."
         },
         "toolsUndo": {
           "title": "Undo and redo",

@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
 import type { IAnchorRect } from '@interfaces';
 
-import { setElementLayout, stubResizeObserver } from '@mocks/browser';
+import { setElementLayout, stubResizeObserver, stubVisualViewport } from '@mocks/browser';
 import { PLACEMENT_ANCHOR_RECT } from '@mocks/geometry';
 import { useCardPosition } from '@/components/Tour/hooks';
 
@@ -38,7 +38,13 @@ describe('useCardPosition', () => {
       });
 
       test('THEN it reports no measurement and waits in the unanchored spot', () => {
-        expect(view.result.current).toEqual({ left: 720, top: 846, measured: false });
+        expect(view.result.current).toEqual({
+          left: 720,
+          top: 846,
+          side: 'bottom',
+          isKeyboardOpen: false,
+          measured: false,
+        });
       });
     });
 
@@ -51,7 +57,13 @@ describe('useCardPosition', () => {
       });
 
       test('THEN the card sits right of the anchor, centered on it', () => {
-        expect(view.result.current).toEqual({ left: 838, top: 340, measured: true });
+        expect(view.result.current).toEqual({
+          left: 838,
+          top: 340,
+          side: 'top',
+          isKeyboardOpen: false,
+          measured: true,
+        });
       });
     });
   });
@@ -73,7 +85,13 @@ describe('useCardPosition', () => {
       });
 
       test('THEN the card follows it', () => {
-        expect(view.result.current).toEqual({ left: 838, top: 140, measured: true });
+        expect(view.result.current).toEqual({
+          left: 838,
+          top: 140,
+          side: 'top',
+          isKeyboardOpen: false,
+          measured: true,
+        });
       });
     });
 
@@ -83,7 +101,13 @@ describe('useCardPosition', () => {
       });
 
       test('THEN the card drops to the bottom center of the window', () => {
-        expect(view.result.current).toEqual({ left: 570, top: 686, measured: true });
+        expect(view.result.current).toEqual({
+          left: 570,
+          top: 686,
+          side: 'bottom',
+          isKeyboardOpen: false,
+          measured: true,
+        });
       });
     });
 
@@ -96,7 +120,31 @@ describe('useCardPosition', () => {
       });
 
       test('THEN the card flips to the left of the anchor', () => {
-        expect(view.result.current).toEqual({ left: 382, top: 340, measured: true });
+        expect(view.result.current).toEqual({
+          left: 382,
+          top: 340,
+          side: 'top',
+          isKeyboardOpen: false,
+          measured: true,
+        });
+      });
+    });
+
+    describe('WHEN the keyboard opens and closes again', () => {
+      let isOpenWhileTyping: boolean;
+
+      beforeEach(() => {
+        view.unmount();
+        const visualViewport = stubVisualViewport();
+        view = renderHook(() => useCardPosition(cardRef, null, 'right'));
+        act(() => visualViewport.resize({ height: 500 }));
+        isOpenWhileTyping = view.result.current.isKeyboardOpen;
+        act(() => visualViewport.resize({ height: 900 }));
+      });
+
+      test('THEN the card knows about it only while it is open', () => {
+        expect(isOpenWhileTyping).toBe(true);
+        expect(view.result.current.isKeyboardOpen).toBe(false);
       });
     });
 

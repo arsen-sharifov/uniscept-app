@@ -26,7 +26,7 @@ export const PlanStep = ({ onContinue }: IPlanStepProps) => {
   );
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 compact:space-y-3">
       <div>
         <p className="mb-2 font-mono-ui text-[10px] font-bold tracking-[0.14em] text-[color:var(--hero-ground-muted)] uppercase">
           {t.auth.signUp.planStep.available}
@@ -55,19 +55,22 @@ export const PlanStep = ({ onContinue }: IPlanStepProps) => {
         <p className="mb-2 font-mono-ui text-[10px] font-bold tracking-[0.14em] text-[color:var(--hero-ground-muted)] uppercase">
           {t.auth.signUp.planStep.comingSoon}
         </p>
-        <div className="space-y-2">
+        <div className="grid gap-2 compact:grid-cols-3">
           {lockedPlans.map((plan) => (
             <div
               key={plan.id}
-              className="flex items-center justify-between rounded-xl border border-[color:var(--hero-hairline)] bg-[color:var(--hero-chip-bg)] px-4 py-3 opacity-60"
+              className="flex items-center justify-between rounded-xl border border-[color:var(--hero-hairline)] bg-[color:var(--hero-chip-bg)] px-4 py-3 opacity-60 compact:flex-col compact:items-stretch compact:gap-0.5 compact:px-2 compact:py-2.5"
             >
-              <div className="flex items-center gap-3">
-                <Lock aria-hidden className="h-4 w-4 shrink-0 text-[color:var(--hero-ground-muted)]" />
-                <span className="font-grotesk text-sm font-medium text-[color:var(--hero-ground-muted)]">
+              <div className="flex items-center gap-3 compact:flex-row-reverse compact:justify-between compact:gap-1">
+                <Lock
+                  aria-hidden
+                  className="h-4 w-4 shrink-0 text-[color:var(--hero-ground-muted)] compact:h-3 compact:w-3"
+                />
+                <span className="font-grotesk text-sm font-medium text-[color:var(--hero-ground-muted)] compact:text-[13px]">
                   {plan.name}
                 </span>
               </div>
-              <span className="font-mono-ui text-[11px] tracking-[0.04em] text-[color:var(--hero-ground-muted)]">
+              <span className="font-mono-ui text-[11px] tracking-[0.04em] text-[color:var(--hero-ground-muted)] compact:text-[10.5px] compact:tracking-normal">
                 {plan.price}
               </span>
             </div>

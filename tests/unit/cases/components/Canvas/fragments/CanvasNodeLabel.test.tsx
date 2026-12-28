@@ -179,7 +179,12 @@ describe('CanvasNodeLabel', () => {
           screen.getByRole('textbox', { name: TRANSLATIONS.platform.canvas.node.labelAriaLabel }),
         ).toHaveTextContent('Idea');
         await waitFor(() => expect(screen.getByRole('textbox')).toHaveFocus());
-        expect(screen.queryByRole('button')).not.toBeInTheDocument();
+        expect(
+          screen.queryByRole('button', { name: TRANSLATIONS.platform.canvas.node.viewComments }),
+        ).not.toBeInTheDocument();
+        expect(
+          screen.queryByRole('button', { name: TRANSLATIONS.platform.canvas.node.showMore }),
+        ).not.toBeInTheDocument();
       });
     });
 
@@ -205,6 +210,43 @@ describe('CanvasNodeLabel', () => {
         expect(onPageClick).not.toHaveBeenCalled();
         expect(onPagePress).not.toHaveBeenCalled();
         expect(useCanvasStore.getState().editingNodeId).toBe('n1');
+      });
+    });
+
+    describe('WHEN new text is written and saved with the button', () => {
+      beforeEach(() => {
+        act(() => {
+          editorOf(screen.getByRole('textbox')).commands.setContent('Better idea');
+        });
+        fireEvent.click(screen.getByRole('button', { name: TRANSLATIONS.platform.canvas.comments.saveEdit }));
+      });
+
+      test('THEN the label is saved and editing ends', () => {
+        expect(useCanvasStore.getState().nodes[0]?.data.label).toBe('Better idea');
+        expect(useCanvasStore.getState().editingNodeId).toBeNull();
+      });
+    });
+
+    describe('WHEN new text is written and cancelled with the button', () => {
+      let isFocusReleased: boolean;
+
+      beforeEach(() => {
+        act(() => {
+          editorOf(screen.getByRole('textbox')).commands.setContent('Better idea');
+        });
+        isFocusReleased = fireEvent.mouseDown(
+          screen.getByRole('button', { name: TRANSLATIONS.platform.canvas.comments.cancelEdit }),
+        );
+        fireEvent.click(screen.getByRole('button', { name: TRANSLATIONS.platform.canvas.comments.cancelEdit }));
+        fireEvent.blur(screen.getByRole('textbox'));
+      });
+
+      test('THEN the press keeps the focus, the old label stays and nothing reaches the canvas', () => {
+        expect(isFocusReleased).toBe(false);
+        expect(useCanvasStore.getState().nodes[0]?.data.label).toBe('Idea');
+        expect(useCanvasStore.getState().editingNodeId).toBeNull();
+        expect(onPageClick).not.toHaveBeenCalled();
+        expect(onPagePress).not.toHaveBeenCalled();
       });
     });
 

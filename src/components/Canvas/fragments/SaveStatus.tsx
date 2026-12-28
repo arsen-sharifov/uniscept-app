@@ -72,11 +72,11 @@ export const SaveStatus = ({ state }: ISaveStatusProps) => {
             </span>
           </span>
 
-          <span className="ml-auto flex items-center gap-1">
+          <span className="ml-auto flex items-center gap-1 pointer-coarse:gap-3">
             <button
               type="button"
               onClick={retryFailed}
-              className="inline-flex items-center gap-1 rounded-full bg-[color:var(--status-error-soft)] px-2 py-0.5 transition-colors duration-150 hover:bg-[color:var(--status-error-border)] focus-visible:ring-2 focus-visible:ring-[color:var(--ring-focus)] focus-visible:outline-none motion-reduce:transition-none"
+              className="touch-target inline-flex items-center gap-1 rounded-full bg-[color:var(--status-error-soft)] px-2 py-0.5 transition-colors duration-150 hover:bg-[color:var(--status-error-border)] focus-visible:ring-2 focus-visible:ring-[color:var(--ring-focus)] focus-visible:outline-none motion-reduce:transition-none"
               aria-label={t.platform.canvas.save.retryAriaLabel}
             >
               <RotateCw className="h-2.5 w-2.5" strokeWidth={2.25} />
@@ -86,7 +86,7 @@ export const SaveStatus = ({ state }: ISaveStatusProps) => {
             <button
               type="button"
               onClick={discardFailed}
-              className="inline-flex items-center rounded-full px-2 py-0.5 opacity-70 transition-[background-color,opacity] duration-150 hover:bg-[color:var(--status-error-soft)] hover:opacity-100 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-[color:var(--ring-focus)] focus-visible:outline-none motion-reduce:transition-none"
+              className="touch-target inline-flex items-center rounded-full px-2 py-0.5 opacity-70 transition-[background-color,opacity] duration-150 hover:bg-[color:var(--status-error-soft)] hover:opacity-100 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-[color:var(--ring-focus)] focus-visible:outline-none motion-reduce:transition-none"
               aria-label={t.platform.canvas.save.discardAriaLabel}
             >
               {t.platform.canvas.save.discard}

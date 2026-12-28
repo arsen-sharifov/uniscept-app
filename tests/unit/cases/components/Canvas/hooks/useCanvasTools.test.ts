@@ -1,6 +1,6 @@
 import { act, renderHook } from '@testing-library/react';
 import { ReactFlowProvider, useStoreApi } from '@xyflow/react';
-import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, onTestFinished, test, vi } from 'vitest';
 
 import type { TCanvasNode } from '@interfaces';
 
@@ -17,6 +17,7 @@ vi.mock('@/i18n', () => import('@mocks/i18n'));
 vi.mock('next/navigation', () => import('@mocks/navigation'));
 
 const onSetViewport = vi.fn();
+const onLeave = vi.fn();
 
 const nodeAt = (id: string, x: number, y: number): TCanvasNode => ({ ...canvasNode(id), position: { x, y } });
 
@@ -31,6 +32,15 @@ afterEach(() => {
 
 describe('useCanvasTools', () => {
   describe('GIVEN an editor with the select tool on a populated canvas', () => {
+    const startWriting = (nodeId: string) => {
+      const field = document.createElement('textarea');
+      field.addEventListener('blur', () => onLeave(useCanvasStore.getState().editingNodeId));
+      document.body.append(field);
+      onTestFinished(() => field.remove());
+      useCanvasStore.getState().setEditingNodeId(nodeId);
+      field.focus();
+    };
+
     beforeEach(() => {
       usePermissionsStore.getState().setAccess('ws-1', 'user-1', EDIT_ACCESS);
       useCanvasStore.getState().loadCanvas(THREAD_ID, {
@@ -62,6 +72,29 @@ describe('useCanvasTools', () => {
 
       test('THEN the node enters label editing', () => {
         expect(useCanvasStore.getState().editingNodeId).toBe('idea');
+      });
+    });
+
+    describe('WHEN they double-tap the canvas node while the field of the question keeps the focus', () => {
+      beforeEach(() => {
+        startWriting('q');
+        act(() => harness.current.tools.onNodeDoubleClick(pointerEvent(), canvasNode('idea', { createdBy: 'user-1' })));
+      });
+
+      test('THEN the field is left before the node enters label editing', () => {
+        expect(onLeave).toHaveBeenCalledExactlyOnceWith('q');
+        expect(useCanvasStore.getState().editingNodeId).toBe('idea');
+      });
+    });
+
+    describe('WHEN they double-tap the node they are already writing', () => {
+      beforeEach(() => {
+        startWriting('idea');
+        act(() => harness.current.tools.onNodeDoubleClick(pointerEvent(), canvasNode('idea', { createdBy: 'user-1' })));
+      });
+
+      test('THEN the field keeps the focus', () => {
+        expect(onLeave).not.toHaveBeenCalled();
       });
     });
 
@@ -828,6 +861,90 @@ describe('useCanvasTools', () => {
 
       test('THEN the viewport stays put', () => {
         expect(onSetViewport).not.toHaveBeenCalled();
+      });
+    });
+  });
+
+  describe('GIVEN an editor on a phone, where a tool works once and a new node opens for writing', () => {
+    beforeEach(() => {
+      usePermissionsStore.getState().setAccess('ws-1', 'user-1', EDIT_ACCESS);
+      useCanvasStore.getState().loadCanvas(THREAD_ID, {
+        nodes: [nodeAt('a', 0, 0), nodeAt('b', 0, 400)],
+        edges: [],
+        authors: {},
+      });
+
+      harness = renderHook(
+        () => ({
+          tools: useCanvasTools({ shouldEditNewNode: true, shouldReleaseTool: true }),
+          flow: useStoreApi(),
+        }),
+        { wrapper: ReactFlowProvider },
+      ).result;
+    });
+
+    describe('WHEN they tap the pane with the add-node tool', () => {
+      beforeEach(() => {
+        act(() => useCanvasStore.getState().setActiveTool(ECanvasTool.AddNode));
+        act(() => harness.current.tools.onPaneClick(pointerEvent(120, 80)));
+      });
+
+      test('THEN the new node opens for writing and the select tool comes back', () => {
+        const { nodes, editingNodeId, activeTool } = useCanvasStore.getState();
+
+        expect(nodes).toHaveLength(3);
+        expect(editingNodeId).toBe(nodes.at(-1)?.id);
+        expect(activeTool).toBe(ECanvasTool.Select);
+      });
+    });
+
+    describe('WHEN they tap the pane with the cross-reference tool', () => {
+      beforeEach(() => {
+        act(() => useCanvasStore.getState().setActiveTool(ECanvasTool.CrossReference));
+        act(() => harness.current.tools.onPaneClick(pointerEvent(120, 80)));
+      });
+
+      test('THEN the search opens at that place and the select tool comes back', () => {
+        expect(useCanvasStore.getState().referenceSearchPosition).toEqual({ x: 120, y: 80 });
+        expect(useCanvasStore.getState().activeTool).toBe(ECanvasTool.Select);
+      });
+    });
+
+    describe('WHEN they tap the first node with the connect tool', () => {
+      beforeEach(() => {
+        act(() => useCanvasStore.getState().setActiveTool(ECanvasTool.Connect));
+        act(() => harness.current.tools.onNodeClick(pointerEvent(), nodeAt('a', 0, 0)));
+      });
+
+      test('THEN the tool waits for the second node', () => {
+        expect(useCanvasStore.getState().pendingConnection).toBe('a');
+        expect(useCanvasStore.getState().activeTool).toBe(ECanvasTool.Connect);
+      });
+    });
+
+    describe('WHEN they tap two nodes with the connect tool', () => {
+      beforeEach(() => {
+        act(() => useCanvasStore.getState().setActiveTool(ECanvasTool.Connect));
+        act(() => harness.current.tools.onNodeClick(pointerEvent(), nodeAt('a', 0, 0)));
+        act(() => harness.current.tools.onNodeClick(pointerEvent(), nodeAt('b', 0, 400)));
+      });
+
+      test('THEN the nodes are connected and the select tool comes back', () => {
+        expect(useCanvasStore.getState().edges).toMatchObject([{ source: 'a', target: 'b' }]);
+        expect(useCanvasStore.getState().activeTool).toBe(ECanvasTool.Select);
+      });
+    });
+
+    describe('WHEN they mark two nodes one after the other with the valid-path tool', () => {
+      beforeEach(() => {
+        act(() => useCanvasStore.getState().setActiveTool(ECanvasTool.ValidPath));
+        act(() => harness.current.tools.onNodeClick(pointerEvent(), nodeAt('a', 0, 0)));
+        act(() => harness.current.tools.onNodeClick(pointerEvent(), nodeAt('b', 0, 400)));
+      });
+
+      test('THEN both are valid and the tool stays picked for the next node', () => {
+        expect(useCanvasStore.getState().nodes.map((node) => node.data.status)).toEqual(['valid', 'valid']);
+        expect(useCanvasStore.getState().activeTool).toBe(ECanvasTool.ValidPath);
       });
     });
   });

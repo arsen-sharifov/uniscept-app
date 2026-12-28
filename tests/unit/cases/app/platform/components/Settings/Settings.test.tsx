@@ -20,6 +20,8 @@ vi.mock('@/lib/events', () => import('@mocks/events'));
 const onClose = vi.fn();
 const updatePreference = vi.fn();
 
+const sectionScroller = () => screen.getByRole('heading', { level: 2 }).parentElement as HTMLElement;
+
 afterEach(() => {
   useOnboardingStore.getState().forget();
 });
@@ -34,6 +36,12 @@ describe('Settings', () => {
     });
 
     describe('WHEN it opens', () => {
+      test('THEN the close button stays out of the part that scrolls away', () => {
+        expect(
+          screen.getByRole('heading', { name: TRANSLATIONS.platform.settings.sections.profile }).parentElement,
+        ).not.toContainElement(screen.getByRole('button', { name: TRANSLATIONS.platform.settings.close }));
+      });
+
       test('THEN the dialog is named by the heading of the profile section', () => {
         expect(
           screen.getByRole('dialog', { name: TRANSLATIONS.platform.settings.sections.profile }),
@@ -41,6 +49,17 @@ describe('Settings', () => {
         expect(
           screen.getByRole('textbox', { name: TRANSLATIONS.platform.settings.profile.displayName }),
         ).toBeInTheDocument();
+      });
+    });
+
+    describe('WHEN another section is picked after the first one was scrolled', () => {
+      beforeEach(() => {
+        sectionScroller().scrollTop = 200;
+        fireEvent.click(screen.getByRole('button', { name: TRANSLATIONS.platform.settings.sections.appearance }));
+      });
+
+      test('THEN it opens from its top', () => {
+        expect(sectionScroller().scrollTop).toBe(0);
       });
     });
 

@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { JetBrains_Mono, Onest } from 'next/font/google';
 import { headers } from 'next/headers';
 import { NextIntlClientProvider } from 'next-intl';
@@ -7,6 +7,7 @@ import type { ReactNode } from 'react';
 
 import { DEFAULT_PREFERENCES } from '@constants';
 import { EventBoundary } from '@/components/EventBoundary';
+import { VisibleViewport } from '@/components/VisibleViewport';
 
 import { THEME_BOOTSTRAP } from './themeBootstrap';
 import './globals.css';
@@ -14,6 +15,10 @@ import './globals.css';
 export const metadata: Metadata = {
   title: 'Uniscept',
   description: 'A platform for structured discussions and argument mapping',
+};
+
+export const viewport: Viewport = {
+  viewportFit: 'cover',
 };
 
 const heroSans = Onest({
@@ -45,6 +50,7 @@ const RootLayout = async ({ children }: Readonly<{ children: ReactNode }>) => {
       <body
         className={`${heroSans.variable} ${heroMono.variable} bg-[color:var(--app-bg)] font-grotesk text-[color:var(--text)] antialiased`}
       >
+        <VisibleViewport />
         <NextIntlClientProvider>
           <EventBoundary>{children}</EventBoundary>
         </NextIntlClientProvider>

@@ -137,7 +137,7 @@ export const GeneralSection = ({
           onClick={isLeaveLocked ? undefined : handleLeave}
           aria-disabled={isLeaveLocked}
           aria-describedby={leaveHintId}
-          className="flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-[color:var(--status-error-border)] bg-transparent px-4 py-2 font-grotesk text-[12px] font-medium tracking-tight text-[color:var(--status-error)] transition-colors duration-200 ease-out hover:bg-[color:var(--status-error-soft)] focus-visible:ring-2 focus-visible:ring-[color:var(--ring-focus)] focus-visible:outline-none active:translate-y-px aria-disabled:cursor-not-allowed aria-disabled:border-[color:var(--border)] aria-disabled:text-[color:var(--text-subtle)] aria-disabled:hover:bg-transparent aria-disabled:active:translate-y-0 motion-reduce:transition-none"
+          className="flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-[color:var(--status-error-border)] bg-transparent px-4 py-2 font-grotesk text-[12px] font-medium tracking-tight text-[color:var(--status-error)] transition-colors duration-200 ease-out hover:bg-[color:var(--status-error-soft)] focus-visible:ring-2 focus-visible:ring-[color:var(--ring-focus)] focus-visible:outline-none active:translate-y-px aria-disabled:cursor-not-allowed aria-disabled:border-[color:var(--border)] aria-disabled:text-[color:var(--text-subtle)] aria-disabled:hover:bg-transparent aria-disabled:active:translate-y-0 motion-reduce:transition-none pointer-coarse:min-h-11"
         >
           <LogOut className="h-3.5 w-3.5" aria-hidden />
           {leaving ? t.platform.workspaceSettings.general.leaving : t.platform.workspaceSettings.general.leave}

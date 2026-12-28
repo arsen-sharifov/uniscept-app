@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import {
   CANVAS_AUTHORS,
   CANVAS_CONTENT,
+  OPEN_NODE_MENU,
   OWN_REPLIED_COMMENT,
   REPLIED_THREAD,
   THREAD_ID,
@@ -1562,14 +1563,16 @@ describe('canvasStore', () => {
       });
     });
 
-    describe('WHEN all overlays close while a change is pending', () => {
+    describe('WHEN all overlays close while a change is pending and a menu is open', () => {
       beforeEach(() => {
         useCanvasStore.getState().markNodeStatus('answer', 'invalid');
+        useCanvasStore.getState().setContextMenu(OPEN_NODE_MENU);
         useCanvasStore.getState().closeAllOverlays();
       });
 
-      test('THEN nothing is pending', () => {
+      test('THEN nothing is pending and no menu is left', () => {
         expect(useCanvasStore.getState().pendingAnswerChange).toBeNull();
+        expect(useCanvasStore.getState().contextMenu).toBeNull();
       });
     });
   });

@@ -58,7 +58,7 @@ export const Stepper = ({ steps, currentStep }: IStepperProps) => {
             {!isLast && (
               <div
                 className={clsx(
-                  'mx-4 h-0.5 flex-1 rounded-full transition-colors duration-200 motion-reduce:transition-none',
+                  'mx-4 h-0.5 flex-1 rounded-full transition-colors duration-200 motion-reduce:transition-none narrow:mx-2.5',
                   isDone ? 'bg-[color:var(--accent)]' : 'bg-[color:var(--border)]',
                 )}
               />

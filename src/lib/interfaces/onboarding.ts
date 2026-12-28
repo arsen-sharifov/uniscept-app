@@ -14,6 +14,8 @@ export type TTourAnchor =
   | 'sidebarCreateThread'
   | 'sidebarCreateFolder'
   | 'sidebarTree'
+  | 'sidebarRowMove'
+  | 'sidebarMoveDialog'
   | 'sidebarThreadResolved'
   | 'sidebarWorkspaceSwitcher'
   | 'sidebarNewWorkspace'
@@ -79,7 +81,20 @@ export type TTourAnchor =
 export type TTourSignal =
   'canvasExported' | 'nodeLabelled' | 'themePicked' | 'patternPicked' | 'editorTuned' | 'profileSaved';
 
-export type TTourPlacement = 'left' | 'right' | 'top' | 'bottom' | 'center' | 'corner';
+export type TTourArea = 'sidebar' | 'canvas';
+
+export interface IUseTourAreaOptions {
+  anchorKey: string;
+  openKey: string;
+  stepIndex: number;
+  lost: boolean;
+  isDrawerOpen: boolean;
+  onSidebarChange?: (isOpen: boolean) => void;
+}
+
+export type TTourPlacement = 'left' | 'right' | 'top' | 'bottom' | 'center' | 'corner' | 'dock';
+
+export type TTourCardSide = 'top' | 'bottom';
 
 export type TTourButtonVariant = 'primary' | 'secondary';
 
@@ -179,6 +194,7 @@ export interface ITourStep {
   copyKey: TTourStepKey;
   anchors?: TTourAnchorResolver;
   openAnchors?: readonly TTourAnchor[];
+  nodes?: readonly TTourAnchor[];
   placement: TTourPlacement;
   pose: TMascotPose;
   speaker?: TMascotCharacter;

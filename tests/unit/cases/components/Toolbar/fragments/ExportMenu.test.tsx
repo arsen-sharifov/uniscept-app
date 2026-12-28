@@ -155,7 +155,7 @@ describe('ExportMenu', () => {
     describe('WHEN the user clicks outside the open menu', () => {
       beforeEach(() => {
         fireEvent.click(exportButton(), { detail: 1 });
-        fireEvent.mouseDown(document.body);
+        fireEvent.pointerDown(document.body);
       });
 
       test('THEN the menu closes without moving focus', () => {

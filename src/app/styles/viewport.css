@@ -1,0 +1,71 @@
+@custom-variant compact {
+  @media (max-width: 599px), (pointer: coarse) and (max-width: 743px), (pointer: coarse) and (max-height: 500px) {
+    @slot;
+  }
+}
+
+@custom-variant narrow {
+  @media (max-width: 599px) {
+    @slot;
+  }
+}
+
+@custom-variant compact-wide {
+  @media (pointer: coarse) and (min-width: 600px) and (max-height: 500px) {
+    @slot;
+  }
+}
+
+@custom-variant narrow-short {
+  @media (max-width: 599px) and (max-height: 767px) {
+    @slot;
+  }
+}
+
+:root {
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --visible-top: 0px;
+  --visible-height: 100dvh;
+  --keyboard-inset: 0px;
+  --edge-top: calc(var(--visible-top) + var(--safe-top));
+  --edge-bottom: max(var(--keyboard-inset), var(--safe-bottom));
+  --usable-height: calc(var(--visible-height) - var(--safe-top) - var(--safe-bottom));
+  --overlay-gap: clamp(0.75rem, 2vw, 1.5rem);
+}
+
+@utility p-overlay {
+  padding: calc(var(--overlay-gap) + var(--edge-top)) calc(var(--overlay-gap) + var(--safe-right))
+    calc(var(--overlay-gap) + var(--edge-bottom)) calc(var(--overlay-gap) + var(--safe-left));
+}
+
+@utility scroll-fade-x {
+  --scroll-fade: 0.75rem;
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    black var(--scroll-fade),
+    black calc(100% - var(--scroll-fade)),
+    transparent
+  );
+}
+
+@layer utilities {
+  :where(.touch-target) {
+    position: relative;
+  }
+
+  @media (pointer: coarse) {
+    .touch-target::after {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: max(100%, var(--touch-target-size, 2.75rem));
+      height: max(100%, var(--touch-target-size, 2.75rem));
+      content: '';
+      translate: -50% -50%;
+    }
+  }
+}

@@ -3,6 +3,7 @@ import { expect, test } from '../../fixtures';
 import {
   addNodeComment,
   expectSaved,
+  fillEditor,
   getNode,
   getQuestionNode,
   seedNodes,
@@ -42,7 +43,7 @@ test.describe('node comments', () => {
         await node.getByText('Needs an estimate.').hover();
         await node.getByRole('button', { name: COPY.platform.canvas.comments.editAriaLabel }).click();
         const editor = node.getByRole('textbox', { name: COPY.platform.canvas.comments.editorAriaLabel });
-        await editor.fill('Needs a cost estimate by Friday.');
+        await fillEditor(editor, 'Needs a cost estimate by Friday.');
         await editor.press('Enter');
         await expect(editor).toHaveCount(0);
         await expectSaved(page);

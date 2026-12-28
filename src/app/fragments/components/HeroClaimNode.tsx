@@ -12,6 +12,7 @@ import { useTranslations } from '@/i18n';
 import {
   HERO_BAND_TONES,
   HERO_CASCADE_STEP_MS,
+  HERO_CLAIM_CELL_CLASSES,
   HERO_CLAIM_HANDLE_CLASSES,
   HERO_ENTRANCE_NODE_STAGGER_MS,
 } from '../consts';
@@ -64,14 +65,14 @@ export const HeroClaimNode = ({
         claim.anchor === 'right' ? 'lg:right-(--hero-x)' : 'lg:left-(--hero-x)',
         'lg:absolute lg:top-(--hero-y) lg:w-(--hero-w) lg:max-w-none',
         claim.desktopOnly && 'hidden lg:block',
-        claim.align === 'end' && 'self-end',
+        HERO_CLAIM_CELL_CLASSES[claim.id],
       )}
     >
       <span aria-hidden className="hero-claim__stamp pointer-events-none font-grotesk">
         {t.landing.hero.demo.statusRefuted}
       </span>
 
-      <div className="flex flex-col gap-1.5 px-3.5 py-3">
+      <div className="flex flex-col gap-1.5 px-3.5 py-3 narrow:gap-1 narrow:px-2.5 narrow:py-2 narrow:[--node-band-tracking:0.06em] narrow-short:gap-0.5 narrow-short:py-1">
         <NodeBand
           tone={bandTone}
           label={buildToneLabels(t.landing)[tone]}
@@ -82,14 +83,14 @@ export const HeroClaimNode = ({
                   {t.landing.hero.demo.demoTag}
                 </span>
               )}
-              <span className="font-mono-ui text-[9px] tracking-[0.08em] text-[color:var(--text-subtle)]">
+              <span className="font-mono-ui text-[9px] tracking-[0.08em] text-[color:var(--text-subtle)] narrow:tracking-normal">
                 {claim.code}
               </span>
             </span>
           }
         />
 
-        <p className="w-fit font-grotesk text-[13.5px] leading-snug tracking-tight text-[color:var(--text-strong)]">
+        <p className="w-fit font-grotesk text-[13.5px] leading-snug tracking-tight text-[color:var(--text-strong)] narrow:text-[12.5px] narrow:leading-tight">
           {t.landing.hero.demo.claims[claim.id]}
         </p>
       </div>

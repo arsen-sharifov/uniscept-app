@@ -1,4 +1,4 @@
-import type { TTheme } from '@interfaces';
+import type { ISize, TTheme } from '@interfaces';
 
 export interface IVisualViewportCapture {
   mode: 'viewport';
@@ -50,6 +50,8 @@ export interface IVisualCase {
   storyId: string;
   capture: TVisualCapture;
   urlArgs?: string;
+  viewport?: ISize;
+  hasTouch?: boolean;
 }
 
 export interface IVisualConfig {

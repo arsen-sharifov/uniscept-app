@@ -1,13 +1,15 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
-import { domRect } from '@mocks/browser';
+import { COMPACT_SCREEN_QUERY } from '@constants';
+import { domRect, stubMediaQueries } from '@mocks/browser';
 import { TRANSLATIONS } from '@mocks/i18n';
 import { TEXT_SHORTCUT_GROUP, TOOL_GROUPS } from '@mocks/toolbar';
 import { Toolbar } from '@/components/Toolbar';
 import { TOOLTIP_DELAY_MS } from '@/components/Toolbar/consts';
 import { useOnboardingStore } from '@/lib/onboarding';
 
+vi.mock('next/navigation', () => import('@mocks/navigation'));
 vi.mock('@/i18n', () => import('@mocks/i18n'));
 
 const onToolClick = vi.fn();
@@ -28,6 +30,7 @@ beforeEach(() => {
 afterEach(() => {
   useOnboardingStore.getState().forget();
   vi.useRealTimers();
+  vi.unstubAllGlobals();
 });
 
 describe('Toolbar', () => {
@@ -51,6 +54,26 @@ describe('Toolbar', () => {
     describe('WHEN it renders', () => {
       test('THEN the help section is divided from the tools', () => {
         expect(helpButton().closest('div.mx-2')).toHaveClass('border-t');
+      });
+    });
+  });
+
+  describe('GIVEN the tools of a thread open on a phone', () => {
+    let rerender: ReturnType<typeof render>['rerender'];
+
+    beforeEach(() => {
+      stubMediaQueries().change(COMPACT_SCREEN_QUERY, true);
+      ({ rerender } = render(<Toolbar threadId="thread-1" threadName="Churn" groups={TOOL_GROUPS} />));
+      fireEvent.click(screen.getByRole('button', { name: TRANSLATIONS.platform.canvas.bar.tools }), { detail: 1 });
+    });
+
+    describe('WHEN another thread opens', () => {
+      beforeEach(() => {
+        rerender(<Toolbar threadId="thread-2" threadName="Pricing" groups={TOOL_GROUPS} />);
+      });
+
+      test('THEN its tools start closed, with nothing left of the first one', () => {
+        expect(screen.queryByRole('menu')).not.toBeInTheDocument();
       });
     });
   });
@@ -100,7 +123,9 @@ describe('Toolbar', () => {
   describe('GIVEN a toolbar with two tool groups', () => {
     beforeEach(() => {
       vi.useFakeTimers();
-      vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue(domRect({ top: 100, height: 36 }));
+      vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue(
+        domRect({ top: 100, left: 40, width: 36, height: 36 }),
+      );
       render(<Toolbar groups={TOOL_GROUPS} activeTool="pan" onToolClick={onToolClick} />);
     });
 
@@ -142,7 +167,8 @@ describe('Toolbar', () => {
 
     describe('WHEN the pointer enters another tool while the tooltip shows for the focused one', () => {
       beforeEach(() => {
-        fireEvent.focus(screen.getByRole('button', { name: 'Pan' }));
+        fireEvent.keyDown(document.body, { key: 'Tab' });
+        act(() => screen.getByRole('button', { name: 'Pan' }).focus());
         act(() => vi.advanceTimersByTime(TOOLTIP_DELAY_MS));
         fireEvent.pointerEnter(screen.getByRole('button', { name: 'Zoom in' }));
       });
@@ -219,6 +245,27 @@ describe('Toolbar', () => {
     describe('WHEN it renders', () => {
       test('THEN neither the tools nor the export and help menus are offered yet', () => {
         expect(screen.queryByRole('button')).not.toBeInTheDocument();
+      });
+    });
+  });
+
+  describe('GIVEN a toolbar on the screen of a phone', () => {
+    beforeEach(() => {
+      stubMediaQueries().change(COMPACT_SCREEN_QUERY, true);
+      render(<Toolbar groups={TOOL_GROUPS} />);
+    });
+
+    describe('WHEN the keyboard shortcuts are opened from the tools', () => {
+      beforeEach(() => {
+        fireEvent.click(screen.getByRole('button', { name: TRANSLATIONS.platform.canvas.bar.tools }), { detail: 1 });
+        fireEvent.click(screen.getByRole('menuitem', { name: TRANSLATIONS.platform.onboarding.menuShortcuts }));
+      });
+
+      test('THEN the shortcuts sheet opens over the bar', () => {
+        expect(
+          screen.getByRole('dialog', { name: TRANSLATIONS.platform.canvas.shortcuts.ariaLabel }),
+        ).toBeInTheDocument();
+        expect(screen.queryByRole('menu')).not.toBeInTheDocument();
       });
     });
   });

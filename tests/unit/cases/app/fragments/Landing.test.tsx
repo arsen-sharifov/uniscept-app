@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
+import { NARROW_SCREEN_QUERY } from '@constants';
 import { createAuroraRenderer, renderer } from '@mocks/auroraRenderer';
 import {
   stubAnimationFrame,
@@ -13,20 +14,25 @@ import {
 import { TRANSLATIONS } from '@mocks/i18n';
 import { LANDING_SCREEN_LABELS } from '@mocks/landing';
 import { Landing } from '@/app/fragments';
+import { HOW_IT_WORKS_STEP_INTERVAL_MS } from '@/app/fragments/consts';
 
 vi.mock('@/i18n', () => import('@mocks/i18n'));
 vi.mock('@/app/fragments/utils/auroraRenderer', () => import('@mocks/auroraRenderer'));
 
+let media: ReturnType<typeof stubMediaQueries>;
 let scrollIntoView: ReturnType<typeof stubScrollIntoView>;
 let fonts: ReturnType<typeof stubFontsReady>;
 let visibility: ReturnType<typeof stubIntersectionObserver>;
+
+const stepButton = (id: 'ask' | 'argue' | 'decide') =>
+  screen.getByRole('button', { name: TRANSLATIONS.landing.howItWorks.steps[id].title });
 
 const rail = () => screen.getByRole('navigation', { name: TRANSLATIONS.landing.header.logo });
 
 beforeEach(() => {
   vi.useFakeTimers();
   stubAnimationFrame();
-  stubMediaQueries();
+  media = stubMediaQueries();
   stubResizeObserver();
   fonts = stubFontsReady();
   visibility = stubIntersectionObserver();
@@ -99,6 +105,16 @@ describe('Landing', () => {
       });
     });
 
+    describe('WHEN the time for the next step of the explanation comes', () => {
+      beforeEach(() => {
+        act(() => vi.advanceTimersByTime(HOW_IT_WORKS_STEP_INTERVAL_MS));
+      });
+
+      test('THEN the first step stays, because all of them are on the screen', () => {
+        expect(stepButton('ask')).toHaveAttribute('aria-pressed', 'true');
+      });
+    });
+
     describe('WHEN the logo in the header is pressed', () => {
       beforeEach(() => {
         fireEvent.click(
@@ -109,6 +125,36 @@ describe('Landing', () => {
       test('THEN the page scrolls back to the hero', () => {
         expect(scrollIntoView).toHaveBeenCalledOnce();
         expect(scrollIntoView.mock.contexts[0]).toBe(document.getElementById('top'));
+      });
+    });
+  });
+
+  describe('GIVEN the landing page on a phone', () => {
+    beforeEach(() => {
+      media.change(NARROW_SCREEN_QUERY, true);
+      render(<Landing />);
+    });
+
+    describe('WHEN the time for the next step of the explanation comes', () => {
+      beforeEach(() => {
+        act(() => vi.advanceTimersByTime(HOW_IT_WORKS_STEP_INTERVAL_MS));
+      });
+
+      test('THEN the second step is shown', () => {
+        expect(stepButton('ask')).toHaveAttribute('aria-pressed', 'false');
+        expect(stepButton('argue')).toHaveAttribute('aria-pressed', 'true');
+      });
+    });
+
+    describe('WHEN a step of the explanation is picked', () => {
+      beforeEach(() => {
+        fireEvent.click(stepButton('decide'));
+        act(() => vi.advanceTimersByTime(HOW_IT_WORKS_STEP_INTERVAL_MS));
+      });
+
+      test('THEN it stays on the screen', () => {
+        expect(stepButton('decide')).toHaveAttribute('aria-pressed', 'true');
+        expect(stepButton('argue')).toHaveAttribute('aria-pressed', 'false');
       });
     });
   });

@@ -51,7 +51,7 @@ export const BulkActionsBar = ({
             aria-disabled={lockedHint ? true : undefined}
             aria-label={t.platform.sidebar.moveToFolder}
             className={clsx(
-              'rounded-lg p-1 text-[color:var(--text-muted)] transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-[color:var(--ring-focus)] focus-visible:outline-none motion-reduce:transition-none',
+              'flex items-center justify-center rounded-lg p-1 text-[color:var(--text-muted)] transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-[color:var(--ring-focus)] focus-visible:outline-none motion-reduce:transition-none pointer-coarse:h-11 pointer-coarse:w-11',
               lockedHint
                 ? 'cursor-not-allowed opacity-40'
                 : 'cursor-pointer hover:bg-[color:var(--surface-overlay)] hover:text-[color:var(--accent-text)] active:bg-[color:var(--accent-soft)] active:text-[color:var(--accent-text)]',
@@ -68,7 +68,7 @@ export const BulkActionsBar = ({
             aria-disabled={lockedHint ? true : undefined}
             aria-label={t.platform.sidebar.delete}
             className={clsx(
-              'rounded-lg p-1 text-[color:var(--text-muted)] transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-[color:var(--ring-focus)] focus-visible:outline-none motion-reduce:transition-none',
+              'flex items-center justify-center rounded-lg p-1 text-[color:var(--text-muted)] transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-[color:var(--ring-focus)] focus-visible:outline-none motion-reduce:transition-none pointer-coarse:h-11 pointer-coarse:w-11',
               lockedHint
                 ? 'cursor-not-allowed opacity-40'
                 : 'cursor-pointer hover:bg-[color:var(--status-error-bg)] hover:text-[color:var(--status-error)] active:bg-[color:var(--status-error-soft)] active:text-[color:var(--status-error)]',
@@ -81,7 +81,7 @@ export const BulkActionsBar = ({
         <button
           type="button"
           onClick={onClear}
-          className="cursor-pointer rounded-lg p-1 text-[color:var(--text-subtle)] transition-colors duration-150 hover:bg-[color:var(--surface-overlay)] hover:text-[color:var(--text-strong)] focus-visible:ring-2 focus-visible:ring-[color:var(--ring-focus)] focus-visible:outline-none active:bg-[color:var(--surface-overlay)] active:text-[color:var(--text-strong)] motion-reduce:transition-none"
+          className="flex cursor-pointer items-center justify-center rounded-lg p-1 text-[color:var(--text-subtle)] transition-colors duration-150 hover:bg-[color:var(--surface-overlay)] hover:text-[color:var(--text-strong)] focus-visible:ring-2 focus-visible:ring-[color:var(--ring-focus)] focus-visible:outline-none active:bg-[color:var(--surface-overlay)] active:text-[color:var(--text-strong)] motion-reduce:transition-none pointer-coarse:h-11 pointer-coarse:w-11"
           title={t.platform.sidebar.cancel}
         >
           <X className="h-3.5 w-3.5" />

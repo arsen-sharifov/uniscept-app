@@ -10,15 +10,16 @@ import {
 import { useRouter } from 'next/navigation';
 import { type MouseEvent, useCallback } from 'react';
 
-import { ECanvasNodeType, type IUseCanvasToolsResult, type TEdgeKind } from '@interfaces';
+import { ECanvasNodeType, type IUseCanvasToolsOptions, type IUseCanvasToolsResult, type TEdgeKind } from '@interfaces';
 
 import { ECanvasTool } from '@/components/tools';
-import { DEFAULT_EDGE_KIND, EDGE_KIND_RULES, findNearestHandlePair } from '@/lib/canvas';
+import { DEFAULT_EDGE_KIND, EDGE_KIND_RULES } from '@/lib/canvas';
+import { addNodeAt, buildReferenceTargetUrl } from '@/lib/canvas/actions';
 import { useCanvasStore, usePermissionsStore } from '@/lib/stores';
-import { canEditNode } from '@/lib/utils';
+import { canEditNode, leaveActiveField } from '@/lib/utils';
 
 import { EDGE_KIND_BY_TOOL, ZOOM_DURATION_MS, ZOOM_MAX, ZOOM_MIN, ZOOM_STEP_FACTOR } from '../consts';
-import { buildReferenceTargetUrl } from '../utils';
+import { pickConnectionEnd } from '../utils';
 
 const edgeKindFor = (tool: ECanvasTool): TEdgeKind => EDGE_KIND_BY_TOOL[tool] ?? DEFAULT_EDGE_KIND;
 
@@ -32,7 +33,10 @@ const isValidConnection: IsValidConnection = ({ source, target }) =>
 
 const clampZoom = (zoom: number): number => Math.min(Math.max(zoom, ZOOM_MIN), ZOOM_MAX);
 
-export const useCanvasTools = (): IUseCanvasToolsResult => {
+export const useCanvasTools = ({
+  shouldEditNewNode = false,
+  shouldReleaseTool = false,
+}: IUseCanvasToolsOptions = {}): IUseCanvasToolsResult => {
   const router = useRouter();
   const { screenToFlowPosition, getViewport, setViewport } = useReactFlow();
 
@@ -81,6 +85,10 @@ export const useCanvasTools = (): IUseCanvasToolsResult => {
     [activeTool, zoomToCursor],
   );
 
+  const releaseTool = useCallback(() => {
+    if (shouldReleaseTool) useCanvasStore.getState().setActiveTool(ECanvasTool.Select);
+  }, [shouldReleaseTool]);
+
   const onPaneClick = useCallback(
     (event: MouseEvent) => {
       if (handleZoomTool(event)) return;
@@ -89,15 +97,16 @@ export const useCanvasTools = (): IUseCanvasToolsResult => {
         x: event.clientX,
         y: event.clientY,
       });
-      const store = useCanvasStore.getState();
 
       if (activeTool === ECanvasTool.AddNode) {
-        store.addNode(position);
+        releaseTool();
+        addNodeAt(position, shouldEditNewNode);
       } else if (activeTool === ECanvasTool.CrossReference) {
-        store.setReferenceSearchPosition(position);
+        releaseTool();
+        useCanvasStore.getState().setReferenceSearchPosition(position);
       }
     },
-    [activeTool, handleZoomTool, screenToFlowPosition],
+    [activeTool, handleZoomTool, releaseTool, screenToFlowPosition, shouldEditNewNode],
   );
 
   const onNodeClick: NodeMouseHandler = useCallback(
@@ -125,38 +134,19 @@ export const useCanvasTools = (): IUseCanvasToolsResult => {
 
         default: {
           const kind = EDGE_KIND_BY_TOOL[activeTool];
-          if (!kind) break;
-
-          const { pendingConnection, nodes } = store;
-
-          if (!pendingConnection) {
-            if (!EDGE_KIND_RULES[kind].canTouchQuestion && node.type === ECanvasNodeType.Question) break;
-            store.setPendingConnection(node.id);
-            break;
-          }
-
-          const sourceNode = nodes.find((candidate) => candidate.id === pendingConnection);
-          if (!sourceNode) break;
-
-          const { sourceHandle, targetHandle } = findNearestHandlePair(sourceNode, node);
-          store.connectNodes(
-            {
-              source: pendingConnection,
-              target: node.id,
-              sourceHandle,
-              targetHandle,
-            },
-            kind,
-          );
+          if (kind && pickConnectionEnd(node, kind)) releaseTool();
           break;
         }
       }
     },
-    [activeTool, handleZoomTool],
+    [activeTool, handleZoomTool, releaseTool],
   );
 
   const onNodeDoubleClick: NodeMouseHandler = useCallback(
     (_event, node) => {
+      if (useCanvasStore.getState().editingNodeId === node.id) return;
+
+      leaveActiveField();
       if (node.type === ECanvasNodeType.Reference) {
         const targetUrl = buildReferenceTargetUrl(node.data);
         if (targetUrl) router.push(targetUrl);

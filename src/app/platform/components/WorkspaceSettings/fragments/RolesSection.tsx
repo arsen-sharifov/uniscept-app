@@ -65,7 +65,7 @@ export const RolesSection = ({
           <button
             type="button"
             onClick={() => setEditing({ mode: 'create' })}
-            className="flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-[color:var(--border-strong)] px-3 py-1.5 font-grotesk text-xs font-medium text-[color:var(--text-strong)] transition-[color,background-color,scale] duration-150 hover:bg-[color:var(--surface-overlay)] focus-visible:ring-2 focus-visible:ring-[color:var(--ring-focus)] focus-visible:outline-none active:scale-95 motion-reduce:transition-none"
+            className="flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-[color:var(--border-strong)] px-3 py-1.5 font-grotesk text-xs font-medium text-[color:var(--text-strong)] transition-[color,background-color,scale] duration-150 hover:bg-[color:var(--surface-overlay)] focus-visible:ring-2 focus-visible:ring-[color:var(--ring-focus)] focus-visible:outline-none active:scale-95 motion-reduce:transition-none pointer-coarse:min-h-11"
           >
             <Plus className="h-3.5 w-3.5" aria-hidden />
             {t.platform.workspaceSettings.roles.newRole}

@@ -2393,4 +2393,91 @@ describe('useWorkspaceManager', () => {
       });
     });
   });
+
+  describe('GIVEN text still being edited while the finger moves to the sidebar', () => {
+    const onBlur = vi.fn();
+    let field: HTMLInputElement;
+
+    beforeEach(async () => {
+      primeApi({ workspaceId: 'ws-1', threadId: 't1' });
+      vi.mocked(createThread).mockResolvedValue(threadInput('t-new', 2));
+      vi.mocked(createWorkspace).mockResolvedValue({
+        id: 'ws-9',
+        name: 'Workspace ws-9',
+        ownerId: 'user-1',
+        createdAt: '2026-01-01T00:00:00Z',
+      });
+
+      manager = renderHook(() => useWorkspaceManager()).result;
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(0);
+      });
+
+      field = document.createElement('input');
+      field.addEventListener('blur', onBlur);
+      document.body.append(field);
+      field.focus();
+    });
+
+    afterEach(() => {
+      field.remove();
+    });
+
+    describe('WHEN a folder is created', () => {
+      beforeEach(async () => {
+        vi.mocked(createFolder).mockRejectedValue(new Error('offline'));
+        await act(() => manager.current.onCreateFolder());
+      });
+
+      test('THEN the field is left before the folder is written, so its text is saved', () => {
+        expect(onBlur).toHaveBeenCalledBefore(vi.mocked(createFolder));
+      });
+    });
+
+    describe('WHEN another thread is opened', () => {
+      beforeEach(() => {
+        act(() => manager.current.onItemClick('t2'));
+      });
+
+      test('THEN the field is left before the route changes, so its text is saved', () => {
+        expect(onBlur).toHaveBeenCalledBefore(router.push);
+      });
+    });
+
+    describe('WHEN another workspace is picked', () => {
+      beforeEach(async () => {
+        await act(async () => {
+          await manager.current.onWorkspaceSelect('ws-2');
+        });
+      });
+
+      test('THEN the field is left before the route changes, so its text is saved', () => {
+        expect(onBlur).toHaveBeenCalledBefore(router.push);
+      });
+    });
+
+    describe('WHEN a thread is created', () => {
+      beforeEach(async () => {
+        await act(async () => {
+          await manager.current.onCreateThread();
+        });
+      });
+
+      test('THEN the field is left before the route changes, so its text is saved', () => {
+        expect(onBlur).toHaveBeenCalledBefore(router.push);
+      });
+    });
+
+    describe('WHEN a workspace is created', () => {
+      beforeEach(async () => {
+        await act(async () => {
+          await manager.current.onCreateWorkspace();
+        });
+      });
+
+      test('THEN the field is left before the route changes, so its text is saved', () => {
+        expect(onBlur).toHaveBeenCalledBefore(router.push);
+      });
+    });
+  });
 });

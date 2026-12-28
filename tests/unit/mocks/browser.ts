@@ -1,4 +1,4 @@
-import type { MouseEvent as ReactMouseEvent } from 'react';
+import type { MouseEvent as ReactMouseEvent, PointerEvent as ReactPointerEvent } from 'react';
 import { onTestFinished, vi } from 'vitest';
 
 export const domRect = (overrides: Partial<DOMRect>): DOMRect =>
@@ -7,7 +7,7 @@ export const domRect = (overrides: Partial<DOMRect>): DOMRect =>
 export const rectAt = (rect: Partial<DOMRect>): DOMRect => {
   const { top = 0, left = 0, width = 0, height = 0 } = rect;
 
-  return domRect({ right: left + width, bottom: top + height, ...rect });
+  return domRect({ right: left + width, bottom: top + height, x: left, y: top, ...rect });
 };
 
 export const elementAt = (attributes: Record<string, string>, rect: Partial<DOMRect>, tag = 'div'): HTMLElement => {
@@ -28,6 +28,19 @@ export const scrollerAt = (rect: Partial<DOMRect>, ...children: HTMLElement[]): 
 
 export const pointerEvent = (clientX = 0, clientY = 0, shiftKey = false): ReactMouseEvent =>
   ({ clientX, clientY, shiftKey }) as never;
+
+export const reactPointer = (pointerType: string): ReactPointerEvent => ({ pointerType }) as never;
+
+export const TOUCH_POINTER = {
+  button: 0,
+  isPrimary: true,
+  pointerId: 1,
+  pointerType: 'touch',
+  clientX: 100,
+  clientY: 80,
+};
+
+export const PEN_POINTER = { ...TOUCH_POINTER, pointerType: 'pen' };
 
 export const stubAnimationFrame = () => {
   const frames = new Map<number, FrameRequestCallback>();
@@ -93,6 +106,26 @@ export const stubMediaQueries = () => {
   };
 };
 
+export const stubVisualViewport = () => {
+  const viewport = Object.assign(new EventTarget(), {
+    width: window.innerWidth,
+    height: window.innerHeight,
+    scale: 1,
+    offsetTop: 0,
+  });
+
+  vi.stubGlobal('visualViewport', viewport);
+
+  const changeOn =
+    (type: 'resize' | 'scroll') =>
+    (layout: Partial<Pick<VisualViewport, 'width' | 'height' | 'scale' | 'offsetTop'>> = {}) => {
+      Object.assign(viewport, layout);
+      viewport.dispatchEvent(new Event(type));
+    };
+
+  return { resize: changeOn('resize'), scroll: changeOn('scroll') };
+};
+
 export const stubFontsReady = () => {
   let load = () => {};
   const ready = new Promise<void>((resolve) => {
@@ -110,10 +143,7 @@ export const stubFontsReady = () => {
 export const stubScrollIntoView = () => {
   const scrollIntoView = vi.fn();
 
-  Object.defineProperty(Element.prototype, 'scrollIntoView', { configurable: true, value: scrollIntoView });
-  onTestFinished(() => {
-    Reflect.deleteProperty(Element.prototype, 'scrollIntoView');
-  });
+  stubProperty(Element.prototype, 'scrollIntoView', scrollIntoView);
 
   return scrollIntoView;
 };

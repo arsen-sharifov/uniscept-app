@@ -16,7 +16,6 @@ export const EXPORT_FILENAME_MAX_LENGTH = 120;
 export const EXPORT_FONT_TIMEOUT_MS = 15_000;
 export const EXPORT_URL_LIFETIME_MS = 60_000;
 
-export const CANVAS_NODE_SELECTOR = '.react-flow__node';
 export const EXPORT_NODE_SELECTOR = '[data-export-node]';
 export const EXPORT_STAGE_SELECTOR = '[data-canvas-export-stage]';
 export const EXPORT_TEXT_ROOT_SELECTOR = `${EXPORT_NODE_SELECTOR}, ${EXPORT_STAGE_SELECTOR}`;

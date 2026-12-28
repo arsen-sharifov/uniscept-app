@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { useEscapeKey } from '@hooks';
 
 const onEscape = vi.fn();
+const stopEscape = vi.fn((event: KeyboardEvent) => event.stopPropagation());
 
 describe('useEscapeKey', () => {
   describe('GIVEN an enabled escape listener', () => {
@@ -16,8 +17,8 @@ describe('useEscapeKey', () => {
         window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
       });
 
-      test('THEN the callback fires', () => {
-        expect(onEscape).toHaveBeenCalledTimes(1);
+      test('THEN the callback fires with the event', () => {
+        expect(onEscape).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ key: 'Escape' }));
       });
     });
 
@@ -43,6 +44,24 @@ describe('useEscapeKey', () => {
       });
 
       test('THEN the callback stays silent', () => {
+        expect(onEscape).not.toHaveBeenCalled();
+      });
+    });
+  });
+
+  describe('GIVEN a listener that hears Escape before the others', () => {
+    beforeEach(() => {
+      renderHook(() => useEscapeKey(onEscape));
+      renderHook(() => useEscapeKey(stopEscape, true, true));
+    });
+
+    describe('WHEN it keeps Escape to itself', () => {
+      beforeEach(() => {
+        document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      });
+
+      test('THEN the listener added earlier stays silent', () => {
+        expect(stopEscape).toHaveBeenCalledOnce();
         expect(onEscape).not.toHaveBeenCalled();
       });
     });

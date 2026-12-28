@@ -9,8 +9,9 @@ import type { MouseEvent } from 'react';
 import type { TReferenceNode } from '@interfaces';
 
 import { useTranslations } from '@/i18n';
+import { buildReferenceTargetUrl } from '@/lib/canvas/actions';
+import { leaveActiveField } from '@/lib/utils';
 
-import { buildReferenceTargetUrl } from '../utils';
 import { AuthorStamp } from './AuthorStamp';
 import { NodeBand } from './NodeBand';
 import { NodeHandles } from './NodeHandles';
@@ -25,6 +26,7 @@ export const ReferenceNode = ({ data, selected }: NodeProps<TReferenceNode>) => 
 
   const openTarget = (event: MouseEvent) => {
     event.stopPropagation();
+    leaveActiveField();
     if (targetUrl) router.push(targetUrl);
   };
 
@@ -36,7 +38,7 @@ export const ReferenceNode = ({ data, selected }: NodeProps<TReferenceNode>) => 
         selected && 'shadow-[var(--shadow-card-hover)] ring-[1.5px] ring-[color:var(--selection)]',
       )}
     >
-      <NodeHandles type="source" revealClassName="group-hover/ref:!opacity-100" />
+      <NodeHandles type="source" isSelected={selected} revealClassName="group-hover/ref:!opacity-100" />
 
       <div className="flex flex-col gap-1.5 px-4 py-3">
         <NodeBand
@@ -51,7 +53,7 @@ export const ReferenceNode = ({ data, selected }: NodeProps<TReferenceNode>) => 
                 aria-label={t('platform.canvas.reference.openLabel', {
                   name: sourceNodeLabel || t.platform.canvas.node.placeholder,
                 })}
-                className="nodrag flex h-4 w-4 items-center justify-center rounded-md transition-transform duration-150 group-hover/ref:translate-x-px group-hover/ref:-translate-y-px focus-visible:ring-2 focus-visible:ring-[color:var(--ring-focus)] focus-visible:outline-none motion-reduce:transition-none motion-reduce:group-hover/ref:translate-x-0 motion-reduce:group-hover/ref:translate-y-0"
+                className="touch-target nodrag flex h-4 w-4 items-center justify-center rounded-md transition-transform duration-150 group-hover/ref:translate-x-px group-hover/ref:-translate-y-px focus-visible:ring-2 focus-visible:ring-[color:var(--ring-focus)] focus-visible:outline-none motion-reduce:transition-none motion-reduce:group-hover/ref:translate-x-0 motion-reduce:group-hover/ref:translate-y-0"
               >
                 <ArrowUpRight className="h-3 w-3" strokeWidth={2.25} />
               </button>

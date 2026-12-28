@@ -18,6 +18,7 @@ import {
   type ICommentEditDraft,
   type ICommentReplyDraft,
   type ICanvasNodeData,
+  type ICanvasPanels,
   type ICanvasSnapshot,
   type IEdgeKindLabel,
   type INodeReference,
@@ -25,6 +26,7 @@ import {
   type IRichTextDocument,
   type ISaveState,
   type TCanvasAuthors,
+  type TCanvasContextMenu,
   type TCanvasEdge,
   type TCanvasNode,
   type TCanvasOperation,
@@ -181,6 +183,8 @@ export const nodeProps = <TNode extends Node>(node: TNode, selected = false): No
     width: 240,
     height: 96,
   }) as unknown as NodeProps<TNode>;
+
+export const selected = <T extends object>(element: T): T & { selected: true } => ({ ...element, selected: true });
 
 export const canvasEdge = (id: string, source: string, target: string): Edge => ({
   id,
@@ -401,3 +405,18 @@ export const foreignQuestionNode = (id: string): TCanvasNode => {
 
   return { ...node, data: { ...node.data, createdBy: 'user-2' } };
 };
+
+export const CONNECTION_QUESTION = questionNode('question');
+
+export const CONNECTION_SOURCE = canvasNode('source');
+
+export const CONNECTION_TARGET = { ...canvasNode('target'), position: { x: 0, y: 400 } };
+
+export const CLOSED_CANVAS_PANELS: ICanvasPanels = {
+  editingNodeId: null,
+  openCommentsNodeId: null,
+  referenceSearchPosition: null,
+  contextMenu: null,
+};
+
+export const OPEN_NODE_MENU: TCanvasContextMenu = { type: 'node', x: 40, y: 60, nodeId: 'n1' };

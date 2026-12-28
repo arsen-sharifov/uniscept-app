@@ -1,9 +1,13 @@
 'use client';
 
-import type { IAnchorRect, IResolvedAnchor, ITourGeometry, TTourAnchor } from '@interfaces';
+import type { IAnchorRect, IResolvedAnchor, ITourGeometry, TTourAnchor, TTourArea } from '@interfaces';
 import {
   ANCHOR_SEPARATOR,
   APP_OVERLAY_SELECTOR,
+  CANVAS_ANCHOR_PATTERN,
+  CANVAS_CONTENT_PATTERN,
+  CANVAS_MENU_SELECTOR,
+  SIDEBAR_ANCHOR_PATTERN,
   TOUR_ANCHORS,
   TOUR_ANCHOR_SELECTORS,
   TOUR_PANEL_ATTRIBUTE,
@@ -33,6 +37,9 @@ const isAppOverlay = (overlay: Element): boolean => overlay.querySelector(`[${TO
 
 const readAppOverlays = (test: (element: Element) => boolean): Element[] =>
   [...document.querySelectorAll(APP_OVERLAY_SELECTOR)].filter(test).filter(isAppOverlay);
+
+const isCanvasMenu = (overlay: Element, openAnchors: readonly TTourAnchor[]): boolean =>
+  openAnchors.includes('canvas') && overlay.matches(CANVAS_MENU_SELECTOR);
 
 const overlayAround = (hit: Element, target: Element): Element | null => {
   const holding = hit.closest(APP_OVERLAY_SELECTOR);
@@ -78,11 +85,25 @@ export const findAnchorElement = (anchor: TTourAnchor): HTMLElement | null => {
   return element && isRendered(element) && toRect(element) !== null ? element : null;
 };
 
+export const findAnchorOpener = (anchor: TTourAnchor): HTMLElement | null => {
+  const opener = document.querySelector<HTMLElement>(`[data-tour-opens~="${anchor}"]`);
+
+  return opener && isRendered(opener) ? opener : null;
+};
+
 const toResolved = (anchor: TTourAnchor): IResolvedAnchor | null => {
   const element = findAnchorElement(anchor);
 
   return element ? { anchor, element } : null;
 };
+
+export const readFocusedFieldRect = (): IAnchorRect | null => {
+  const focused = document.activeElement;
+
+  return isTypingTarget(focused) ? toRect(focused) : null;
+};
+
+export const isCanvasContent = (anchor: TTourAnchor): boolean => CANVAS_CONTENT_PATTERN.test(anchor);
 
 export const readVisibleAnchors = (): ReadonlySet<TTourAnchor> => {
   const visible = new Set<TTourAnchor>();
@@ -92,6 +113,17 @@ export const readVisibleAnchors = (): ReadonlySet<TTourAnchor> => {
   });
 
   return visible;
+};
+
+export const readTourArea = (
+  anchors: readonly TTourAnchor[],
+  openAnchors: readonly TTourAnchor[],
+): TTourArea | null => {
+  const [anchor = openAnchors[0]] = anchors;
+  if (!anchor) return null;
+  if (SIDEBAR_ANCHOR_PATTERN.test(anchor)) return 'sidebar';
+
+  return CANVAS_ANCHOR_PATTERN.test(anchor) ? 'canvas' : null;
 };
 
 export const readTourGeometry = (
@@ -104,16 +136,15 @@ export const readTourGeometry = (
   const rect = target ? toRect(target) : null;
   const expected = openAnchors.map(findAnchorElement).filter((element) => element !== null);
   const blocker = target && rect ? findBlocker(target, rect, expected) : null;
-  const blocked = blocker ? toRect(blocker) : null;
+  const blocked = blocker && !isCanvasMenu(blocker, openAnchors) ? toRect(blocker) : null;
 
   if (blocked) return { rect, anchor, blocked, lit: [blocked], open: [blocked] };
 
-  const focused = document.activeElement;
   const open = [
     rect,
     ...expected.map(toRect),
     ...readAppOverlays(isVisible).map(toRect),
-    focused && isTypingTarget(focused) ? toRect(focused) : null,
+    readFocusedFieldRect(),
   ].filter((candidate) => candidate !== null);
 
   return { rect, anchor, blocked: null, lit: rect ? [rect] : [], open };

@@ -29,6 +29,7 @@ export * from './MenuItem';
 export * from './NodeBand';
 export * from './NodeHandles';
 export * from './NodeLabelEditor';
+export * from './NodeText';
 export * from './QuestionNode';
 export * from './ReferenceNode';
 export * from './ReferenceSearchPanel';

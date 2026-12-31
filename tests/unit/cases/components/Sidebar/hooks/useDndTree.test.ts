@@ -17,6 +17,7 @@ import {
   BULK_TREE,
   DEEP_LAST_TREE,
   DEEP_TREE,
+  DETACHED_TREE,
   FLAT_TREE,
   FOLDER_THREADS_TREE,
   SIDE_SELECTED,
@@ -280,6 +281,83 @@ describe('useDndTree', () => {
 
       test('THEN the whole selection moves in one bulk call', () => {
         expect(onBulkMove).toHaveBeenCalledExactlyOnceWith(new Set(['t3', 'fD']), null, 0);
+      });
+    });
+  });
+
+  describe('GIVEN a tree that starts with a thread and a folder of hidden folders', () => {
+    beforeEach(() => {
+      dnd = renderHook(() => useDndTree({ items: DETACHED_TREE, onMoveItem, onBulkMove })).result;
+      document.body.append(rowsElement(['tX', 'fX', 't1', 'f1', 't2', 't3']));
+    });
+
+    describe('WHEN a nested thread is dropped above them', () => {
+      beforeEach(() => {
+        act(() => dnd.current.handleDragStart(dragStartEvent('t2')));
+        act(() => dnd.current.handleDragMove(dragMoveEvent('tX', rowY(0, 0.2))));
+        act(() => dnd.current.handleDragEnd(dragEndEvent('t2', 'tX')));
+      });
+
+      test('THEN it stays in its folder', () => {
+        expect(onMoveItem).not.toHaveBeenCalled();
+      });
+    });
+
+    describe('WHEN a nested thread is dropped right below them', () => {
+      beforeEach(() => {
+        act(() => dnd.current.handleDragStart(dragStartEvent('t2')));
+        act(() => dnd.current.handleDragMove(dragMoveEvent('f1', rowY(3, 0.1))));
+        act(() => dnd.current.handleDragEnd(dragEndEvent('t2', 'f1')));
+      });
+
+      test('THEN it becomes the first of the other root rows', () => {
+        expect(onMoveItem).toHaveBeenCalledExactlyOnceWith('t2', null, 2);
+      });
+    });
+
+    describe('WHEN a thread leaves the folder of a hidden parent for the space below the last row', () => {
+      beforeEach(() => {
+        act(() => dnd.current.handleDragStart(dragStartEvent('t1')));
+        act(() => dnd.current.handleDragMove(dragMoveEvent('t3', 200)));
+        act(() => dnd.current.handleDragEnd(dragEndEvent('t1', 't3')));
+      });
+
+      test('THEN it moves to the end of the root', () => {
+        expect(onMoveItem).toHaveBeenCalledExactlyOnceWith('t1', null, 4);
+      });
+    });
+
+    describe('WHEN the thread of the hidden folder is dropped into a folder', () => {
+      beforeEach(() => {
+        act(() => dnd.current.handleDragStart(dragStartEvent('tX')));
+        act(() => dnd.current.handleDragMove(dragMoveEvent('t2', rowY(4, 0.8))));
+        act(() => dnd.current.handleDragEnd(dragEndEvent('tX', 't2')));
+      });
+
+      test('THEN it stays where it is', () => {
+        expect(onMoveItem).not.toHaveBeenCalled();
+      });
+    });
+  });
+
+  describe('GIVEN a root thread dragged together with a selected thread of a hidden folder', () => {
+    beforeEach(() => {
+      dnd = renderHook(() =>
+        useDndTree({ items: DETACHED_TREE, onMoveItem, onBulkMove, selectedIds: new Set(['tX', 't3']) }),
+      ).result;
+      document.body.append(rowsElement(['tX', 'fX', 't1', 'f1', 't2', 't3']));
+      act(() => dnd.current.handleDragStart(dragStartEvent('t3')));
+    });
+
+    describe('WHEN the pair is dropped into a folder', () => {
+      beforeEach(() => {
+        act(() => dnd.current.handleDragMove(dragMoveEvent('t2', rowY(4, 0.8))));
+        act(() => dnd.current.handleDragEnd(dragEndEvent('t3', 't2')));
+      });
+
+      test('THEN neither of them moves', () => {
+        expect(dnd.current.projected).toBeNull();
+        expect(onBulkMove).not.toHaveBeenCalled();
       });
     });
   });

@@ -38,6 +38,7 @@ export interface IThreadItem {
   id: string;
   name: string;
   resolved?: boolean;
+  isDetached?: boolean;
 }
 
 export interface IFolderItem {
@@ -45,6 +46,7 @@ export interface IFolderItem {
   id: string;
   name: string;
   items: TNavItem[];
+  isDetached?: boolean;
 }
 
 export type TNavItem = IThreadItem | IFolderItem;
@@ -63,10 +65,12 @@ export interface IFlattenedItem {
   type: TNavItemType;
   parentId: string | null;
   depth: number;
+  level: number;
   index: number;
   collapsed: boolean;
   childCount: number;
   resolved?: boolean;
+  isDetached?: boolean;
 }
 
 export interface IProjection {

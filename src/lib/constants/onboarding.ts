@@ -68,8 +68,10 @@ export const TOUR_ANCHORS: readonly TTourAnchor[] = [
   'settingsPlan',
   'workspaceSettingsGeneralNav',
   'workspaceSettingsRolesNav',
+  'workspaceSettingsVisibilityNav',
   'workspaceSettingsGeneral',
   'workspaceSettingsRoles',
+  'workspaceSettingsVisibility',
   'sidebarSearch',
 ];
 

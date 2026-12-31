@@ -12,18 +12,22 @@ export const useFocusTrap = (containerRef: RefObject<HTMLElement | null>, active
 
     const handleKeyDown = (event: KeyboardEvent) => {
       const container = containerRef.current;
-      if (event.key !== 'Tab' || !container || activeTraps.at(-1) !== handleKeyDown) return;
+      const current = document.activeElement;
+      if (event.key !== 'Tab' || !container || !current || activeTraps.at(-1) !== handleKeyDown) return;
 
-      const groups = [container, document.querySelector<HTMLElement>(TOUR_CARD_SELECTOR)]
-        .map((group) => Array.from(group?.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR) ?? []))
-        .filter((focusable) => focusable.length > 0);
-      const current = event.shiftKey && document.activeElement === container ? groups[0]?.[0] : document.activeElement;
-      const groupIndex = groups.findIndex((focusable) => focusable.at(event.shiftKey ? 0 : -1) === current);
-      if (groupIndex === -1) return;
+      const groups = [container, ...document.querySelectorAll<HTMLElement>(TOUR_CARD_SELECTOR)]
+        .map((root) => ({ root, focusable: [...root.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)] }))
+        .filter(({ focusable }) => focusable.length > 0);
+      const groupIndex = groups.findIndex(({ root }) => root.contains(current));
+      const direction = event.shiftKey ? Node.DOCUMENT_POSITION_PRECEDING : Node.DOCUMENT_POSITION_FOLLOWING;
+      const hasNext = groups[groupIndex]?.focusable.some(
+        (element) => current.compareDocumentPosition(element) & direction,
+      );
+      if (groupIndex === -1 || hasNext) return;
 
       event.preventDefault();
       const nextGroup = groups.at((groupIndex + (event.shiftKey ? -1 : 1)) % groups.length);
-      nextGroup?.at(event.shiftKey ? -1 : 0)?.focus();
+      nextGroup?.focusable.at(event.shiftKey ? -1 : 0)?.focus();
     };
 
     activeTraps.push(handleKeyDown);

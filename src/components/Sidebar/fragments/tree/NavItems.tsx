@@ -31,6 +31,7 @@ interface INavItemsProps {
   onRequestMove?: (id: string) => void;
   onRequestDelete?: (id: string, name: string, type: TNavItemType) => void;
   onCreateThread?: (folderId?: string) => void;
+  onCreateFolder?: (parentFolderId?: string) => void;
   onRenameItem?: (id: string, name: string) => void;
   onMoveItem?: (id: string, parentId: string | null, position: number) => void;
   onBulkMove?: (ids: Set<string>, parentId: string | null, position: number) => void;
@@ -48,6 +49,7 @@ export const NavItems = ({
   onRequestMove,
   onRequestDelete,
   onCreateThread,
+  onCreateFolder,
   onRenameItem,
   onMoveItem,
   onBulkMove,
@@ -137,6 +139,7 @@ export const NavItems = ({
               onRequestMove={onRequestMove}
               onRequestDelete={onRequestDelete}
               onCreateThread={onCreateThread}
+              onCreateFolder={onCreateFolder}
               onToggleCollapse={toggleCollapse}
               dropIndicator={projectionFor(item.id)?.zone ?? null}
               dropDepth={projectionFor(item.id)?.depth ?? null}

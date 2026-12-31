@@ -10,11 +10,13 @@ export const flattenTree = (
   collapsedIds: Set<string>,
   parentId: string | null = null,
   depth = 0,
+  parentLevel = -1,
 ): IFlattenedItem[] =>
   items.flatMap((item, index) => {
     const isFolder = item.type === 'folder';
+    const level = parentLevel + (isFolder && item.isDetached ? 2 : 1);
     const collapsed = isFolder && collapsedIds.has(item.id);
-    const children = isFolder && !collapsed ? flattenTree(item.items, collapsedIds, item.id, depth + 1) : [];
+    const children = isFolder && !collapsed ? flattenTree(item.items, collapsedIds, item.id, depth + 1, level) : [];
     const childCount = collapsed ? countDescendants(item.items) : children.length;
 
     const flatItem: IFlattenedItem = {
@@ -23,10 +25,12 @@ export const flattenTree = (
       type: item.type,
       parentId,
       depth,
+      level,
       index,
       collapsed,
       childCount,
       resolved: item.type === 'thread' ? item.resolved : undefined,
+      isDetached: item.isDetached,
     };
 
     return [flatItem, ...children];
@@ -57,15 +61,14 @@ export const getProjection = (
   const maxDepth = MAX_DEPTH - subtreeDepth;
 
   if (zone === 'inside' && overItem.type === 'folder' && overItem.id !== activeId) {
-    const depth = overItem.depth + 1;
-    if (depth <= maxDepth) {
+    if (overItem.level + 1 <= maxDepth) {
       if (activeItem.type !== 'folder' || !isDescendantOrSelf(flatItems, overItem.id, activeId)) {
-        return { depth, parentId: overItem.id, zone: 'inside' };
+        return { depth: overItem.depth + 1, parentId: overItem.id, zone: 'inside' };
       }
     }
   }
 
-  if (overItem.depth > maxDepth) return null;
+  if (overItem.level > maxDepth) return null;
 
   const parentId = overItem.parentId;
   if (activeItem.type === 'folder' && parentId && isDescendantOrSelf(flatItems, parentId, activeId)) return null;

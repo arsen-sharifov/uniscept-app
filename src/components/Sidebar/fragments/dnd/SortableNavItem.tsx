@@ -28,6 +28,7 @@ interface ISortableNavItemProps {
   onRequestMove?: (id: string) => void;
   onRequestDelete?: (id: string, name: string, type: TNavItemType) => void;
   onCreateThread?: (folderId?: string) => void;
+  onCreateFolder?: (parentFolderId?: string) => void;
   onToggleCollapse: (id: string) => void;
   dropIndicator: TDropZone | null;
   dropDepth: number | null;
@@ -45,6 +46,7 @@ export const SortableNavItem = ({
   onRequestMove,
   onRequestDelete,
   onCreateThread,
+  onCreateFolder,
   onToggleCollapse,
   dropIndicator,
   dropDepth,
@@ -53,13 +55,14 @@ export const SortableNavItem = ({
   const t = useTranslations();
   const canManageStructure = usePermissionsStore((state) => state.canManageStructure);
   const isEditing = edit.editingId === item.id;
+  const showsTools = !isEditing && canManageStructure;
+  const isMovable = showsTools && !item.isDetached;
   const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({
     id: item.id,
-    disabled: isEditing || !canManageStructure,
+    disabled: !isMovable,
   });
 
   const isActive = item.id === activeItemId;
-  const showsTools = !isEditing && canManageStructure;
 
   const handleClick = (event: MouseEvent) => {
     const selects = event.ctrlKey || event.metaKey || event.shiftKey;
@@ -99,11 +102,12 @@ export const SortableNavItem = ({
           isEditing={isEditing}
           isDropTarget={dropIndicator === 'inside'}
           showsTools={showsTools}
+          isMovable={isMovable}
           edit={edit}
           onClick={handleClick}
         />
 
-        {showsTools && (
+        {isMovable && (
           <GripActivator
             setActivatorRef={setActivatorNodeRef}
             attributes={attributes}
@@ -121,9 +125,10 @@ export const SortableNavItem = ({
             isActive={isActive}
             isSelected={isSelected}
             startEditing={edit.startEditing}
-            onRequestMove={onRequestMove}
+            onRequestMove={item.isDetached ? undefined : onRequestMove}
             onRequestDelete={onRequestDelete}
             onCreateThread={onCreateThread}
+            onCreateFolder={onCreateFolder}
           />
         )}
       </div>

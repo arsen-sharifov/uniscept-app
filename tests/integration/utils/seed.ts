@@ -17,6 +17,7 @@ import type {
   IIntegrationEdgeRow,
   IIntegrationFolderRow,
   IIntegrationInvitationRow,
+  IIntegrationListItem,
   IIntegrationNodeAuthorshipRow,
   IIntegrationNodeCommentRow,
   IIntegrationNodeRow,
@@ -27,10 +28,13 @@ import type {
   IIntegrationRoleFlags,
   IIntegrationThread,
   IIntegrationThreadRow,
+  IIntegrationVisibility,
+  IIntegrationVisibilityRow,
   IIntegrationWorkspace,
   IIntegrationWorkspaceRow,
   TIntegrationKeptTable,
   TIntegrationRoleKey,
+  TIntegrationWorkspaceVisibility,
 } from '../interfaces';
 import { createUserClient, getAdminClient } from './clients';
 
@@ -359,7 +363,7 @@ export const seedFolder = async (workspaceId: string, parentFolderId: string | n
 export const readFolder = async (folderId: string): Promise<IIntegrationFolderRow | null> => {
   const { data, error } = await getAdminClient()
     .from('folders')
-    .select('workspace_id, parent_folder_id, position')
+    .select('workspace_id, parent_folder_id, name, position')
     .eq('id', folderId)
     .maybeSingle<IIntegrationFolderRow>();
 
@@ -380,10 +384,14 @@ export const readThread = async (threadId: string): Promise<IIntegrationThreadRo
   return data;
 };
 
-export const seedThread = async (workspaceId: string, createdBy: string): Promise<IIntegrationThread> => {
+export const seedThread = async (
+  workspaceId: string,
+  createdBy: string,
+  folderId: string | null = null,
+): Promise<IIntegrationThread> => {
   const { data, error } = await getAdminClient()
     .from('threads')
-    .insert({ workspace_id: workspaceId, name: uniqueLabel('thread') })
+    .insert({ workspace_id: workspaceId, folder_id: folderId, name: uniqueLabel('thread') })
     .select('id')
     .single<{ id: string }>();
 
@@ -394,6 +402,57 @@ export const seedThread = async (workspaceId: string, createdBy: string): Promis
   const questionNodeId = await seedNode(data.id, createdBy, { type: 'question-node' });
 
   return { id: data.id, questionNodeId };
+};
+
+export const seedItemList = async (
+  workspaceId: string,
+  items: IIntegrationListItem[],
+  folderId: string | null = null,
+): Promise<Record<string, string>> => {
+  const responses = await Promise.all(
+    items.map(({ type, name, position }) =>
+      getAdminClient()
+        .from(`${type}s`)
+        .insert({
+          workspace_id: workspaceId,
+          [type === 'folder' ? 'parent_folder_id' : 'folder_id']: folderId,
+          name,
+          position,
+        })
+        .select('id, name')
+        .single<{ id: string; name: string }>(),
+    ),
+  );
+  const failure = responses.find((response) => response.error);
+
+  if (failure?.error) throw new Error(`Could not seed the items of ${workspaceId}: ${failure.error.message}`);
+
+  return Object.fromEntries(responses.flatMap(({ data }) => (data ? [[data.name, data.id]] : [])));
+};
+
+export const readItemNames = async (workspaceId: string, folderId: string | null = null): Promise<string[]> => {
+  const responses = await Promise.all(
+    [
+      { table: 'folders', parentColumn: 'parent_folder_id' },
+      { table: 'threads', parentColumn: 'folder_id' },
+    ].map(({ table, parentColumn }) => {
+      const rows = getAdminClient().from(table).select('name, position').eq('workspace_id', workspaceId);
+
+      return (folderId ? rows.eq(parentColumn, folderId) : rows.is(parentColumn, null)).returns<
+        Omit<IIntegrationListItem, 'type'>[]
+      >();
+    }),
+  );
+  const failure = responses.find((response) => response.error);
+
+  if (failure?.error) throw new Error(`Could not read the items of ${workspaceId}: ${failure.error.message}`);
+
+  const items = responses.flatMap((response) => response.data ?? []);
+  const positions = new Set(items.map((item) => item.position));
+
+  if (positions.size !== items.length) throw new Error(`Items of ${workspaceId} share a position`);
+
+  return items.sort((first, second) => first.position - second.position).map((item) => item.name);
 };
 
 export const seedNode = async (
@@ -530,6 +589,89 @@ export const readWorkspace = async (workspaceId: string): Promise<IIntegrationWo
   if (error) throw new Error(`Could not read the workspace ${workspaceId}: ${error.message}`);
 
   return data;
+};
+
+export const setWorkspaceVisibility = async (
+  workspaceId: string,
+  visibility: TIntegrationWorkspaceVisibility,
+): Promise<void> => {
+  const { error } = await getAdminClient().from('workspaces').update({ visibility }).eq('id', workspaceId);
+
+  if (error) throw new Error(`Could not make the workspace ${workspaceId} ${visibility}: ${error.message}`);
+};
+
+export const readWorkspaceVisibility = async (workspaceId: string): Promise<string> => {
+  const { data, error } = await getAdminClient()
+    .from('workspaces')
+    .select('visibility')
+    .eq('id', workspaceId)
+    .single<{ visibility: string }>();
+
+  if (error || !data) {
+    throw new Error(`Could not read the visibility of ${workspaceId}: ${error?.message ?? 'no row returned'}`);
+  }
+
+  return data.visibility;
+};
+
+export const seedVisibility = async (
+  workspaceId: string,
+  { mode, roleId, userId, folderIds = [], threadIds = [] }: IIntegrationVisibility,
+): Promise<void> => {
+  const { data, error } = await getAdminClient()
+    .from('visibility_rules')
+    .insert({ workspace_id: workspaceId, role_id: roleId ?? null, user_id: userId ?? null, mode })
+    .select('id')
+    .single<{ id: string }>();
+
+  if (error || !data) {
+    throw new Error(`Could not seed a visibility rule on ${workspaceId}: ${error?.message ?? 'no row returned'}`);
+  }
+
+  const { error: itemsError } = await getAdminClient()
+    .from('visibility_rule_items')
+    .insert([
+      ...folderIds.map((folderId) => ({ rule_id: data.id, folder_id: folderId, thread_id: null })),
+      ...threadIds.map((threadId) => ({ rule_id: data.id, folder_id: null, thread_id: threadId })),
+    ]);
+
+  if (itemsError) throw new Error(`Could not seed the items of a visibility rule: ${itemsError.message}`);
+};
+
+export const clearVisibility = async (workspaceId: string): Promise<void> => {
+  const { error } = await getAdminClient().from('visibility_rules').delete().eq('workspace_id', workspaceId);
+
+  if (error) throw new Error(`Could not clear the visibility rules of ${workspaceId}: ${error.message}`);
+};
+
+export const readVisibilityRule = async (
+  subject: Pick<IIntegrationVisibility, 'roleId' | 'userId'>,
+): Promise<IIntegrationVisibilityRow | null> => {
+  const { data, error } = await getAdminClient()
+    .from('visibility_rules')
+    .select('mode, visibility_rule_items(item_id)')
+    .match(subject.roleId ? { role_id: subject.roleId } : { user_id: subject.userId })
+    .maybeSingle<{ mode: string; visibility_rule_items: { item_id: string }[] }>();
+
+  if (error) throw new Error(`Could not read a visibility rule: ${error.message}`);
+
+  return data && { mode: data.mode, itemIds: data.visibility_rule_items.map((item) => item.item_id).sort() };
+};
+
+export const readVisibleItemIds = async (client: SupabaseClient, workspaceId: string): Promise<string[]> => {
+  const responses = await Promise.all(
+    ['folders', 'threads'].map((table) =>
+      client.from(table).select('id').eq('workspace_id', workspaceId).returns<{ id: string }[]>(),
+    ),
+  );
+  const failure = responses.find((response) => response.error);
+
+  if (failure?.error) throw new Error(`Could not read the tree of ${workspaceId}: ${failure.error.message}`);
+
+  return responses
+    .flatMap((response) => response.data ?? [])
+    .map((row) => row.id)
+    .sort();
 };
 
 export const readOnboarding = async (userId: string): Promise<IIntegrationOnboardingRow | null> => {

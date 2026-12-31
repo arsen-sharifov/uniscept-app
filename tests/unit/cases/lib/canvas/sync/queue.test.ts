@@ -190,7 +190,7 @@ describe('queue', () => {
           type: ECanvasNodeType.Reference,
           x: 0,
           y: 0,
-          label: 'Ref',
+          label: '',
           sourceNodeId: 'origin',
         });
       });

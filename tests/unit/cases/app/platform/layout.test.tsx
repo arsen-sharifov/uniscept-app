@@ -28,6 +28,7 @@ import { EDIT_ACCESS, FULL_ACCESS, MEMBER_ROLE, OWNER_ROLE, workspaceMember } fr
 import { threadInput, workspaceItem } from '@mocks/sidebar';
 import { primeSupabase } from '@mocks/supabase';
 import { USER_WITH_METADATA_RESPONSE } from '@mocks/userApi';
+import { WORKSPACE } from '@mocks/workspace';
 import WorkspaceLayout from '@/app/platform/layout';
 import { useOnboardingStore } from '@/lib/onboarding';
 import { useCanvasStore, usePermissionsStore } from '@/lib/stores';
@@ -75,12 +76,7 @@ beforeEach(() => {
   vi.mocked(getMyWorkspaces).mockResolvedValue([workspaceItem('ws-1')]);
   vi.mocked(getFolders).mockResolvedValue([]);
   vi.mocked(getThreads).mockResolvedValue([]);
-  vi.mocked(getWorkspace).mockResolvedValue({
-    id: 'ws-1',
-    name: 'Workspace ws-1',
-    ownerId: 'user-1',
-    createdAt: '2026-03-15T12:00:00Z',
-  });
+  vi.mocked(getWorkspace).mockResolvedValue({ ...WORKSPACE, name: 'Workspace ws-1' });
   vi.mocked(getWorkspaceRoles).mockResolvedValue([OWNER_ROLE]);
   vi.mocked(getWorkspaceMembers).mockResolvedValue([
     workspaceMember('user-1', 'role-owner', { roleKey: 'owner', isOwner: true }),

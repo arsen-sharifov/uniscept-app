@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 
 import { TRANSLATIONS } from '@mocks/i18n';
-import { MOVE_TARGET_NAMES, NESTED_FOLDER_TREE } from '@mocks/sidebar';
+import { DETACHED_FOLDER_TREE, MOVE_TARGET_NAMES, NESTED_FOLDER_TREE } from '@mocks/sidebar';
 import { MoveDialog } from '@/components/Sidebar/fragments/actions';
 
 vi.mock('@/i18n', () => import('@mocks/i18n'));
@@ -10,16 +10,8 @@ vi.mock('@/i18n', () => import('@mocks/i18n'));
 const onMove = vi.fn();
 const onCancel = vi.fn();
 
-const renderDialog = (selectedIds: string[]) =>
-  render(
-    <MoveDialog
-      open
-      items={NESTED_FOLDER_TREE}
-      selectedIds={new Set(selectedIds)}
-      onMove={onMove}
-      onCancel={onCancel}
-    />,
-  );
+const renderDialog = (selectedIds: string[], items = NESTED_FOLDER_TREE) =>
+  render(<MoveDialog open items={items} selectedIds={new Set(selectedIds)} onMove={onMove} onCancel={onCancel} />);
 
 const offeredTargets = () => MOVE_TARGET_NAMES.filter((name) => screen.queryByRole('button', { name }) !== null);
 
@@ -99,6 +91,29 @@ describe('MoveDialog', () => {
 
       test('THEN the move targets the root level', () => {
         expect(onMove).toHaveBeenCalledExactlyOnceWith(null);
+      });
+    });
+  });
+
+  describe('GIVEN a tree with a folder whose parent is hidden', () => {
+    describe('WHEN the targets for another folder are listed', () => {
+      beforeEach(() => {
+        renderDialog(['fY'], DETACHED_FOLDER_TREE);
+      });
+
+      test('THEN that folder is left out, because it is nested already', () => {
+        expect(screen.queryByRole('button', { name: 'Folder fX' })).not.toBeInTheDocument();
+        expect(screen.getByRole('button', { name: TRANSLATIONS.platform.sidebar.rootLevel })).toBeInTheDocument();
+      });
+    });
+
+    describe('WHEN the targets for a thread are listed', () => {
+      beforeEach(() => {
+        renderDialog(['tX'], DETACHED_FOLDER_TREE);
+      });
+
+      test('THEN that folder is offered', () => {
+        expect(screen.getByRole('button', { name: 'Folder fX' })).toBeInTheDocument();
       });
     });
   });

@@ -37,9 +37,9 @@ export const rowToNode = (
 
   if (row.type === ECanvasNodeType.Reference) {
     const data: IReferenceNodeData = {
-      label: row.label,
       sourceNodeId: row.source_node_id ?? '',
-      sourceNodeLabel: referenceTarget?.nodeLabel ?? row.label,
+      sourceNodeLabel: referenceTarget?.nodeLabel ?? '',
+      sourceNodeRichLabel: referenceTarget?.nodeRichLabel,
       sourceThreadId: referenceTarget?.threadId ?? '',
       sourceThreadName: referenceTarget?.threadName ?? '',
       sourceWorkspaceId: referenceTarget?.workspaceId ?? '',

@@ -329,7 +329,7 @@ const runOperation = async (operation: Exclude<TCanvasOperation, { type: 'update
         type: ECanvasNodeType.Reference,
         x: operation.x,
         y: operation.y,
-        label: operation.data.label,
+        label: '',
         sourceNodeId: operation.data.sourceNodeId,
       });
 

@@ -17,6 +17,7 @@ import {
   setMemberRole,
   transferWorkspaceOwnership,
   updateWorkspaceRole,
+  updateWorkspaceVisibility,
 } from '@api/client';
 import { TRANSLATIONS } from '@mocks/i18n';
 import {
@@ -240,6 +241,7 @@ describe('useWorkspaceSettings', () => {
       vi.mocked(createWorkspaceRole).mockResolvedValue('role-new');
       vi.mocked(updateWorkspaceRole).mockResolvedValue(undefined);
       vi.mocked(deleteWorkspaceRole).mockResolvedValue(undefined);
+      vi.mocked(updateWorkspaceVisibility).mockResolvedValue(undefined);
       usePermissionsStore.getState().setAccess('ws-1', 'user-1', FULL_ACCESS);
 
       settings = renderHook(() => useWorkspaceSettings('ws-1', onWorkspacesChanged)).result;
@@ -434,6 +436,22 @@ describe('useWorkspaceSettings', () => {
       });
     });
 
+    describe('WHEN they rename a role that somebody else holds', () => {
+      beforeEach(async () => {
+        vi.mocked(getWorkspaceMembers).mockResolvedValue([
+          workspaceMember('user-2', 'role-custom', { roleName: 'Reviewers' }),
+        ]);
+        await act(async () => {
+          await settings.current.updateRole('role-custom', 'Reviewers', 'sparkles', ROLE_PERMISSIONS);
+          await vi.advanceTimersByTimeAsync(0);
+        });
+      });
+
+      test('THEN the holder carries the new name at once', () => {
+        expect(settings.current.members.map(({ roleName }) => roleName)).toEqual(['Reviewers']);
+      });
+    });
+
     describe('WHEN they delete a role they do not hold', () => {
       beforeEach(async () => {
         await act(async () => {
@@ -450,6 +468,23 @@ describe('useWorkspaceSettings', () => {
         expect(event.success).toHaveBeenCalledExactlyOnceWith(TRANSLATIONS.platform.workspaceSettings.roles.deleted);
       });
     });
+
+    describe('WHEN they restrict the workspace', () => {
+      beforeEach(async () => {
+        await act(async () => {
+          await settings.current.changeVisibility('restricted');
+          await vi.advanceTimersByTimeAsync(0);
+        });
+      });
+
+      test('THEN the change persists and shows at once', () => {
+        expect(updateWorkspaceVisibility).toHaveBeenCalledExactlyOnceWith('ws-1', 'restricted');
+        expect(settings.current.workspace).toEqual({ ...WORKSPACE, visibility: 'restricted' });
+        expect(event.success).toHaveBeenCalledExactlyOnceWith(
+          TRANSLATIONS.platform.workspaceSettings.visibility.changed,
+        );
+      });
+    });
   });
 
   describe('GIVEN workspace mutations that fail on the api', () => {
@@ -464,11 +499,30 @@ describe('useWorkspaceSettings', () => {
       vi.mocked(createWorkspaceRole).mockRejectedValue(new Error('db down'));
       vi.mocked(updateWorkspaceRole).mockRejectedValue(new Error('db down'));
       vi.mocked(deleteWorkspaceRole).mockRejectedValue(new Error('db down'));
+      vi.mocked(updateWorkspaceVisibility).mockRejectedValue(new Error('db down'));
       usePermissionsStore.getState().setAccess('ws-1', 'user-1', FULL_ACCESS);
 
       settings = renderHook(() => useWorkspaceSettings('ws-1', onWorkspacesChanged)).result;
       await act(async () => {
         await vi.advanceTimersByTimeAsync(0);
+      });
+    });
+
+    describe('WHEN they restrict the workspace', () => {
+      beforeEach(async () => {
+        await act(async () => {
+          await settings.current.changeVisibility('restricted');
+          await vi.advanceTimersByTimeAsync(0);
+        });
+      });
+
+      test('THEN the workspace stays open and the failure surfaces', () => {
+        expect(settings.current.workspace).toEqual(WORKSPACE);
+        expect(event.success).not.toHaveBeenCalled();
+        expect(event.error).toHaveBeenCalledExactlyOnceWith(expect.any(Error), {
+          title: TRANSLATIONS.platform.workspaceSettings.visibility.changeFailed,
+          context: 'workspaceSettings.changeVisibility',
+        });
       });
     });
 

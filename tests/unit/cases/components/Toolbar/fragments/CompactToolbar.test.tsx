@@ -2,9 +2,9 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 import type { ComponentProps } from 'react';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
-import type { IWorkspaceAccess, TCanvasExportOutcome, TCanvasNode } from '@interfaces';
+import type { IWorkspaceAccess, TCanvasExportOutcome, TCanvasNode, TReferenceNode } from '@interfaces';
 
-import { OPEN_NODE_MENU, THREAD_ID, canvasNode, selected } from '@mocks/canvas';
+import { OPEN_NODE_MENU, THREAD_ID, canvasNode, hiddenReferenceNode, selected } from '@mocks/canvas';
 import { EXPORT_THREAD_NAME } from '@mocks/canvasExport';
 import { TRANSLATIONS } from '@mocks/i18n';
 import { EDIT_ACCESS } from '@mocks/roles';
@@ -20,7 +20,7 @@ vi.mock('@/lib/badges', () => import('@mocks/badges'));
 vi.mock('@/lib/events', () => import('@mocks/events'));
 vi.mock('@/lib/canvas/export', () => import('@mocks/canvasExport'));
 
-const { bar, context, export: exportCopy, tools } = TRANSLATIONS.platform.canvas;
+const { bar, context, export: exportCopy, reference, tools } = TRANSLATIONS.platform.canvas;
 const { menuGuides, menuShortcuts } = TRANSLATIONS.platform.onboarding;
 
 const root = document.createElement('div');
@@ -54,7 +54,7 @@ const exportPng = async () => {
   });
 };
 
-const openCanvas = (nodes: TCanvasNode[], access: IWorkspaceAccess = EDIT_ACCESS) => {
+const openCanvas = (nodes: (TCanvasNode | TReferenceNode)[], access: IWorkspaceAccess = EDIT_ACCESS) => {
   usePermissionsStore.getState().setAccess('ws-1', 'user-1', access);
   useCanvasStore.setState({ hydrated: true, threadId: THREAD_ID, nodes, edges: [] });
 };
@@ -594,6 +594,22 @@ describe('CompactToolbar', () => {
       test('THEN the deletion is blocked and the reason is written out', () => {
         expect(button(context.delete)).toBeDisabled();
         expect(screen.getByText(context.deleteNotAllowed)).toBeInTheDocument();
+      });
+    });
+  });
+
+  describe('GIVEN an editor with a selected reference of someone else to a node they cannot open', () => {
+    beforeEach(() => {
+      openCanvas([selected(hiddenReferenceNode('r1', { createdBy: 'user-2' }))]);
+      renderBar();
+    });
+
+    describe('WHEN the bar renders', () => {
+      test('THEN opening and deleting are blocked and each has its reason written out next to it', () => {
+        expect(button(context.openReferenced)).toBeDisabled();
+        expect(button(context.openReferenced).nextElementSibling).toHaveTextContent(reference.noAccess);
+        expect(button(context.deleteReference)).toBeDisabled();
+        expect(button(context.deleteReference).nextElementSibling).toHaveTextContent(context.deleteNotAllowed);
       });
     });
   });

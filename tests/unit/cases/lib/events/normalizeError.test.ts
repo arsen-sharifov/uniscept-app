@@ -40,6 +40,16 @@ describe('normalizeError', () => {
     });
   });
 
+  describe('GIVEN a folder delete refused because the folder holds something hidden from the user', () => {
+    describe('WHEN it is normalized', () => {
+      test('THEN the category is holdsHiddenItems', () => {
+        expect(normalizeError({ code: '23001', message: 'This folder holds something you cannot see' })).toMatchObject({
+          category: 'holdsHiddenItems',
+        });
+      });
+    });
+  });
+
   describe('GIVEN an account deletion refused while the user owns workspaces shared with others', () => {
     describe('WHEN it is normalized', () => {
       test('THEN the route code wins over the conflict status', () => {

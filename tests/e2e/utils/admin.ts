@@ -17,6 +17,7 @@ import type {
   IE2ERolePermissions,
   IE2ESeededAccount,
   IE2EThread,
+  IE2EVisibility,
   IE2EWorkspace,
   TE2ERoleKey,
 } from '../interfaces';
@@ -190,6 +191,7 @@ export const seedNodes = async (threadId: string, createdBy: string, seeds: IE2E
         position_y: seed.y,
         label: seed.label,
         created_by: createdBy,
+        ...(seed.richLabel && { rich_label: seed.richLabel }),
         ...(seed.status && { status: seed.status }),
       })),
     )
@@ -287,6 +289,53 @@ export const seedMember = async (workspaceId: string, userId: string, key: TE2ER
   const roleId = await getRoleId(workspaceId, key);
   await seedMemberWithRole(workspaceId, userId, roleId);
 };
+
+const setWorkspaceVisibility = async (workspaceId: string, visibility: 'open' | 'restricted'): Promise<void> => {
+  const { error } = await getAdminClient().from('workspaces').update({ visibility }).eq('id', workspaceId);
+
+  if (error) throw new Error(`Could not change the visibility of ${workspaceId}: ${error.message}`);
+};
+
+export const liftRestriction = (workspaceId: string): Promise<void> => setWorkspaceVisibility(workspaceId, 'open');
+
+const seedVisibilityRule = async (
+  workspaceId: string,
+  subject: { role_id: string } | { user_id: string },
+  { mode, folderIds = [], threadIds = [] }: IE2EVisibility,
+): Promise<void> => {
+  await setWorkspaceVisibility(workspaceId, 'restricted');
+
+  const { data: rule, error: ruleError } = await getAdminClient()
+    .from('visibility_rules')
+    .insert({ ...subject, workspace_id: workspaceId, mode })
+    .select('id')
+    .single<{ id: string }>();
+
+  if (ruleError || !rule) {
+    throw new Error(`Could not limit what is seen in ${workspaceId}: ${ruleError?.message ?? 'no row returned'}`);
+  }
+
+  const { error: itemsError } = await getAdminClient()
+    .from('visibility_rule_items')
+    .insert([
+      ...folderIds.map((folderId) => ({ rule_id: rule.id, folder_id: folderId, thread_id: null })),
+      ...threadIds.map((threadId) => ({ rule_id: rule.id, folder_id: null, thread_id: threadId })),
+    ]);
+
+  if (itemsError) throw new Error(`Could not choose what is seen in ${workspaceId}: ${itemsError.message}`);
+};
+
+export const restrictRole = async (
+  workspaceId: string,
+  key: TE2ERoleKey,
+  visibility: IE2EVisibility,
+): Promise<void> => {
+  const roleId = await getRoleId(workspaceId, key);
+  await seedVisibilityRule(workspaceId, { role_id: roleId }, visibility);
+};
+
+export const restrictMember = (workspaceId: string, userId: string, visibility: IE2EVisibility): Promise<void> =>
+  seedVisibilityRule(workspaceId, { user_id: userId }, visibility);
 
 export const seedInvitation = async (workspaceId: string, email: string, key: TE2ERoleKey): Promise<void> => {
   const roleId = await getRoleId(workspaceId, key);

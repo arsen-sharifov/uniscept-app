@@ -133,7 +133,8 @@
       "invalidEmail": "Ese correo electrónico no parece válido.",
       "weakPassword": "La contraseña es demasiado débil. Use al menos 8 caracteres.",
       "samePassword": "La nueva contraseña debe ser diferente de la actual.",
-      "ownsSharedWorkspaces": "Transfiera o elimine los espacios que comparte con otras personas antes de eliminar su cuenta."
+      "ownsSharedWorkspaces": "Transfiera o elimine los espacios que comparte con otras personas antes de eliminar su cuenta.",
+      "holdsHiddenItems": "Esta carpeta contiene algo que usted no puede ver, por eso no puede eliminarla."
     },
     "errorTitles": {
       "createFailed": "No se pudo crear",
@@ -363,6 +364,7 @@
       "reference": {
         "badge": "Referencia",
         "openLabel": "Abrir {name}",
+        "noAccess": "No tiene acceso a este hilo",
         "workspaceFallback": "espacio de trabajo"
       },
       "comments": {
@@ -554,7 +556,7 @@
         },
         "baseOwnWorkspace": {
           "title": "Cree su propio espacio",
-          "body": "Su rol en este espacio no le permite construir, así que el lienzo irá a un espacio propio. Abra el selector y cree un espacio nuevo."
+          "body": "Su acceso a este espacio no le permite construir aquí, así que el lienzo irá a un espacio propio. Abra el selector y cree un espacio nuevo."
         },
         "baseThread": {
           "title": "Cree un hilo",
@@ -626,7 +628,7 @@
         },
         "structureFolder": {
           "title": "Cree una carpeta",
-          "body": "Las carpetas son opcionales. Agrupan hilos y nada más."
+          "body": "Las carpetas son opcionales. Agrupan hilos, y el acceso se puede definir de una vez para toda una carpeta."
         },
         "structureNest": {
           "title": "Meta un hilo dentro",
@@ -702,7 +704,7 @@
         },
         "membersWhat": {
           "title": "Los roles valen para todo el espacio",
-          "body": "El acceso se define una vez por espacio, no por lienzo. Un rol decide si alguien puede editar lienzos, solo comentar o solo leer."
+          "body": "Un rol decide si alguien puede editar lienzos, solo comentar o solo leer. Lo que ve lo definen aparte quienes gestionan el espacio."
         },
         "membersOpen": {
           "title": "Abra los ajustes del espacio",
@@ -722,7 +724,7 @@
         },
         "membersPermissions": {
           "title": "Qué controla un rol",
-          "body": "Editar el lienzo, comentar, gestionar hilos y carpetas, miembros, roles y el propio espacio. Un rol no es más que ese conjunto de interruptores."
+          "body": "Editar el lienzo, comentar, gestionar hilos y carpetas, miembros, roles y el propio espacio. Un rol no es más que ese conjunto de interruptores; lo que ven las personas se define en Visibilidad."
         },
         "settingsWhat": {
           "title": "Estos ajustes son suyos",
@@ -1165,7 +1167,8 @@
       "sections": {
         "general": "General",
         "members": "Miembros",
-        "roles": "Roles"
+        "roles": "Roles",
+        "visibility": "Visibilidad"
       },
       "roleNames": {
         "owner": "Propietario",
@@ -1255,6 +1258,51 @@
         "deleted": "Rol eliminado",
         "deleteFailed": "No se pudo eliminar el rol"
       },
+      "visibility": {
+        "hint": "Decida qué ven las personas en este espacio. El rol de cada persona sigue definiendo lo que puede hacer en él.",
+        "optionsLabel": "Visibilidad del espacio",
+        "open": "Abierto",
+        "openDescription": "Todos los miembros ven todos los hilos y carpetas.",
+        "restricted": "Restringido",
+        "restrictedDescription": "Cada rol o persona ve lo que usted elija.",
+        "reopenPrompt": "Todos los miembros verán todos los hilos y carpetas. Las restricciones se guardan para la próxima vez.",
+        "reopenConfirm": "Abrir para todos",
+        "cancel": "Cancelar",
+        "changed": "Visibilidad actualizada",
+        "changeFailed": "No se pudo cambiar la visibilidad",
+        "change": "Cambiar",
+        "followRole": "Volver al rol",
+        "followRolePrompt": "¿Quitar la visibilidad propia de esta persona?",
+        "ownBadge": "Visibilidad propia",
+        "alwaysSeesAll": "Siempre lo ve todo",
+        "seesAll": "Lo ve todo",
+        "seesNothing": "Por ahora no ve nada",
+        "seesExcept": "Todo excepto {count, plural, one {# elemento} other {# elementos}}",
+        "seesOnly": "Solo {count, plural, one {# elemento} other {# elementos}}",
+        "followsRole": "Lo mismo que el rol {role}",
+        "audienceTitle": "Quién ve qué",
+        "rolesSummary": "{count, plural, =0 {Sin restricciones} one {# restringido} other {# restringidos}}",
+        "membersSummary": "{count, plural, =0 {Lo mismo que sus roles} other {# con visibilidad propia}}",
+        "audienceSummary": "{count, plural, =0 {Todos lo ven todo} one {# oculto para alguien} other {# ocultos para alguien}}",
+        "audienceEveryone": "Todos",
+        "audienceCount": "{count, number} de {total, number}",
+        "noItems": "Aún no hay hilos ni carpetas.",
+        "modeLabel": "Qué se ve",
+        "except": "Todo excepto lo elegido",
+        "exceptDescription": "El resto se ve, también los elementos nuevos.",
+        "only": "Solo lo elegido",
+        "onlyDescription": "El resto se oculta, salvo lo que crean.",
+        "exceptList": "Elija qué ocultar",
+        "onlyList": "Elija qué mostrar",
+        "folderHint": "Una carpeta abarca todo lo que contiene, también lo que se añada después.",
+        "detachedNote": "Los hilos y carpetas visibles de una carpeta oculta aparecen en el nivel raíz, sin el nombre de esa carpeta.",
+        "visible": "Visible",
+        "hidden": "Oculto",
+        "roleCaption": "Se aplica a todas las personas con este rol, salvo las que tienen visibilidad propia.",
+        "personCaption": "Se aplica en lugar de lo que muestra el rol {role}.",
+        "save": "Guardar",
+        "saving": "Guardando…"
+      },
       "permissions": {
         "canEditCanvas": {
           "name": "Editar el lienzo",
@@ -1278,7 +1326,7 @@
         },
         "canManageWorkspace": {
           "name": "Gestionar el espacio de trabajo",
-          "description": "Renombrar o eliminar el espacio de trabajo."
+          "description": "Renombrar o eliminar el espacio de trabajo y decidir qué ven los demás."
         }
       }
     }

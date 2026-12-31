@@ -9,10 +9,15 @@ import { WORKSPACE_SECTION_NAV_ANCHORS, WORKSPACE_SETTINGS_GROUPS } from '../con
 
 interface IWorkspaceSettingsSidebarProps {
   activeSection: TWorkspaceSettingsSection;
+  canManageWorkspace: boolean;
   onSectionChange: (section: TWorkspaceSettingsSection) => void;
 }
 
-export const WorkspaceSettingsSidebar = ({ activeSection, onSectionChange }: IWorkspaceSettingsSidebarProps) => {
+export const WorkspaceSettingsSidebar = ({
+  activeSection,
+  canManageWorkspace,
+  onSectionChange,
+}: IWorkspaceSettingsSidebarProps) => {
   const t = useTranslations();
 
   return (
@@ -21,12 +26,14 @@ export const WorkspaceSettingsSidebar = ({ activeSection, onSectionChange }: IWo
       activeSection={activeSection}
       groups={WORKSPACE_SETTINGS_GROUPS.map(({ labelKey, items }) => ({
         label: t.platform.workspaceSettings.groups[labelKey],
-        items: items.map(({ id, icon }) => ({
-          id,
-          icon,
-          label: t.platform.workspaceSettings.sections[id],
-          tour: WORKSPACE_SECTION_NAV_ANCHORS[id],
-        })),
+        items: items
+          .filter(({ id }) => id !== 'visibility' || canManageWorkspace)
+          .map(({ id, icon }) => ({
+            id,
+            icon,
+            label: t.platform.workspaceSettings.sections[id],
+            tour: WORKSPACE_SECTION_NAV_ANCHORS[id],
+          })),
       }))}
       onSectionChange={onSectionChange}
     />

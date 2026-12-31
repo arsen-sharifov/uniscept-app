@@ -7,7 +7,7 @@ import type { IFlattenedItem } from '@interfaces';
 import { COARSE_POINTER_QUERY, MAX_NAME_LENGTH } from '@constants';
 import { stubMediaQueries } from '@mocks/browser';
 import { TRANSLATIONS, translate } from '@mocks/i18n';
-import { inlineEdit, MIXED_ROWS } from '@mocks/sidebar';
+import { inlineEdit, BRANCHING_ROWS, DETACHED_ROWS, MIXED_ROWS } from '@mocks/sidebar';
 import { SortableNavItem } from '@/components/Sidebar/fragments/dnd';
 import { usePermissionsStore } from '@/lib/stores';
 
@@ -16,12 +16,13 @@ vi.mock('@/i18n', () => import('@mocks/i18n'));
 const onItemClick = vi.fn();
 const onToggleCollapse = vi.fn();
 const onCreateThread = vi.fn();
+const onCreateFolder = vi.fn();
 const onRequestDelete = vi.fn();
 const onRequestMove = vi.fn();
 const startEditing = vi.fn();
 const onDragStart = vi.fn();
 
-const row = (id: string): IFlattenedItem => MIXED_ROWS.find((item) => item.id === id) as IFlattenedItem;
+const row = (id: string, rows = MIXED_ROWS): IFlattenedItem => rows.find((item) => item.id === id) as IFlattenedItem;
 
 const renderRow = (item: IFlattenedItem, overrides: Partial<Parameters<typeof SortableNavItem>[0]> = {}) =>
   render(
@@ -36,6 +37,7 @@ const renderRow = (item: IFlattenedItem, overrides: Partial<Parameters<typeof So
           onItemClick={onItemClick}
           onRequestDelete={onRequestDelete}
           onCreateThread={onCreateThread}
+          onCreateFolder={onCreateFolder}
           onToggleCollapse={onToggleCollapse}
           dropIndicator={null}
           dropDepth={null}
@@ -193,9 +195,10 @@ describe('SortableNavItem', () => {
     });
 
     describe('WHEN it renders', () => {
-      test('THEN it reports its open state and offers a new thread inside it', () => {
+      test('THEN it reports its open state and offers a new thread and a new folder inside it', () => {
         expect(treeItem()).toHaveAttribute('aria-expanded', 'true');
         expect(action(TRANSLATIONS.platform.sidebar.newThread)).toBeInTheDocument();
+        expect(action(TRANSLATIONS.platform.sidebar.newFolder)).toBeInTheDocument();
       });
     });
 
@@ -229,6 +232,75 @@ describe('SortableNavItem', () => {
       test('THEN a thread is requested inside the folder without toggling it', () => {
         expect(onCreateThread).toHaveBeenCalledExactlyOnceWith('f1');
         expect(onToggleCollapse).not.toHaveBeenCalled();
+      });
+    });
+
+    describe('WHEN the new folder action is clicked', () => {
+      beforeEach(() => {
+        fireEvent.click(action(TRANSLATIONS.platform.sidebar.newFolder)!);
+      });
+
+      test('THEN a folder is requested inside the folder without toggling it', () => {
+        expect(onCreateFolder).toHaveBeenCalledExactlyOnceWith('f1');
+        expect(onToggleCollapse).not.toHaveBeenCalled();
+      });
+    });
+  });
+
+  describe('GIVEN a folder that already lives inside another folder', () => {
+    beforeEach(() => {
+      usePermissionsStore.setState({ canManageStructure: true });
+      renderRow(row('f2', BRANCHING_ROWS));
+    });
+
+    describe('WHEN it renders', () => {
+      test('THEN it offers a new thread but no new folder', () => {
+        expect(action(TRANSLATIONS.platform.sidebar.newThread)).toBeInTheDocument();
+        expect(action(TRANSLATIONS.platform.sidebar.newFolder)).not.toBeInTheDocument();
+      });
+    });
+  });
+
+  describe('GIVEN a folder shown at the root because its parent is hidden', () => {
+    beforeEach(() => {
+      usePermissionsStore.setState({ canManageStructure: true });
+      renderRow(row('fX', DETACHED_ROWS));
+    });
+
+    describe('WHEN it renders', () => {
+      test('THEN it offers a new thread but no new folder', () => {
+        expect(action(TRANSLATIONS.platform.sidebar.newThread)).toBeInTheDocument();
+        expect(action(TRANSLATIONS.platform.sidebar.newFolder)).not.toBeInTheDocument();
+      });
+    });
+  });
+
+  describe('GIVEN a thread shown at the root because its folder is hidden', () => {
+    beforeEach(() => {
+      usePermissionsStore.setState({ canManageStructure: true });
+      renderRow({ ...row('t2'), isDetached: true }, { onRequestMove });
+    });
+
+    describe('WHEN it renders', () => {
+      test('THEN it can be renamed and deleted but not dragged', () => {
+        expect(grip()).not.toBeInTheDocument();
+        expect(action(TRANSLATIONS.platform.sidebar.rename)).toBeInTheDocument();
+        expect(action(TRANSLATIONS.platform.sidebar.delete)).toBeInTheDocument();
+      });
+    });
+  });
+
+  describe('GIVEN a thread of a hidden folder on a touch screen', () => {
+    beforeEach(() => {
+      stubMediaQueries().change(COARSE_POINTER_QUERY, true);
+      usePermissionsStore.setState({ canManageStructure: true });
+      renderRow({ ...row('t2'), isDetached: true }, { onRequestMove });
+      fireEvent.click(moreButton('Thread t2'));
+    });
+
+    describe('WHEN its menu is open', () => {
+      test('THEN it offers no move', () => {
+        expect(menuItems()).toEqual([TRANSLATIONS.platform.sidebar.rename, TRANSLATIONS.platform.sidebar.delete]);
       });
     });
   });
@@ -360,6 +432,7 @@ describe('SortableNavItem', () => {
       test('THEN the menu lists every action of the row without opening it', () => {
         expect(menuItems()).toEqual([
           TRANSLATIONS.platform.sidebar.newThread,
+          TRANSLATIONS.platform.sidebar.newFolder,
           TRANSLATIONS.platform.sidebar.rename,
           TRANSLATIONS.platform.sidebar.moveToFolder,
           TRANSLATIONS.platform.sidebar.delete,

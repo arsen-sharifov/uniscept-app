@@ -8,12 +8,11 @@ import {
   deleteThreads,
   getThreads,
   IDS_PER_REQUEST,
-  moveThread,
   ROWS_PER_PAGE,
   updateThreadName,
 } from '@api/client';
 import { threadRow } from '@mocks/rows';
-import { NO_ROW_ERROR, positionReads, primeSupabase } from '@mocks/supabase';
+import { FAILED_NEXT_POSITION, nextPosition, NO_ROW_ERROR, primeSupabase } from '@mocks/supabase';
 
 vi.mock('@/lib/supabase', () => import('@mocks/supabase'));
 
@@ -154,8 +153,7 @@ describe('createThread', () => {
   describe('GIVEN a root thread in a workspace whose root holds folders and threads', () => {
     describe('WHEN the thread is created', () => {
       test('THEN the thread follows the last root item of either kind and a question node is seeded for it', async () => {
-        const { queries } = primeSupabase([...positionReads(1, 2), { data: threadRow() }, { data: null }]);
-        const is = vi.spyOn(queries[1]!, 'is');
+        const { client, queries } = primeSupabase([{ data: threadRow() }, { data: null }], nextPosition(3));
 
         await expect(createThread('ws-1')).resolves.toEqual({
           id: 'th-1',
@@ -165,13 +163,16 @@ describe('createThread', () => {
           position: 0,
           resolved: false,
         });
-        expect(is).toHaveBeenCalledExactlyOnceWith('folder_id', null);
-        expect(queries[2]!.insert).toHaveBeenCalledExactlyOnceWith({
+        expect(client.rpc).toHaveBeenCalledExactlyOnceWith('get_next_item_position', {
+          p_workspace_id: 'ws-1',
+          p_parent_folder_id: null,
+        });
+        expect(queries[0]!.insert).toHaveBeenCalledExactlyOnceWith({
           workspace_id: 'ws-1',
           folder_id: null,
           position: 3,
         });
-        expect(queries[3]!.insert).toHaveBeenCalledExactlyOnceWith(
+        expect(queries[1]!.insert).toHaveBeenCalledExactlyOnceWith(
           expect.objectContaining({
             thread_id: 'th-1',
             type: ECanvasNodeType.Question,
@@ -187,17 +188,18 @@ describe('createThread', () => {
   describe('GIVEN a nested thread under a folder', () => {
     describe('WHEN the thread is created', () => {
       test('THEN the thread takes the position after the last item of the folder', async () => {
-        const { queries } = primeSupabase([
-          ...positionReads(null, 4),
-          { data: threadRow({ folder_id: 'folder-1' }) },
-          { data: null },
-        ]);
-        const eq = vi.spyOn(queries[1]!, 'eq');
+        const { client, queries } = primeSupabase(
+          [{ data: threadRow({ folder_id: 'folder-1' }) }, { data: null }],
+          nextPosition(5),
+        );
 
         await createThread('ws-1', 'folder-1');
 
-        expect(eq).toHaveBeenCalledWith('folder_id', 'folder-1');
-        expect(queries[2]!.insert).toHaveBeenCalledExactlyOnceWith({
+        expect(client.rpc).toHaveBeenCalledExactlyOnceWith('get_next_item_position', {
+          p_workspace_id: 'ws-1',
+          p_parent_folder_id: 'folder-1',
+        });
+        expect(queries[0]!.insert).toHaveBeenCalledExactlyOnceWith({
           workspace_id: 'ws-1',
           folder_id: 'folder-1',
           position: 5,
@@ -209,14 +211,10 @@ describe('createThread', () => {
   describe('GIVEN a name chosen up front', () => {
     describe('WHEN the thread is created', () => {
       test('THEN the name is written with the row instead of the default', async () => {
-        const { queries } = primeSupabase([
-          ...positionReads(null, null),
-          { data: threadRow({ name: 'Example' }) },
-          { data: null },
-        ]);
+        const { queries } = primeSupabase([{ data: threadRow({ name: 'Example' }) }, { data: null }], nextPosition(0));
 
         await expect(createThread('ws-1', undefined, 'Example')).resolves.toMatchObject({ name: 'Example' });
-        expect(queries[2]!.insert).toHaveBeenCalledExactlyOnceWith({
+        expect(queries[0]!.insert).toHaveBeenCalledExactlyOnceWith({
           workspace_id: 'ws-1',
           folder_id: null,
           position: 0,
@@ -229,11 +227,7 @@ describe('createThread', () => {
   describe('GIVEN a question node insert that fails', () => {
     describe('WHEN the thread is created', () => {
       test('THEN the failure is swallowed and the thread is still returned', async () => {
-        const { client } = primeSupabase([
-          ...positionReads(null, 1),
-          { data: threadRow() },
-          { error: new Error('node down') },
-        ]);
+        const { client } = primeSupabase([{ data: threadRow() }, { error: new Error('node down') }], nextPosition(2));
 
         await expect(createThread('ws-1')).resolves.toEqual({
           id: 'th-1',
@@ -243,7 +237,7 @@ describe('createThread', () => {
           position: 0,
           resolved: false,
         });
-        expect(client.from).toHaveBeenCalledTimes(4);
+        expect(client.from).toHaveBeenCalledTimes(2);
       });
     });
   });
@@ -251,9 +245,10 @@ describe('createThread', () => {
   describe('GIVEN a failing position read', () => {
     describe('WHEN the thread is created', () => {
       test('THEN the error propagates', async () => {
-        primeSupabase([{ error: new Error('db down') }]);
+        const { client } = primeSupabase([], FAILED_NEXT_POSITION);
 
         await expect(createThread('ws-1')).rejects.toThrow('db down');
+        expect(client.from).not.toHaveBeenCalled();
       });
     });
   });
@@ -261,7 +256,7 @@ describe('createThread', () => {
   describe('GIVEN a failing insert', () => {
     describe('WHEN the thread is created', () => {
       test('THEN the error propagates', async () => {
-        primeSupabase([...positionReads(null, null), { error: new Error('db down') }]);
+        primeSupabase([{ error: new Error('db down') }], nextPosition(0));
 
         await expect(createThread('ws-1')).rejects.toThrow('db down');
       });
@@ -271,10 +266,10 @@ describe('createThread', () => {
   describe('GIVEN an insert that returns no row', () => {
     describe('WHEN the thread is created', () => {
       test('THEN nothing is returned and no question node is seeded', async () => {
-        const { client } = primeSupabase([...positionReads(null, null), { data: null }]);
+        const { client } = primeSupabase([{ data: null }], nextPosition(0));
 
         await expect(createThread('ws-1')).resolves.toBeNull();
-        expect(client.from).toHaveBeenCalledTimes(3);
+        expect(client.from).toHaveBeenCalledExactlyOnceWith('threads');
       });
     });
   });
@@ -341,6 +336,17 @@ describe('deleteThread', () => {
       });
     });
   });
+
+  describe('GIVEN a delete the database applies to no row', () => {
+    describe('WHEN the thread is deleted', () => {
+      test('THEN the missing row is reported instead of a silent success', async () => {
+        const { queries } = primeSupabase([{ data: [] }]);
+        vi.spyOn(queries[0]!, 'single').mockResolvedValue({ data: null, error: NO_ROW_ERROR, count: null });
+
+        await expect(deleteThread('th-1')).rejects.toMatchObject({ code: 'PGRST116' });
+      });
+    });
+  });
 });
 
 describe('deleteThreads', () => {
@@ -381,43 +387,6 @@ describe('deleteThreads', () => {
         primeSupabase([{ error: new Error('db down') }]);
 
         await expect(deleteThreads(['th-1', 'th-2'])).rejects.toThrow('db down');
-      });
-    });
-  });
-});
-
-describe('moveThread', () => {
-  describe('GIVEN a thread to relocate', () => {
-    describe('WHEN the thread is moved', () => {
-      test('THEN the update carries the new folder and position for the thread id', async () => {
-        const { queries } = primeSupabase([{ data: null }]);
-        const eq = vi.spyOn(queries[0]!, 'eq');
-
-        await moveThread('th-1', 'folder-1', 5);
-
-        expect(queries[0]!.update).toHaveBeenCalledExactlyOnceWith({ folder_id: 'folder-1', position: 5 });
-        expect(eq).toHaveBeenCalledExactlyOnceWith('id', 'th-1');
-      });
-    });
-  });
-
-  describe('GIVEN a failing update', () => {
-    describe('WHEN the thread is moved', () => {
-      test('THEN the error propagates', async () => {
-        primeSupabase([{ error: new Error('db down') }]);
-
-        await expect(moveThread('th-1', 'folder-1', 5)).rejects.toThrow('db down');
-      });
-    });
-  });
-
-  describe('GIVEN a move the database applies to no row', () => {
-    describe('WHEN the thread is moved', () => {
-      test('THEN the missing row is reported instead of a silent success', async () => {
-        const { queries } = primeSupabase([{ data: [] }]);
-        vi.spyOn(queries[0]!, 'single').mockResolvedValue({ data: null, error: NO_ROW_ERROR, count: null });
-
-        await expect(moveThread('th-1', null, 2)).rejects.toMatchObject({ code: 'PGRST116' });
       });
     });
   });

@@ -58,9 +58,9 @@ export const ReferenceSearchPanelContent = ({
   const handleSelect = useCallback(
     (node: INodeReference) => {
       onSelect(position, {
-        label: node.label,
         sourceNodeId: node.id,
         sourceNodeLabel: node.label,
+        sourceNodeRichLabel: node.richLabel,
         sourceThreadId: node.threadId,
         sourceThreadName: node.threadName,
         sourceWorkspaceId: node.workspaceId,

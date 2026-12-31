@@ -12,4 +12,5 @@ export * from './onboarding';
 export * from './preferences';
 export * from './profile';
 export * from './richText';
+export * from './visibility';
 export * from './workspace';

@@ -136,17 +136,19 @@ const buildReferenceActions = (
   const targetUrl = buildReferenceTargetUrl(node.data);
 
   return [
-    targetUrl
-      ? [
-          {
-            id: 'open',
-            icon: ExternalLink,
-            label: t.context.openReferenced,
-            accent: 'cyan',
-            run: () => onOpen(targetUrl),
-          },
-        ]
-      : [],
+    [
+      {
+        id: 'open',
+        icon: ExternalLink,
+        label: t.context.openReferenced,
+        accent: 'cyan',
+        isDisabled: !targetUrl,
+        hint: t.reference.noAccess,
+        run: () => {
+          if (targetUrl) onOpen(targetUrl);
+        },
+      },
+    ],
     access.canEditCanvas ? [buildDeleteAction(t, node.id, t.context.deleteReference, canDeleteNode(node, access))] : [],
   ];
 };

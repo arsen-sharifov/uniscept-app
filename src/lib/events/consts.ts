@@ -19,6 +19,7 @@ export const CATEGORY_BY_CODE: Record<string, TErrorCategory> = {
   '23514': 'validation',
   '23502': 'validation',
   '22023': 'validation',
+  '23001': 'holdsHiddenItems',
   '42501': 'permission',
   '54000': 'limitReached',
   P0002: 'notFound',

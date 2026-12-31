@@ -8,6 +8,7 @@ import type {
   IWorkspaceMember,
   IWorkspaceRole,
   IWorkspaceRolePermissions,
+  TWorkspaceVisibility,
 } from '@interfaces';
 import {
   createWorkspaceInvitation,
@@ -24,6 +25,7 @@ import {
   setMemberRole,
   transferWorkspaceOwnership,
   updateWorkspaceRole,
+  updateWorkspaceVisibility,
 } from '@api/client';
 import { useTranslations } from '@/i18n';
 import { event } from '@/lib/events';
@@ -283,13 +285,13 @@ export const useWorkspaceSettings = (workspaceId: string, onWorkspacesChanged?: 
       );
       if (!updated) return false;
 
-      await refreshRoles();
+      await Promise.all([refreshRoles(), refreshMembers()]);
       await syncMyAccess(roleId === currentMember?.roleId);
       event.success(t.platform.workspaceSettings.roles.updated);
 
       return true;
     },
-    [refreshRoles, syncMyAccess, currentMember, t],
+    [refreshRoles, refreshMembers, syncMyAccess, currentMember, t],
   );
 
   const deleteRole = useCallback(
@@ -306,6 +308,21 @@ export const useWorkspaceSettings = (workspaceId: string, onWorkspacesChanged?: 
       event.success(t.platform.workspaceSettings.roles.deleted);
     },
     [refreshRoles, refreshMembers, syncMyAccess, currentMember, t],
+  );
+
+  const changeVisibility = useCallback(
+    async (visibility: TWorkspaceVisibility) => {
+      const isChanged = await runAction(
+        updateWorkspaceVisibility(workspaceId, visibility),
+        t.platform.workspaceSettings.visibility.changeFailed,
+        'workspaceSettings.changeVisibility',
+      );
+      if (!isChanged) return;
+
+      setWorkspace((previous) => previous && { ...previous, visibility });
+      event.success(t.platform.workspaceSettings.visibility.changed);
+    },
+    [workspaceId, t],
   );
 
   return {
@@ -328,5 +345,6 @@ export const useWorkspaceSettings = (workspaceId: string, onWorkspacesChanged?: 
     createRole,
     updateRole,
     deleteRole,
+    changeVisibility,
   };
 };

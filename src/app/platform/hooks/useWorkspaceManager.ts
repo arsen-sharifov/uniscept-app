@@ -3,7 +3,7 @@
 import { useParams, useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-import type { IMyInvitation, IWorkspaceItem, TNavItem, TNavItemType } from '@interfaces';
+import type { IMyInvitation, IWorkspaceItem, TNavItem } from '@interfaces';
 import {
   acceptWorkspaceInvitation,
   createFolder,
@@ -21,9 +21,8 @@ import {
   getMyWorkspaces,
   getThreads,
   leaveWorkspace,
-  moveFolder,
-  moveThread,
   moveWorkspace,
+  placeNavItems,
   updateFolderName,
   updateThreadName,
   updateWorkspaceName,
@@ -34,8 +33,8 @@ import {
   findFirstThread,
   findInTree,
   findOutermostItems,
-  findParentId,
   getSiblings,
+  hasDetachedItem,
   insertIntoTree,
   removeFromTree,
   updateNavItemName,
@@ -52,9 +51,6 @@ import { useWorkspaceAccess } from './useWorkspaceAccess';
 
 const canManageWorkspace = (workspaces: IWorkspaceItem[], id: string): boolean =>
   workspaces.some((workspace) => workspace.id === id && workspace.canManageWorkspace);
-
-const moveNavItem = (type: TNavItemType, id: string, parentId: string | null, position: number) =>
-  type === 'folder' ? moveFolder(id, parentId, position) : moveThread(id, parentId, position);
 
 const findFailedWrite = async (writes: Promise<unknown>[]) =>
   (await Promise.allSettled(writes)).find((result) => result.status === 'rejected');
@@ -104,6 +100,14 @@ export const useWorkspaceManager = () => {
         event.error(error, { toast: false, context: 'sidebar.reloadContent' });
       }),
     [loadWorkspaceContent],
+  );
+
+  const refreshOpenWorkspace = useCallback(
+    async (workspaceId: string) => {
+      const tree = await reloadWorkspaceContent(workspaceId);
+      if (tree && threadIdParam && !findInTree(tree, threadIdParam)) router.push('/platform');
+    },
+    [threadIdParam, router, reloadWorkspaceContent],
   );
 
   useEffect(() => {
@@ -247,6 +251,11 @@ export const useWorkspaceManager = () => {
 
     setWorkspaces(workspaceList);
   }, []);
+
+  const handleWorkspacesChanged = useCallback(async () => {
+    await reloadWorkspaces();
+    if (activeWorkspaceRef.current) await refreshOpenWorkspace(activeWorkspaceRef.current);
+  }, [reloadWorkspaces, refreshOpenWorkspace]);
 
   useEffect(() => {
     let cancelled = false;
@@ -411,27 +420,33 @@ export const useWorkspaceManager = () => {
     [activeWorkspaceId, router, t],
   );
 
-  const handleCreateFolder = useCallback(async () => {
-    if (!activeWorkspaceId) return;
-    if (!usePermissionsStore.getState().canManageStructure) return;
+  const handleCreateFolder = useCallback(
+    async (parentFolderId?: string) => {
+      if (!activeWorkspaceId) return;
+      if (!usePermissionsStore.getState().canManageStructure) return;
 
-    leaveActiveField();
-    const folder = await createFolder(activeWorkspaceId, undefined, t.platform.sidebar.defaultNames.folder).catch(
-      (error: unknown) => {
+      leaveActiveField();
+      const folder = await createFolder(
+        activeWorkspaceId,
+        parentFolderId,
+        t.platform.sidebar.defaultNames.folder,
+      ).catch((error: unknown) => {
         event.error(error, { title: t.common.errorTitles.createFailed, context: 'sidebar.createFolder' });
 
         return null;
-      },
-    );
-    if (!folder) return;
+      });
+      if (!folder) return;
 
-    event.success(t.platform.sidebar.folderCreated);
-    if (activeWorkspaceRef.current !== activeWorkspaceId) return;
+      event.success(t.platform.sidebar.folderCreated);
+      if (activeWorkspaceRef.current !== activeWorkspaceId) return;
 
-    setNavItems((previous) => [...previous, { type: 'folder', id: folder.id, name: folder.name, items: [] }]);
-    setEditingItemId(folder.id);
-    justCreatedIdsRef.current.add(folder.id);
-  }, [activeWorkspaceId, t]);
+      const newItem: TNavItem = { type: 'folder', id: folder.id, name: folder.name, items: [] };
+      setNavItems((previous) => insertIntoTree(previous, newItem, parentFolderId ?? null, Infinity));
+      setEditingItemId(folder.id);
+      justCreatedIdsRef.current.add(folder.id);
+    },
+    [activeWorkspaceId, t],
+  );
 
   const handleDeleteItem = useCallback(
     async (id: string) => {
@@ -449,6 +464,7 @@ export const useWorkspaceManager = () => {
         }
       } catch (error) {
         event.error(error, { title: t.common.errorTitles.deleteFailed, context: 'sidebar.deleteItem' });
+        await refreshOpenWorkspace(activeWorkspaceId);
 
         return;
       }
@@ -464,7 +480,7 @@ export const useWorkspaceManager = () => {
         router.push('/platform');
       }
     },
-    [activeWorkspaceId, navItems, threadIdParam, router, t],
+    [activeWorkspaceId, navItems, threadIdParam, router, refreshOpenWorkspace, t],
   );
 
   const handleRenameItem = useCallback(
@@ -497,16 +513,14 @@ export const useWorkspaceManager = () => {
   const moveItems = useCallback(
     async (ids: ReadonlySet<string>, targetParentId: string | null, position: number, context: string) => {
       if (!activeWorkspaceId) return;
-      if (!usePermissionsStore.getState().canManageStructure) return;
+      if (!usePermissionsStore.getState().canManageStructure || hasDetachedItem(navItems, ids)) return;
 
       const itemsToMove = findOutermostItems(navItems, ids);
       const siblings = getSiblings(navItems, targetParentId);
       const stayingSiblings = siblings.filter((sibling) => !ids.has(sibling.id));
       const insertAt = Math.min(position, stayingSiblings.length);
       const targetItems = [...stayingSiblings.slice(0, insertAt), ...itemsToMove, ...stayingSiblings.slice(insertAt)];
-      const sourceParentIds = new Set(itemsToMove.map((item) => findParentId(navItems, item.id) ?? null));
-      sourceParentIds.delete(targetParentId);
-      if (sourceParentIds.size === 0 && targetItems.every((item, index) => item.id === siblings[index]?.id)) return;
+      if (targetItems.every((item, index) => item.id === siblings[index]?.id)) return;
 
       setNavItems((previous) => {
         const removed = itemsToMove.reduce((accumulator, item) => removeFromTree(accumulator, item.id), previous);
@@ -517,23 +531,17 @@ export const useWorkspaceManager = () => {
         );
       });
 
-      const reorderedLists = [
-        { parentId: targetParentId, items: targetItems },
-        ...[...sourceParentIds].map((parentId) => ({
-          parentId,
-          items: getSiblings(navItems, parentId).filter((sibling) => !ids.has(sibling.id)),
-        })),
-      ];
-
-      const failedWrite = await findFailedWrite(
-        reorderedLists.flatMap(({ parentId, items }) =>
-          items.map((item, index) => moveNavItem(item.type, item.id, parentId, index)),
-        ),
-      );
-      if (!failedWrite) return;
-
-      event.error(failedWrite.reason, { title: t.common.errorTitles.moveFailed, context });
-      await reloadWorkspaceContent(activeWorkspaceId);
+      try {
+        await placeNavItems(
+          activeWorkspaceId,
+          targetParentId,
+          itemsToMove.map((item) => item.id),
+          targetItems.filter((item) => !item.isDetached).map((item) => item.id),
+        );
+      } catch (error) {
+        event.error(error, { title: t.common.errorTitles.moveFailed, context });
+        await reloadWorkspaceContent(activeWorkspaceId);
+      }
     },
     [activeWorkspaceId, navItems, reloadWorkspaceContent, t],
   );
@@ -566,8 +574,7 @@ export const useWorkspaceManager = () => {
         if (threadIds.length > 0) await deleteThreads(threadIds);
       } catch (error) {
         event.error(error, { title: t.common.errorTitles.deleteFailed, context: 'sidebar.bulkDelete' });
-        const tree = await reloadWorkspaceContent(activeWorkspaceId);
-        if (tree && threadIdParam && !findInTree(tree, threadIdParam)) router.push('/platform');
+        await refreshOpenWorkspace(activeWorkspaceId);
 
         return;
       }
@@ -583,7 +590,7 @@ export const useWorkspaceManager = () => {
         router.push('/platform');
       }
     },
-    [activeWorkspaceId, navItems, threadIdParam, router, reloadWorkspaceContent, t],
+    [activeWorkspaceId, navItems, threadIdParam, router, refreshOpenWorkspace, t],
   );
 
   const handleBulkDeleteWorkspaces = useCallback(
@@ -690,6 +697,6 @@ export const useWorkspaceManager = () => {
     invitations,
     onAcceptInvitation: handleAcceptInvitation,
     onDeclineInvitation: handleDeclineInvitation,
-    reloadWorkspaces,
+    onWorkspacesChanged: handleWorkspacesChanged,
   };
 };

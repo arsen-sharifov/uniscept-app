@@ -1,12 +1,13 @@
 'use client';
 
-import { FolderInput, Pencil, Plus, Trash2 } from 'lucide-react';
+import { FolderInput, FolderPlus, Pencil, Plus, Trash2 } from 'lucide-react';
 
 import type { IFlattenedItem, IItemAction, TNavItemType } from '@interfaces';
 
 import { useTranslations } from '@/i18n';
 
 import { ItemActions } from './ItemActions';
+import { MAX_DEPTH } from '../../consts';
 
 interface INavItemActionsProps {
   item: IFlattenedItem;
@@ -16,6 +17,7 @@ interface INavItemActionsProps {
   onRequestMove?: (id: string) => void;
   onRequestDelete?: (id: string, name: string, type: TNavItemType) => void;
   onCreateThread?: (folderId?: string) => void;
+  onCreateFolder?: (parentFolderId?: string) => void;
 }
 
 export const NavItemActions = ({
@@ -26,15 +28,25 @@ export const NavItemActions = ({
   onRequestMove,
   onRequestDelete,
   onCreateThread,
+  onCreateFolder,
 }: INavItemActionsProps) => {
   const t = useTranslations();
+  const isFolder = item.type === 'folder';
+  const canHoldFolder = isFolder && item.level + 2 <= MAX_DEPTH;
 
-  const createAction: IItemAction = {
-    key: 'create',
+  const createThreadAction: IItemAction = {
+    key: 'create-thread',
     icon: Plus,
     tone: 'accent',
     title: t.platform.sidebar.newThread,
     onClick: () => onCreateThread?.(item.id),
+  };
+  const createFolderAction: IItemAction = {
+    key: 'create-folder',
+    icon: FolderPlus,
+    tone: 'accent',
+    title: t.platform.sidebar.newFolder,
+    onClick: () => onCreateFolder?.(item.id),
   };
   const moveAction: IItemAction = {
     key: 'move',
@@ -46,7 +58,8 @@ export const NavItemActions = ({
     isMenuOnly: true,
   };
   const actions: IItemAction[] = [
-    ...(item.type === 'folder' ? [createAction] : []),
+    ...(isFolder ? [createThreadAction] : []),
+    ...(canHoldFolder ? [createFolderAction] : []),
     {
       key: 'rename',
       icon: Pencil,

@@ -1,3 +1,5 @@
+import type { IIntegrationListItem } from './interfaces';
+
 export const INTEGRATION_ACCOUNT_DOMAIN = 'integration.uniscept.test';
 
 export const INTEGRATION_ACCOUNT_PASSWORD = 'integration-password';
@@ -70,3 +72,22 @@ export const OVERSIZED_RICH_DOCUMENT = {
 };
 
 export const NOT_A_DOCUMENT = { type: 'paragraph', content: [] };
+
+export const ROOT_LIST: IIntegrationListItem[] = [
+  { type: 'thread', name: 'Roadmap', position: 0 },
+  { type: 'folder', name: 'Salaries', position: 1 },
+  { type: 'thread', name: 'Budget', position: 2 },
+  { type: 'folder', name: 'Ideas', position: 3 },
+];
+
+export const FOLDER_LIST: IIntegrationListItem[] = [
+  { type: 'thread', name: 'Notes', position: 0 },
+  { type: 'thread', name: 'Links', position: 1 },
+];
+
+export const UNEVEN_LIST: IIntegrationListItem[] = [
+  { type: 'thread', name: 'Roadmap', position: 4 },
+  { type: 'folder', name: 'Salaries', position: 4 },
+  { type: 'thread', name: 'Budget', position: 4 },
+  { type: 'folder', name: 'Ideas', position: 9 },
+];

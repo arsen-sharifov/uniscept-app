@@ -2,11 +2,23 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 
-import type { IWorkspace } from '@interfaces';
-import { getUser, getWorkspace, getWorkspaceInvitations, getWorkspaceMembers, getWorkspaceRoles } from '@api/client';
-import { TRANSLATIONS } from '@mocks/i18n';
+import type { IWorkspace, TWorkspaceSettingsSection } from '@interfaces';
+import {
+  getFolders,
+  getThreads,
+  getUser,
+  getVisibilityRules,
+  getWorkspace,
+  getWorkspaceInvitations,
+  getWorkspaceMembers,
+  getWorkspaceRoles,
+  setRoleVisibility,
+} from '@api/client';
+import { translate, TRANSLATIONS } from '@mocks/i18n';
 import { MEMBER_ROLE, OWNER_ROLE, workspaceMember } from '@mocks/roles';
-import { WORKSPACE } from '@mocks/workspace';
+import { threadInput } from '@mocks/sidebar';
+import { roleVisibility } from '@mocks/visibility';
+import { RESTRICTED_WORKSPACE, WORKSPACE } from '@mocks/workspace';
 import { WorkspaceSettings } from '@/app/platform/components/WorkspaceSettings';
 
 vi.mock('@api/client', async () => ({
@@ -20,9 +32,9 @@ const onRename = vi.fn();
 const onLeave = vi.fn();
 const onClose = vi.fn();
 
-const primeSettings = (userId: string) => {
+const primeSettings = (userId: string, workspace: IWorkspace = WORKSPACE) => {
   vi.mocked(getUser).mockResolvedValue({ data: { user: { id: userId } }, error: null } as never);
-  vi.mocked(getWorkspace).mockResolvedValue(WORKSPACE);
+  vi.mocked(getWorkspace).mockResolvedValue(workspace);
   vi.mocked(getWorkspaceRoles).mockResolvedValue([OWNER_ROLE, MEMBER_ROLE]);
   vi.mocked(getWorkspaceMembers).mockResolvedValue([
     workspaceMember('user-1', 'role-owner', { roleKey: 'owner', isOwner: true }),
@@ -30,6 +42,35 @@ const primeSettings = (userId: string) => {
   ]);
   vi.mocked(getWorkspaceInvitations).mockResolvedValue([]);
 };
+
+const renderSettings = () =>
+  act(async () => {
+    render(
+      <NextIntlClientProvider locale="en" timeZone="UTC">
+        <WorkspaceSettings
+          workspaceId="ws-1"
+          workspaceName="Product Lab"
+          onRename={onRename}
+          onLeave={onLeave}
+          onClose={onClose}
+        />
+      </NextIntlClientProvider>,
+    );
+  });
+
+const openSection = (section: TWorkspaceSettingsSection) =>
+  act(async () => {
+    fireEvent.click(screen.getByRole('button', { name: TRANSLATIONS.platform.workspaceSettings.sections[section] }));
+  });
+
+const openMemberVisibility = () =>
+  fireEvent.click(
+    screen.getByRole('button', {
+      name: `${TRANSLATIONS.platform.workspaceSettings.visibility.change}: ${TRANSLATIONS.platform.workspaceSettings.roleNames.member}`,
+    }),
+  );
+
+const closeButton = () => screen.getByRole('button', { name: TRANSLATIONS.platform.workspaceSettings.close });
 
 const leaveButton = () => screen.getByRole('button', { name: TRANSLATIONS.platform.workspaceSettings.general.leave });
 
@@ -72,19 +113,7 @@ describe('WorkspaceSettings', () => {
   describe('GIVEN loaded settings of a workspace the owner opened', () => {
     beforeEach(async () => {
       primeSettings('user-1');
-      await act(async () => {
-        render(
-          <NextIntlClientProvider locale="en" timeZone="UTC">
-            <WorkspaceSettings
-              workspaceId="ws-1"
-              workspaceName="Product Lab"
-              onRename={onRename}
-              onLeave={onLeave}
-              onClose={onClose}
-            />
-          </NextIntlClientProvider>,
-        );
-      });
+      await renderSettings();
     });
 
     describe('WHEN the modal opens', () => {
@@ -126,9 +155,25 @@ describe('WorkspaceSettings', () => {
       });
     });
 
+    describe('WHEN the visibility section is picked', () => {
+      beforeEach(() => {
+        fireEvent.click(
+          screen.getByRole('button', { name: TRANSLATIONS.platform.workspaceSettings.sections.visibility }),
+        );
+      });
+
+      test('THEN the workspace shows as open', () => {
+        expect(
+          screen.getByRole('radio', {
+            name: new RegExp(TRANSLATIONS.platform.workspaceSettings.visibility.openDescription),
+          }),
+        ).toHaveAttribute('aria-checked', 'true');
+      });
+    });
+
     describe('WHEN the close button is clicked', () => {
       beforeEach(() => {
-        fireEvent.click(screen.getByRole('button', { name: TRANSLATIONS.platform.workspaceSettings.close }));
+        fireEvent.click(closeButton());
       });
 
       test('THEN the modal asks to close', () => {
@@ -137,21 +182,86 @@ describe('WorkspaceSettings', () => {
     });
   });
 
+  describe('GIVEN loaded settings of a restricted workspace the owner opened', () => {
+    beforeEach(async () => {
+      primeSettings('user-1', RESTRICTED_WORKSPACE);
+      vi.mocked(getVisibilityRules).mockResolvedValue([]);
+      vi.mocked(getFolders).mockResolvedValue([]);
+      vi.mocked(getThreads).mockResolvedValue([threadInput('t1', 0)]);
+      await renderSettings();
+    });
+
+    describe('WHEN the modal opens', () => {
+      test('THEN the restrictions are not loaded yet', () => {
+        expect(getVisibilityRules).not.toHaveBeenCalled();
+      });
+    });
+
+    describe('WHEN the visibility section is picked', () => {
+      beforeEach(async () => {
+        await openSection('visibility');
+      });
+
+      test('THEN the restrictions load and show', () => {
+        expect(getVisibilityRules).toHaveBeenCalledExactlyOnceWith('ws-1');
+        expect(screen.getByText(TRANSLATIONS.platform.workspaceSettings.visibility.seesAll)).toBeInTheDocument();
+      });
+    });
+
+    describe('WHEN Tab is pressed on the close button while a new choice is still being saved', () => {
+      beforeEach(async () => {
+        vi.mocked(setRoleVisibility).mockReturnValue(Promise.withResolvers<string[]>().promise);
+        await openSection('visibility');
+        openMemberVisibility();
+        fireEvent.click(screen.getByRole('button', { name: TRANSLATIONS.platform.workspaceSettings.visibility.save }));
+        closeButton().focus();
+        fireEvent.keyDown(closeButton(), { key: 'Tab' });
+      });
+
+      test('THEN the focus goes back to the start of the window instead of leaving it', () => {
+        expect(
+          screen.getByRole('button', { name: TRANSLATIONS.platform.workspaceSettings.sections.general }),
+        ).toHaveFocus();
+      });
+    });
+
+    describe('WHEN another section is visited while a new choice is still being saved', () => {
+      beforeEach(async () => {
+        const saving = Promise.withResolvers<string[]>();
+        vi.mocked(setRoleVisibility).mockReturnValue(saving.promise);
+        await openSection('visibility');
+        openMemberVisibility();
+        fireEvent.click(screen.getByRole('button', { name: /^Thread t1/ }));
+        fireEvent.click(screen.getByRole('button', { name: TRANSLATIONS.platform.workspaceSettings.visibility.save }));
+        await openSection('members');
+        await openSection('visibility');
+        vi.mocked(getVisibilityRules).mockResolvedValue([
+          roleVisibility('role-member', { mode: 'except', itemIds: ['t1'] }),
+        ]);
+        await act(async () => {
+          saving.resolve(['t1']);
+        });
+      });
+
+      test('THEN the list shows the new choice as soon as it lands', () => {
+        expect(
+          screen.getByText(translate('platform.workspaceSettings.visibility.seesExcept', { count: 1 })),
+        ).toBeInTheDocument();
+      });
+    });
+  });
+
   describe('GIVEN loaded settings of a workspace a member opened', () => {
     beforeEach(async () => {
       primeSettings('user-2');
-      await act(async () => {
-        render(
-          <NextIntlClientProvider locale="en" timeZone="UTC">
-            <WorkspaceSettings
-              workspaceId="ws-1"
-              workspaceName="Product Lab"
-              onRename={onRename}
-              onLeave={onLeave}
-              onClose={onClose}
-            />
-          </NextIntlClientProvider>,
-        );
+      await renderSettings();
+    });
+
+    describe('WHEN the modal opens', () => {
+      test('THEN the visibility section is not offered to them', () => {
+        expect(
+          screen.queryByRole('button', { name: TRANSLATIONS.platform.workspaceSettings.sections.visibility }),
+        ).not.toBeInTheDocument();
       });
     });
 

@@ -45,10 +45,15 @@ export const SidebarWithState = (args: ISidebarProps) => {
     setEditingItemId(id);
   };
 
-  const handleCreateFolder = () => {
-    args.onCreateFolder?.();
+  const handleCreateFolder = (parentFolderId?: string) => {
+    args.onCreateFolder?.(parentFolderId);
     const id = nextId('folder');
-    setItems((previous) => [...previous, { type: 'folder', id, name: 'New Folder', items: [] }]);
+    const folder: TNavItem = { type: 'folder', id, name: 'New Folder', items: [] };
+    if (parentFolderId) {
+      setItems((previous) => insertIntoTree(previous, folder, parentFolderId, Infinity));
+    } else {
+      setItems((previous) => [...previous, folder]);
+    }
     setEditingItemId(id);
   };
 

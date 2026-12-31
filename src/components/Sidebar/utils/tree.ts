@@ -41,6 +41,9 @@ export const findParentId = (
     .find((result) => result !== undefined);
 };
 
+export const hasDetachedItem = (items: TNavItem[], ids: ReadonlySet<string>): boolean =>
+  items.some((item) => item.isDetached && ids.has(item.id));
+
 export const getSiblings = (items: TNavItem[], parentId: string | null): TNavItem[] => {
   if (!parentId) return items;
   const parent = findInTree(items, parentId);
@@ -129,8 +132,19 @@ export const filterTree = (items: TNavItem[], query: string): TNavItem[] => {
 };
 
 export const buildNavTree = (folders: IFolder[], threads: IThread[]): TNavItem[] => {
+  const folderIds = new Set(folders.map((folder) => folder.id));
+  const isHiddenFolder = (id: string | null): boolean => id !== null && !folderIds.has(id);
   const folderMap = new Map<string, IFolderItem>(
-    folders.map((folder) => [folder.id, { type: 'folder', id: folder.id, name: folder.name, items: [] }]),
+    folders.map((folder) => [
+      folder.id,
+      {
+        type: 'folder',
+        id: folder.id,
+        name: folder.name,
+        items: [],
+        ...(isHiddenFolder(folder.parentFolderId) && { isDetached: true }),
+      },
+    ]),
   );
 
   const entries: {
@@ -139,17 +153,18 @@ export const buildNavTree = (folders: IFolder[], threads: IThread[]): TNavItem[]
     position: number;
   }[] = [
     ...folders.map((folder) => ({
-      parentId: folder.parentFolderId && folderMap.has(folder.parentFolderId) ? folder.parentFolderId : null,
+      parentId: isHiddenFolder(folder.parentFolderId) ? null : folder.parentFolderId,
       item: folderMap.get(folder.id) as TNavItem,
       position: folder.position,
     })),
     ...threads.map((thread) => ({
-      parentId: thread.folderId && folderMap.has(thread.folderId) ? thread.folderId : null,
+      parentId: isHiddenFolder(thread.folderId) ? null : thread.folderId,
       item: {
         type: 'thread',
         id: thread.id,
         name: thread.name,
         resolved: thread.resolved,
+        ...(isHiddenFolder(thread.folderId) && { isDetached: true }),
       } as TNavItem,
       position: thread.position,
     })),
@@ -171,5 +186,7 @@ export const buildNavTree = (folders: IFolder[], threads: IThread[]): TNavItem[]
     }
   });
 
-  return (childrenByParent.get(null) ?? []).map((child) => child.item);
+  const rootItems = (childrenByParent.get(null) ?? []).map((child) => child.item);
+
+  return [...rootItems.filter((item) => item.isDetached), ...rootItems.filter((item) => !item.isDetached)];
 };

@@ -4,7 +4,8 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { stubResizeObserver } from '@mocks/browser';
 import { PANEL_WIDTH, PANEL_HEIGHT, GROWN_PANEL_HEIGHT } from '@mocks/geometry';
 import { TRANSLATIONS, translate } from '@mocks/i18n';
-import { emptyTargetSearchProps, referenceSearchProps } from '@mocks/referenceSearch';
+import { emptyTargetSearchProps, formattedTargetSearchProps, referenceSearchProps } from '@mocks/referenceSearch';
+import { FORMATTED_DOCUMENT, FORMATTED_TEXT } from '@mocks/richText';
 import { OVERLAY_VIEWPORT_MARGIN } from '@/components/Canvas/consts';
 import { ReferenceSearchPanelContent } from '@/components/Canvas/fragments';
 
@@ -33,6 +34,25 @@ afterEach(() => {
 });
 
 describe('ReferenceSearchPanelContent', () => {
+  describe('GIVEN a target whose text is formatted', () => {
+    beforeEach(() => {
+      render(<ReferenceSearchPanelContent {...formattedTargetSearchProps()} onSelect={onSelect} onClose={onClose} />);
+    });
+
+    describe('WHEN the user selects it', () => {
+      beforeEach(() => {
+        fireEvent.click(within(screen.getByRole('option')).getByRole('button'));
+      });
+
+      test('THEN the formatting goes with the text to the selection handler', () => {
+        expect(onSelect).toHaveBeenCalledExactlyOnceWith(
+          props.position,
+          expect.objectContaining({ sourceNodeLabel: FORMATTED_TEXT, sourceNodeRichLabel: FORMATTED_DOCUMENT }),
+        );
+      });
+    });
+  });
+
   describe('GIVEN two available targets and a button outside the panel', () => {
     beforeEach(() => {
       render(

@@ -51,6 +51,8 @@ export const READONLY_ACCESS: IWorkspaceAccess = {
   canManageWorkspace: false,
 };
 
+export const STRUCTURE_MANAGER_ACCESS: IWorkspaceAccess = { ...EDIT_ACCESS, canManageStructure: true };
+
 export const ROLE_PERMISSIONS: IWorkspaceRolePermissions = {
   canEditCanvas: true,
   canComment: true,

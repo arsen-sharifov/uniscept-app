@@ -6,9 +6,19 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { TOUCH_LAYOUT_QUERY } from '@constants';
 import { getCanvasContent } from '@api/client';
 import { PEN_POINTER, TOUCH_POINTER, stubAnimationFrame, stubMediaQueries, stubResizeObserver } from '@mocks/browser';
-import { THREAD_ID, canvasEdge, canvasNode, objectionEdge } from '@mocks/canvas';
+import {
+  REFERENCE_TARGET_URL,
+  THREAD_ID,
+  canvasEdge,
+  canvasNode,
+  objectionEdge,
+  overflowLabels,
+  referenceNode,
+  resetLabelOverflow,
+} from '@mocks/canvas';
 import { event } from '@mocks/events';
 import { TRANSLATIONS } from '@mocks/i18n';
+import { router } from '@mocks/navigation';
 import { PRELOAD_ERROR } from '@mocks/richTextEditor';
 import { EDIT_ACCESS, READONLY_ACCESS } from '@mocks/roles';
 import { Canvas } from '@/components/Canvas';
@@ -32,6 +42,12 @@ const tap = (target: HTMLElement) => {
   fireEvent.click(target, { ...TOUCH_POINTER, detail: 1 });
 };
 
+const doubleClick = (first: HTMLElement, second: HTMLElement) => {
+  fireEvent.click(first, { detail: 1 });
+  fireEvent.click(second, { detail: 2 });
+  fireEvent.doubleClick(second, { detail: 2 });
+};
+
 let flowEdges: { current: Edge[] };
 
 beforeEach(() => {
@@ -44,6 +60,7 @@ beforeEach(() => {
 
 afterEach(() => {
   resetQueue();
+  resetLabelOverflow();
   useCanvasStore.getState().clearCanvas();
   usePermissionsStore.getState().clearAccess();
   vi.useRealTimers();
@@ -430,6 +447,42 @@ describe('Canvas', () => {
             data: { kind: 'objection', bidirectional: false, isParallel: true },
           }),
         ]);
+      });
+    });
+  });
+
+  describe('GIVEN a reference to a node with a long text', () => {
+    beforeEach(async () => {
+      overflowLabels();
+      vi.mocked(getCanvasContent).mockResolvedValue({ nodes: [referenceNode('ref')], edges: [], authors: {} });
+      render(
+        <ReactFlowProvider>
+          <Canvas workspaceId="ws-1" threadId={THREAD_ID} />
+        </ReactFlowProvider>,
+      );
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(0);
+      });
+    });
+
+    describe('WHEN two quick presses ask for the rest of the text and the second one lands on the text itself', () => {
+      beforeEach(() => {
+        doubleClick(screen.getByText(TRANSLATIONS.platform.canvas.node.showMore), screen.getByText('Origin node'));
+      });
+
+      test('THEN the text opens and the other thread does not', () => {
+        expect(screen.getByText(TRANSLATIONS.platform.canvas.node.showLess)).toBeInTheDocument();
+        expect(router.push).not.toHaveBeenCalled();
+      });
+    });
+
+    describe('WHEN the text is double-clicked', () => {
+      beforeEach(() => {
+        doubleClick(screen.getByText('Origin node'), screen.getByText('Origin node'));
+      });
+
+      test('THEN the referenced node opens in its thread', () => {
+        expect(router.push).toHaveBeenCalledExactlyOnceWith(REFERENCE_TARGET_URL);
       });
     });
   });

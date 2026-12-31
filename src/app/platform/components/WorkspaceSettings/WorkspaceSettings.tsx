@@ -1,5 +1,6 @@
 'use client';
 
+import { clsx } from 'clsx';
 import { X } from 'lucide-react';
 import { useId, useState } from 'react';
 
@@ -13,10 +14,11 @@ import {
   GeneralSection,
   MembersSection,
   RolesSection,
+  VisibilitySection,
   WorkspaceSettingsSidebar,
   WorkspaceSettingsSkeleton,
 } from './fragments';
-import { useWorkspaceSettings } from './hooks';
+import { useWorkspaceSettings, useWorkspaceVisibility } from './hooks';
 
 interface IWorkspaceSettingsProps {
   workspaceId: string;
@@ -39,6 +41,10 @@ export const WorkspaceSettings = ({
   const titleId = useId();
   const [activeSection, setActiveSection] = useState<TWorkspaceSettingsSection>('general');
   const settings = useWorkspaceSettings(workspaceId, onWorkspacesChanged);
+  const visibility = settings.workspace?.visibility ?? 'open';
+  const isVisibilitySection = activeSection === 'visibility';
+  const isShowingRestrictions = isVisibilitySection && visibility === 'restricted';
+  const restrictions = useWorkspaceVisibility(workspaceId, isShowingRestrictions);
 
   const handleLeave = async (id: string) => {
     const isLeft = await onLeave(id);
@@ -84,6 +90,23 @@ export const WorkspaceSettings = ({
       );
     }
 
+    if (isVisibilitySection) {
+      return (
+        <VisibilitySection
+          visibility={visibility}
+          roles={settings.roles}
+          members={settings.members}
+          items={restrictions.items}
+          rules={restrictions.rules}
+          hasFailed={restrictions.hasFailed}
+          onRetry={restrictions.retry}
+          onChangeVisibility={settings.changeVisibility}
+          onSaveVisibility={restrictions.saveVisibility}
+          onFollowRole={restrictions.followRole}
+        />
+      );
+    }
+
     return (
       <RolesSection
         roles={settings.roles}
@@ -105,13 +128,17 @@ export const WorkspaceSettings = ({
       overflowHidden
       labelledBy={titleId}
       isFullScreenOnPhone
-      className="h-[min(86dvh,56rem)]"
+      className="h-[clamp(36rem,86dvh,56rem)]"
     >
       <div
         data-tour="workspaceSettingsModal"
         className="relative flex h-full rounded-2xl font-grotesk text-[color:var(--text)] compact:flex-col"
       >
-        <WorkspaceSettingsSidebar activeSection={activeSection} onSectionChange={setActiveSection} />
+        <WorkspaceSettingsSidebar
+          activeSection={activeSection}
+          canManageWorkspace={settings.canManageWorkspace}
+          onSectionChange={setActiveSection}
+        />
 
         <button
           type="button"
@@ -124,16 +151,27 @@ export const WorkspaceSettings = ({
 
         <div
           key={activeSection}
-          className="scrollbar-hidden @container min-w-0 flex-1 overflow-y-auto px-[clamp(1.25rem,3vw,2.5rem)] py-8 compact:min-h-0 compact:border-t compact:border-[color:var(--border)] compact:py-5"
+          className={clsx(
+            'group/section scrollbar-hidden @container min-w-0 flex-1 overflow-y-auto px-[clamp(1.25rem,3vw,2.5rem)] py-[clamp(1.25rem,4dvh,2rem)] compact:min-h-0 compact:border-t compact:border-[color:var(--border)] compact:py-5',
+            isVisibilitySection && 'flex flex-col compact:pb-[max(1.25rem,var(--safe-bottom))]',
+          )}
         >
           <h2
             id={titleId}
-            className="mb-6 font-grotesk text-lg font-semibold tracking-tight text-[color:var(--text-strong)] compact:sr-only"
+            className="mb-[clamp(0.75rem,3dvh,1.5rem)] font-grotesk text-lg font-semibold tracking-tight text-[color:var(--text-strong)] group-has-data-visibility-editor/section:sr-only compact:sr-only"
           >
             {t.platform.workspaceSettings.sections[activeSection]}
           </h2>
 
-          <div data-tour={WORKSPACE_SECTION_ANCHORS[activeSection]}>{renderSection()}</div>
+          <div
+            data-tour={WORKSPACE_SECTION_ANCHORS[activeSection]}
+            className={clsx(
+              isVisibilitySection && 'flex flex-1 flex-col',
+              isShowingRestrictions && 'min-h-72 low:min-h-auto compact-wide:has-data-visibility-editor:min-h-44',
+            )}
+          >
+            {renderSection()}
+          </div>
         </div>
       </div>
     </Modal>

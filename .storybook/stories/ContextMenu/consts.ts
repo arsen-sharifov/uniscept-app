@@ -53,7 +53,6 @@ export const ctxReferenceNode: TReferenceNode = {
   type: ECanvasNodeType.Reference,
   position: { x: 0, y: 0 },
   data: {
-    label: 'Provenance keeps reasoning auditable.',
     sourceNodeId: 'src-node',
     sourceNodeLabel: 'Provenance keeps reasoning auditable.',
     sourceThreadId: 'src-thread',

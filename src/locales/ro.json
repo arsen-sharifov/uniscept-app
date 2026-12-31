@@ -133,7 +133,8 @@
       "invalidEmail": "Această adresă de email nu pare validă.",
       "weakPassword": "Parola este prea slabă. Folosiți cel puțin 8 caractere.",
       "samePassword": "Parola nouă trebuie să difere de cea actuală.",
-      "ownsSharedWorkspaces": "Transferați sau ștergeți spațiile pe care le partajați cu alții înainte de a vă șterge contul."
+      "ownsSharedWorkspaces": "Transferați sau ștergeți spațiile pe care le partajați cu alții înainte de a vă șterge contul.",
+      "holdsHiddenItems": "Acest folder conține ceva ce nu puteți vedea, așa că nu îl puteți șterge."
     },
     "errorTitles": {
       "createFailed": "Nu s-a putut crea",
@@ -363,6 +364,7 @@
       "reference": {
         "badge": "Referință",
         "openLabel": "Deschideți {name}",
+        "noAccess": "Nu aveți acces la acest fir",
         "workspaceFallback": "spațiu de lucru"
       },
       "comments": {
@@ -554,7 +556,7 @@
         },
         "baseOwnWorkspace": {
           "title": "Creați-vă propriul spațiu",
-          "body": "Rolul pe care îl aveți aici nu vă permite să construiți, așa că pânza va fi într-un spațiu propriu. Deschideți comutatorul și creați un spațiu nou."
+          "body": "Accesul pe care îl aveți aici nu vă permite să construiți, așa că pânza va fi într-un spațiu propriu. Deschideți comutatorul și creați un spațiu nou."
         },
         "baseThread": {
           "title": "Creați un fir",
@@ -626,7 +628,7 @@
         },
         "structureFolder": {
           "title": "Creați un folder",
-          "body": "Folderele sunt opționale. Grupează fire și nimic mai mult."
+          "body": "Folderele sunt opționale. Grupează fire, iar accesul se poate stabili pentru un folder întreg, nu pentru fiecare fir în parte."
         },
         "structureNest": {
           "title": "Puneți un fir în el",
@@ -702,7 +704,7 @@
         },
         "membersWhat": {
           "title": "Rolurile se aplică întregului spațiu",
-          "body": "Accesul se stabilește o dată pentru spațiu, nu pentru fiecare pânză. Un rol decide dacă cineva poate edita pânzele, doar comenta sau doar citi."
+          "body": "Un rol decide dacă cineva poate edita pânzele, doar comenta sau doar citi. Ce vede se stabilește separat, de cei care gestionează spațiul."
         },
         "membersOpen": {
           "title": "Deschideți setările spațiului",
@@ -722,7 +724,7 @@
         },
         "membersPermissions": {
           "title": "Ce controlează un rol",
-          "body": "Editarea pânzei, comentariile, gestionarea firelor și folderelor, a membrilor, a rolurilor și a spațiului însuși. Un rol este doar acest set de comutatoare."
+          "body": "Editarea pânzei, comentariile, gestionarea firelor și folderelor, a membrilor, a rolurilor și a spațiului însuși. Un rol este doar acest set de comutatoare, iar ce văd persoanele se stabilește în Vizibilitate."
         },
         "settingsWhat": {
           "title": "Aceste setări sunt ale dumneavoastră",
@@ -1165,7 +1167,8 @@
       "sections": {
         "general": "General",
         "members": "Membri",
-        "roles": "Roluri"
+        "roles": "Roluri",
+        "visibility": "Vizibilitate"
       },
       "roleNames": {
         "owner": "Proprietar",
@@ -1255,6 +1258,51 @@
         "deleted": "Rol șters",
         "deleteFailed": "Nu s-a putut șterge rolul"
       },
+      "visibility": {
+        "hint": "Alegeți ce văd persoanele în acest spațiu. Rolul stabilește în continuare ce pot face acolo.",
+        "optionsLabel": "Vizibilitatea spațiului",
+        "open": "Deschis",
+        "openDescription": "Toți membrii văd toate firele și folderele.",
+        "restricted": "Restricționat",
+        "restrictedDescription": "Fiecare rol sau persoană vede ce alegeți.",
+        "reopenPrompt": "Toți membrii vor vedea toate firele și folderele. Restricțiile se păstrează pentru data viitoare.",
+        "reopenConfirm": "Deschideți pentru toți",
+        "cancel": "Anulați",
+        "changed": "Vizibilitate actualizată",
+        "changeFailed": "Vizibilitatea nu a putut fi schimbată",
+        "change": "Schimbați",
+        "followRole": "Reveniți la rol",
+        "followRolePrompt": "Eliminați vizibilitatea proprie a persoanei?",
+        "ownBadge": "Vizibilitate proprie",
+        "alwaysSeesAll": "Vede întotdeauna tot",
+        "seesAll": "Vede tot",
+        "seesNothing": "Deocamdată nu vede nimic",
+        "seesExcept": "Tot, în afară de {count, plural, one {# element} few {# elemente} other {# de elemente}}",
+        "seesOnly": "Doar {count, plural, one {# element} few {# elemente} other {# de elemente}}",
+        "followsRole": "La fel ca rolul {role}",
+        "audienceTitle": "Cine ce vede",
+        "rolesSummary": "{count, plural, =0 {Fără restricții} one {# restricționat} other {# restricționate}}",
+        "membersSummary": "{count, plural, =0 {La fel ca rolurile} other {# cu vizibilitate proprie}}",
+        "audienceSummary": "{count, plural, =0 {Toți văd tot} one {# ascuns pentru cineva} other {# ascunse pentru cineva}}",
+        "audienceEveryone": "Toți",
+        "audienceCount": "{count, number} din {total, number}",
+        "noItems": "Încă nu există fire sau foldere.",
+        "modeLabel": "Ce se vede",
+        "except": "Tot, în afară de ce alegeți",
+        "exceptDescription": "Restul e vizibil, inclusiv elementele noi.",
+        "only": "Doar ce alegeți",
+        "onlyDescription": "Restul e ascuns, în afară de ceea ce creează ei.",
+        "exceptList": "Alegeți ce să ascundeți",
+        "onlyList": "Alegeți ce să arătați",
+        "folderHint": "Un folder acoperă tot ce conține, inclusiv ce se adaugă mai târziu.",
+        "detachedNote": "Firele și folderele vizibile dintr-un folder ascuns apar la nivelul rădăcină, fără numele lui.",
+        "visible": "Vizibil",
+        "hidden": "Ascuns",
+        "roleCaption": "Se aplică tuturor celor cu acest rol, în afară de persoanele cu vizibilitate proprie.",
+        "personCaption": "Se aplică în locul a ceea ce arată rolul {role}.",
+        "save": "Salvați",
+        "saving": "Se salvează…"
+      },
       "permissions": {
         "canEditCanvas": {
           "name": "Editează pânza",
@@ -1278,7 +1326,7 @@
         },
         "canManageWorkspace": {
           "name": "Gestionează spațiul de lucru",
-          "description": "Redenumește sau șterge spațiul de lucru."
+          "description": "Redenumește sau șterge spațiul de lucru și stabilește ce văd ceilalți."
         }
       }
     }

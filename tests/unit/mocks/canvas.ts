@@ -146,7 +146,6 @@ export const referenceNode = (id: string, data?: Partial<IReferenceNodeData>): T
   type: ECanvasNodeType.Reference,
   position: { x: 0, y: 0 },
   data: {
-    label: 'Ref',
     sourceNodeId: 'origin',
     sourceNodeLabel: 'Origin node',
     sourceThreadId: 'th-2',
@@ -156,6 +155,15 @@ export const referenceNode = (id: string, data?: Partial<IReferenceNodeData>): T
     ...data,
   },
 });
+
+export const hiddenReferenceNode = (id: string, data?: Partial<IReferenceNodeData>): TReferenceNode =>
+  referenceNode(id, {
+    sourceThreadId: '',
+    sourceThreadName: '',
+    sourceWorkspaceId: '',
+    sourceWorkspaceName: '',
+    ...data,
+  });
 
 export const createReferenceNodeOp = (id: string): TCanvasOperation => ({
   type: 'createReferenceNode',
@@ -272,6 +280,12 @@ export const nodeReference = (id: string): INodeReference => ({
 });
 
 export const EMPTY_NODE_REFERENCE: INodeReference = { ...nodeReference('r3'), label: '' };
+
+export const FORMATTED_NODE_REFERENCE: INodeReference = {
+  ...nodeReference('r4'),
+  label: FORMATTED_TEXT,
+  richLabel: FORMATTED_DOCUMENT,
+};
 
 export const saveState = (overrides: Partial<ISaveState>): ISaveState => ({
   status: 'idle',

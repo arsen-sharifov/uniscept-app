@@ -42,6 +42,34 @@ export const openSection = async (modal: Locator, name: string): Promise<void> =
   await expect(modal.getByRole('heading', { name, exact: true })).toBeVisible();
 };
 
+export const getVisibilityHeader = (modal: Locator, name: string): Locator =>
+  modal.getByRole('region', { name, exact: true }).getByRole('heading').getByRole('button');
+
+export const openVisibilityBlock = async (modal: Locator, name: string): Promise<Locator> => {
+  await getVisibilityHeader(modal, name).click();
+  await expect(getVisibilityHeader(modal, name)).toHaveAttribute('aria-expanded', 'true');
+
+  return modal.getByRole('region', { name, exact: true });
+};
+
+export const getChangeVisibilityButton = (modal: Locator, name: string): Locator =>
+  modal.getByRole('button', { name: `${COPY.platform.workspaceSettings.visibility.change}: ${name}`, exact: true });
+
+export const getFollowRoleButton = (modal: Locator, name: string): Locator =>
+  modal.getByRole('button', {
+    name: `${COPY.platform.workspaceSettings.visibility.followRole}: ${name}`,
+    exact: true,
+  });
+
+export const getFollowRoleConfirmation = (modal: Locator): Locator =>
+  modal.getByRole('button', { name: COPY.platform.workspaceSettings.visibility.followRole, exact: true });
+
+export const getSaveVisibilityButton = (modal: Locator): Locator =>
+  modal.getByRole('button', { name: COPY.platform.workspaceSettings.visibility.save, exact: true });
+
+export const getVisibilityItem = (modal: Locator, name: string): Locator =>
+  modal.getByRole('group').getByRole('button', { name });
+
 export const inviteTeammate = async (modal: Locator, email: string): Promise<void> => {
   await openSection(modal, COPY.platform.workspaceSettings.sections.members);
   await modal.getByPlaceholder(COPY.platform.workspaceSettings.members.emailPlaceholder).fill(email);

@@ -3,6 +3,7 @@ import {
   type ICanvasNodeWithThreadRow,
   type ICanvasSnapshot,
   type INodeReference,
+  type IReferenceQuoteRow,
   type IReferenceTargetMeta,
 } from '@interfaces';
 
@@ -13,10 +14,33 @@ import { getCanvasEdges } from './canvasEdge';
 import { getCanvasNodes } from './canvasNode';
 import { REFERENCE_SEARCH_LIMIT, REFERENCE_TARGET_COUNT_SELECT, REFERENCE_TARGET_SELECT } from './consts';
 import { getNodeComments } from './nodeComment';
-import { readRowsByIds, rowToEdge, rowToNode, toCanvasAuthors, toNodeReference, toReferenceTargetMeta } from './utils';
+import {
+  readRowsByIds,
+  rowToEdge,
+  rowToNode,
+  toCanvasAuthors,
+  toNodeReference,
+  toQuotedTargetMeta,
+  toReferenceTargetMeta,
+} from './utils';
 import { getWorkspaceMembers } from './workspaceMember';
 
-const getReferenceTargetsByIds = async (nodeIds: string[]): Promise<Record<string, IReferenceTargetMeta>> => {
+const getReferenceQuotes = async (threadId: string): Promise<Record<string, IReferenceTargetMeta>> => {
+  const supabase = createClient();
+
+  const { data, error } = await supabase.rpc('get_reference_quotes', { p_thread_id: threadId });
+
+  if (error) throw error;
+
+  return Object.fromEntries(
+    ((data ?? []) as IReferenceQuoteRow[]).map((row) => [row.source_node_id, toQuotedTargetMeta(row)]),
+  );
+};
+
+const getReferenceTargets = async (
+  threadId: string,
+  nodeIds: string[],
+): Promise<Record<string, IReferenceTargetMeta>> => {
   const supabase = createClient();
 
   const rows = await readRowsByIds(nodeIds, (chunk, from, to) =>
@@ -29,7 +53,10 @@ const getReferenceTargetsByIds = async (nodeIds: string[]): Promise<Record<strin
       .returns<ICanvasNodeWithThreadRow[]>(),
   );
 
-  return Object.fromEntries(rows.map((row) => [row.id, toReferenceTargetMeta(row)]));
+  const targets = Object.fromEntries(rows.map((row) => [row.id, toReferenceTargetMeta(row)]));
+  if (nodeIds.every((id) => targets[id])) return targets;
+
+  return { ...(await getReferenceQuotes(threadId)), ...targets };
 };
 
 const assertWorkspaceThread = async (workspaceId: string, threadId: string): Promise<void> => {
@@ -60,7 +87,7 @@ export const getCanvasContent = async (workspaceId: string, threadId: string): P
 
   const [commentRows, referenceTargets] = await Promise.all([
     getNodeComments(nodeIds),
-    getReferenceTargetsByIds(referenceTargetIds),
+    getReferenceTargets(threadId, referenceTargetIds),
   ]);
 
   const commentsByNode = groupBy(commentRows, (comment) => comment.node_id);

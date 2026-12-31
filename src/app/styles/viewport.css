@@ -10,6 +10,12 @@
   }
 }
 
+@custom-variant low {
+  @media (height < 30rem), (pointer: coarse) and (min-width: 600px) and (max-height: 500px) {
+    @slot;
+  }
+}
+
 @custom-variant compact-wide {
   @media (pointer: coarse) and (min-width: 600px) and (max-height: 500px) {
     @slot;

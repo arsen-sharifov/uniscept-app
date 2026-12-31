@@ -1,4 +1,4 @@
-import { COPY } from '../../consts';
+import { COPY, LONG_FINDINGS } from '../../consts';
 import { expect, test } from '../../fixtures';
 import {
   addNodeAt,
@@ -108,6 +108,28 @@ test.describe('node building', () => {
 
       test('THEN the node is still there', async ({ page }) => {
         await expect(getNodes(page)).toHaveCount(1);
+      });
+    });
+  });
+});
+
+test.describe('node reading', () => {
+  test.describe('GIVEN a canvas holding a node with a long text', () => {
+    test.beforeEach(async ({ page, workspace, account }) => {
+      const thread = await seedThread(workspace.id, 'Findings', account.id, { question: 'What did we learn?' });
+      await seedNodes(thread.id, account.id, [{ ...LONG_FINDINGS, y: 260 }]);
+      await page.goto(`/platform/${workspace.id}/${thread.id}`);
+      await waitForCanvas(page);
+    });
+
+    test.describe('WHEN two quick presses ask for the rest of the text', () => {
+      test.beforeEach(async ({ page }) => {
+        await getNodes(page).getByRole('button', { name: COPY.platform.canvas.node.showMore }).dblclick();
+      });
+
+      test('THEN the text opens for reading and not for editing', async ({ page }) => {
+        await expect(getNodes(page).getByRole('listitem').last()).toBeInViewport();
+        await expect(getNodes(page).getByRole('textbox')).toHaveCount(0);
       });
     });
   });

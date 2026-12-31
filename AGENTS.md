@@ -89,6 +89,7 @@ A large change sets up new infrastructure or reworks a whole area, like a new te
 - A connection is an ordinary line or an objection, drawn with Connect as objection: its own color, an Objection label and a bar at its target, with no automatic effect. The question can neither object nor be objected to.
 - Verdicts are manual: a person marks any canvas node valid, invalid or the answer at any time. The answer is a verdict of its own: marking a node as the answer replaces its verdict, and marking the answer valid or invalid or unmarking it asks first. A verdict changes no other node, and there is no Affected state. A thread is resolved while it has an answer. One answer per canvas.
 - Roles per workspace: Owner (transfer only), Member, Viewer, custom roles over six permissions.
+- Visibility per workspace: Open, or Restricted, where each role or a single person sees either everything except the chosen threads and folders or only the chosen ones. A folder covers everything inside it. People who manage the workspace always see everything.
 - Terms: Thread, never Topic. Sign In, not Login. The mascots are Nodi and Ergo.
 - Closed beta: sign-up needs an invite code or a workspace invitation. Deferred: plans and billing, canvas-level comments, Realtime sync, voting governance, notification delivery. Do not build them unasked.
 
@@ -183,6 +184,7 @@ A large change sets up new infrastructure or reworks a whole area, like a new te
 ### [Permissions](https://app.notion.com/p/39a666ffe87681e29f4bc77adec2a713) and [migrations](https://app.notion.com/p/3fd666ffe876812caf23dabb39882e4e)
 
 - RLS and SECURITY DEFINER RPCs are the security boundary; `permissionsStore` only shapes the UI, which hides what the user cannot do.
+- What a person sees goes through `can_see_item`: the policies of `folders` and `threads` call it, nodes, connections and comments inherit it, and a SECURITY DEFINER function that touches a canvas, a thread or a folder calls it next to the permission check. Reference nodes store no text of their source: everyone who sees the canvas gets it through `get_reference_quotes`, and only opening the source needs access to its thread.
 - Migrations: `<YYYYMMDD>000000_<snake_case_change>.sql`, newer than the last released one, no comments. Never edit a migration on `main`; a branch adds one file with each object once in its final form, backward compatible with the live code.
 - A new table gets RLS and explicit column grants in the migration that adds it; a new client-written column joins the `grant insert (...)` list and `grant update (...)` when editable. RPCs pin `search_path`, re-check rights and enforce the grant ceiling.
 - An RLS policy never queries its own table (42P17); wrap the check in a SECURITY DEFINER helper.

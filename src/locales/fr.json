@@ -133,7 +133,8 @@
       "invalidEmail": "Cette adresse email ne semble pas valide.",
       "weakPassword": "Mot de passe trop faible. Utilisez au moins 8 caractères.",
       "samePassword": "Le nouveau mot de passe doit être différent de l'actuel.",
-      "ownsSharedWorkspaces": "Transférez ou supprimez les espaces que vous partagez avec d'autres personnes avant de supprimer votre compte."
+      "ownsSharedWorkspaces": "Transférez ou supprimez les espaces que vous partagez avec d'autres personnes avant de supprimer votre compte.",
+      "holdsHiddenItems": "Ce dossier contient un élément que vous ne pouvez pas voir, vous ne pouvez donc pas le supprimer."
     },
     "errorTitles": {
       "createFailed": "Impossible de créer",
@@ -363,6 +364,7 @@
       "reference": {
         "badge": "Référence",
         "openLabel": "Ouvrir {name}",
+        "noAccess": "Vous n'avez pas accès à ce fil",
         "workspaceFallback": "espace de travail"
       },
       "comments": {
@@ -554,7 +556,7 @@
         },
         "baseOwnWorkspace": {
           "title": "Créez votre propre espace",
-          "body": "Votre rôle dans cet espace ne vous permet pas de construire, le canevas ira donc dans un espace à vous. Ouvrez le sélecteur et créez un nouvel espace."
+          "body": "Votre accès à cet espace ne vous permet pas d'y construire, le canevas ira donc dans un espace à vous. Ouvrez le sélecteur et créez un nouvel espace."
         },
         "baseThread": {
           "title": "Créez un fil",
@@ -626,7 +628,7 @@
         },
         "structureFolder": {
           "title": "Créez un dossier",
-          "body": "Les dossiers sont facultatifs. Ils regroupent des fils, rien de plus."
+          "body": "Les dossiers sont facultatifs. Ils regroupent des fils, et l'accès peut se régler d'un coup pour tout un dossier."
         },
         "structureNest": {
           "title": "Placez-y un fil",
@@ -702,7 +704,7 @@
         },
         "membersWhat": {
           "title": "Les rôles valent pour tout l'espace",
-          "body": "L'accès se règle une fois par espace, pas par canevas. Un rôle décide si quelqu'un peut modifier les canevas, seulement commenter, ou seulement lire."
+          "body": "Un rôle décide si quelqu'un peut modifier les canevas, seulement commenter, ou seulement lire. Ce que la personne voit se règle à part, par ceux qui gèrent l'espace."
         },
         "membersOpen": {
           "title": "Ouvrez les paramètres de l'espace",
@@ -722,7 +724,7 @@
         },
         "membersPermissions": {
           "title": "Ce qu'un rôle contrôle",
-          "body": "Modifier le canevas, commenter, gérer les fils et dossiers, les membres, les rôles et l'espace lui-même. Un rôle n'est rien d'autre que cet ensemble d'interrupteurs."
+          "body": "Modifier le canevas, commenter, gérer les fils et dossiers, les membres, les rôles et l'espace lui-même. Un rôle n'est rien d'autre que cet ensemble d'interrupteurs ; ce que les personnes voient se règle dans Visibilité."
         },
         "settingsWhat": {
           "title": "Ces paramètres sont les vôtres",
@@ -1165,7 +1167,8 @@
       "sections": {
         "general": "Général",
         "members": "Membres",
-        "roles": "Rôles"
+        "roles": "Rôles",
+        "visibility": "Visibilité"
       },
       "roleNames": {
         "owner": "Propriétaire",
@@ -1255,6 +1258,51 @@
         "deleted": "Rôle supprimé",
         "deleteFailed": "Impossible de supprimer le rôle"
       },
+      "visibility": {
+        "hint": "Choisissez ce que les personnes voient dans cet espace. Leur rôle décide toujours de ce qu'elles peuvent y faire.",
+        "optionsLabel": "Visibilité de l'espace",
+        "open": "Ouvert",
+        "openDescription": "Tous les membres voient tous les fils et dossiers.",
+        "restricted": "Restreint",
+        "restrictedDescription": "Chaque rôle ou personne voit ce que vous choisissez.",
+        "reopenPrompt": "Tous les membres verront tous les fils et dossiers. Les restrictions sont conservées pour la prochaine fois.",
+        "reopenConfirm": "Ouvrir à tous",
+        "cancel": "Annuler",
+        "changed": "Visibilité mise à jour",
+        "changeFailed": "Impossible de modifier la visibilité",
+        "change": "Modifier",
+        "followRole": "Revenir au rôle",
+        "followRolePrompt": "Retirer sa visibilité propre ?",
+        "ownBadge": "Visibilité propre",
+        "alwaysSeesAll": "Voit toujours tout",
+        "seesAll": "Voit tout",
+        "seesNothing": "Ne voit rien pour l'instant",
+        "seesExcept": "Tout sauf {count, plural, one {# élément} other {# éléments}}",
+        "seesOnly": "Seulement {count, plural, one {# élément} other {# éléments}}",
+        "followsRole": "Comme le rôle {role}",
+        "audienceTitle": "Qui voit quoi",
+        "rolesSummary": "{count, plural, =0 {Aucune restriction} one {# restreint} other {# restreints}}",
+        "membersSummary": "{count, plural, =0 {Comme leurs rôles} other {# avec visibilité propre}}",
+        "audienceSummary": "{count, plural, =0 {Tout le monde voit tout} one {# masqué pour certains} other {# masqués pour certains}}",
+        "audienceEveryone": "Tout le monde",
+        "audienceCount": "{count, number} sur {total, number}",
+        "noItems": "Il n'y a pas encore de fils ni de dossiers.",
+        "modeLabel": "Ce qui est visible",
+        "except": "Tout sauf la sélection",
+        "exceptDescription": "Le reste est visible, nouveaux éléments compris.",
+        "only": "Seulement la sélection",
+        "onlyDescription": "Le reste est masqué, sauf ce qu'elles créent.",
+        "exceptList": "Choisissez ce qu'il faut masquer",
+        "onlyList": "Choisissez ce qu'il faut montrer",
+        "folderHint": "Un dossier couvre tout ce qu'il contient, y compris ce qui y sera ajouté plus tard.",
+        "detachedNote": "Les fils et dossiers visibles d'un dossier masqué apparaissent au niveau racine, sans son nom.",
+        "visible": "Visible",
+        "hidden": "Masqué",
+        "roleCaption": "S'applique à toutes les personnes ayant ce rôle, sauf celles qui ont leur propre visibilité.",
+        "personCaption": "S'applique à la place de ce que montre le rôle {role}.",
+        "save": "Enregistrer",
+        "saving": "Enregistrement…"
+      },
       "permissions": {
         "canEditCanvas": {
           "name": "Modifier le canevas",
@@ -1278,7 +1326,7 @@
         },
         "canManageWorkspace": {
           "name": "Gérer l'espace de travail",
-          "description": "Renommer ou supprimer l'espace de travail."
+          "description": "Renommer ou supprimer l'espace de travail et choisir ce que voient les autres."
         }
       }
     }

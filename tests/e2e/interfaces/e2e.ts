@@ -1,4 +1,4 @@
-import type { IScreenPoint, ISize, TNodeStatus, TTranslations } from '@interfaces';
+import type { IRichTextDocument, IScreenPoint, ISize, TNodeStatus, TTranslations, TVisibilityMode } from '@interfaces';
 
 export type TE2ERoleKey = 'owner' | 'member' | 'viewer';
 
@@ -33,6 +33,12 @@ export interface IE2ERolePermissions {
   canComment?: boolean;
 }
 
+export interface IE2EVisibility {
+  mode: TVisibilityMode;
+  folderIds?: string[];
+  threadIds?: string[];
+}
+
 export interface IE2EThread {
   id: string;
   name: string;
@@ -41,6 +47,7 @@ export interface IE2EThread {
 
 export interface IE2ENodeSeed {
   label: string;
+  richLabel?: IRichTextDocument;
   x: number;
   y: number;
   status?: NonNullable<TNodeStatus>;

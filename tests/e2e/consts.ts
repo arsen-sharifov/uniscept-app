@@ -72,6 +72,8 @@ export const TOUR_CARD_SELECTOR = '[data-tour-card]';
 
 export const SETTINGS_SECTIONS_SELECTOR = '[data-tour="settingsNav"]';
 
+export const VISIBILITY_SECTION_SELECTOR = '[data-tour="workspaceSettingsVisibility"]';
+
 export const TOUR_CARD_PARTS_SELECTOR = `${TOUR_CARD_SELECTOR} > *`;
 
 export const SAVE_STATE_SELECTOR = '[data-canvas-save]';
@@ -150,7 +152,13 @@ export const RAIL_EDGE_GAP_PX = 12;
 
 export const OVERLAY_TOP_PX = 160;
 
+export const SCROLL_TO_END_PX = 5000;
+
+export const MIN_LIST_SHARE = 0.4;
+
 export const LONG_THREAD_LIST: readonly string[] = Array.from({ length: 12 }, (_, index) => `Thread ${index + 1}`);
+
+export const LONG_ROLE_LIST: readonly string[] = Array.from({ length: 12 }, (_, index) => `Role ${index + 1}`);
 
 export const TRANSLATIONS: readonly IE2ETranslation[] = [
   { name: 'English', locale: 'en-US', copy: en },
@@ -234,6 +242,10 @@ export const MIN_TOUCH_FONT_SIZE_PX = 16;
 
 export const TOUCH_MOVE_STEPS = 12;
 
+export const ROW_DRAG_STEPS = 12;
+
+export const ROW_EDGE_PX = 4;
+
 export const FINGER_STOP_MS = 100;
 
 export const LANDING_SWIPE = { from: { x: 180, y: 560 }, to: { x: 180, y: 180 } };
@@ -305,6 +317,7 @@ const WORKSPACE_SETTINGS_SECTION_KEYS: readonly (keyof typeof en.platform.worksp
   'general',
   'members',
   'roles',
+  'visibility',
 ];
 
 export const DENSE_WORKSPACE_SETTINGS_SECTION_KEYS: typeof WORKSPACE_SETTINGS_SECTION_KEYS = ['members'];
@@ -317,6 +330,39 @@ export const VALID_CLAIM: IE2ENodeSeed = {
 };
 
 export const OPEN_CLAIM: IE2ENodeSeed = { label: 'Customer support needs cover on all five days', x: 760, y: 320 };
+
+export const SALARY_REVIEW: IE2ENodeSeed = {
+  label: 'Salary review',
+  richLabel: {
+    type: 'doc',
+    content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Salary review', marks: [{ type: 'bold' }] }] }],
+  },
+  x: 460,
+  y: 440,
+};
+
+const FINDINGS_TITLE = 'What the interviews say';
+
+const FINDINGS = Array.from({ length: 14 }, (_, index) => `Finding ${index + 1}`);
+
+export const LONG_FINDINGS: IE2ENodeSeed = {
+  label: [FINDINGS_TITLE, ...FINDINGS].join('\n'),
+  richLabel: {
+    type: 'doc',
+    content: [
+      { type: 'paragraph', content: [{ type: 'text', text: FINDINGS_TITLE, marks: [{ type: 'bold' }] }] },
+      {
+        type: 'bulletList',
+        content: FINDINGS.map((text) => ({
+          type: 'listItem',
+          content: [{ type: 'paragraph', content: [{ type: 'text', text }] }],
+        })),
+      },
+    ],
+  },
+  x: 460,
+  y: 440,
+};
 
 export const SETTINGS_SCREENS = [
   { ...UPRIGHT_PHONE, sections: SETTINGS_SECTION_KEYS, workspaceSections: WORKSPACE_SETTINGS_SECTION_KEYS },

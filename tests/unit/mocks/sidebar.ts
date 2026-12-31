@@ -34,6 +34,8 @@ export const folderInput = (id: string, position: number, parentFolderId: string
   position,
 });
 
+export const detachedItem = (item: TNavItem): TNavItem => ({ ...item, isDetached: true });
+
 export const threadInput = (
   id: string,
   position: number,
@@ -103,6 +105,15 @@ export const BULK_TREE: TNavItem[] = [
   threadItem('t3'),
 ];
 
+export const DETACHED_FOLDER_TREE: TNavItem[] = [detachedItem(folderItem('fX', [threadItem('tX')])), folderItem('fY')];
+
+export const DETACHED_TREE: TNavItem[] = [
+  detachedItem(threadItem('tX')),
+  detachedItem(folderItem('fX', [threadItem('t1')])),
+  folderItem('f1', [threadItem('t2')]),
+  threadItem('t3'),
+];
+
 export const DEEP_TREE: TNavItem[] = [
   folderItem('f1', [threadItem('t1')]),
   folderItem('fD', [folderItem('fE')]),
@@ -130,6 +141,8 @@ export const MIXED_ROWS = flattenTree(
 );
 
 export const BRANCHING_ROWS = flattenTree(BRANCHING_TREE, new Set());
+
+export const DETACHED_ROWS = flattenTree(DETACHED_FOLDER_TREE, new Set());
 
 export const MOVE_TARGET_NAMES = [TRANSLATIONS.platform.sidebar.rootLevel, 'Folder f1', 'Folder f2', 'Folder f3'];
 

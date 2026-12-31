@@ -5,7 +5,8 @@ import type { IWorkspaceItem } from '@interfaces';
 import { COARSE_POINTER_QUERY } from '@constants';
 import { domRect, stubAnimationFrame, stubMediaQueries, stubScrollIntoView, stubVisualViewport } from '@mocks/browser';
 import { TRANSLATIONS, translate } from '@mocks/i18n';
-import { folderItem, myInvitation, threadItem, workspaceItem, BASE_WORKSPACES } from '@mocks/sidebar';
+import { STRUCTURE_MANAGER_ACCESS } from '@mocks/roles';
+import { folderItem, myInvitation, threadItem, workspaceItem, BASE_WORKSPACES, DETACHED_TREE } from '@mocks/sidebar';
 import { Sidebar } from '@/components/Sidebar';
 import { usePermissionsStore } from '@/lib/stores';
 
@@ -195,6 +196,98 @@ describe('Sidebar', () => {
         expect(screen.getByText(TRANSLATIONS.platform.sidebar.emptyStructureTitle)).toBeInTheDocument();
         expect(screen.queryByRole('button', { name: TRANSLATIONS.platform.sidebar.newThread })).not.toBeInTheDocument();
         expect(screen.queryByTitle(TRANSLATIONS.platform.sidebar.newFolder)).not.toBeInTheDocument();
+      });
+    });
+  });
+
+  describe('GIVEN a structure manager who also sees a thread and a folder of hidden folders', () => {
+    beforeEach(() => {
+      usePermissionsStore.getState().setAccess('ws-1', 'user-1', STRUCTURE_MANAGER_ACCESS);
+      render(
+        <Sidebar
+          items={DETACHED_TREE}
+          workspaces={BASE_WORKSPACES}
+          activeWorkspaceId="ws-1"
+          onCreateThread={onCreateThread}
+          onCreateFolder={onCreateFolder}
+          onBulkMove={onBulkMove}
+        />,
+      );
+    });
+
+    describe('WHEN it renders', () => {
+      test('THEN every row can be dragged except the two whose folder is hidden', () => {
+        expect(screen.getAllByRole('treeitem')).toHaveLength(6);
+        expect(screen.getAllByRole('button', { name: TRANSLATIONS.platform.sidebar.dragToReorder })).toHaveLength(4);
+      });
+    });
+
+    describe('WHEN a thread and a folder are created at the root', () => {
+      beforeEach(() => {
+        fireEvent.click(screen.getAllByTitle(TRANSLATIONS.platform.sidebar.newThread)[0]!);
+        fireEvent.click(screen.getAllByTitle(TRANSLATIONS.platform.sidebar.newFolder)[0]!);
+      });
+
+      test('THEN both creations are requested without a folder', () => {
+        expect(onCreateThread).toHaveBeenCalledExactlyOnceWith();
+        expect(onCreateFolder).toHaveBeenCalledExactlyOnceWith();
+      });
+    });
+
+    describe('WHEN a folder is created inside a root folder', () => {
+      beforeEach(() => {
+        fireEvent.click(screen.getAllByTitle(TRANSLATIONS.platform.sidebar.newFolder).at(-1)!);
+      });
+
+      test('THEN the creation is requested for that folder', () => {
+        expect(onCreateFolder).toHaveBeenCalledExactlyOnceWith('f1');
+      });
+    });
+
+    describe('WHEN a root thread is selected', () => {
+      beforeEach(() => {
+        fireEvent.click(screen.getByText('Thread t3'), { ctrlKey: true });
+      });
+
+      test('THEN the selection can be moved', () => {
+        expect(
+          within(selectionBar('platform.sidebar.itemsSelected', 1)).getByRole('button', {
+            name: TRANSLATIONS.platform.sidebar.moveToFolder,
+          }),
+        ).toBeInTheDocument();
+      });
+    });
+
+    describe('WHEN a thread of a hidden folder joins the selection', () => {
+      beforeEach(() => {
+        fireEvent.click(screen.getByText('Thread t3'), { ctrlKey: true });
+        fireEvent.click(screen.getByText('Thread tX'), { ctrlKey: true });
+      });
+
+      test('THEN the selection cannot be moved any more', () => {
+        expect(
+          within(selectionBar('platform.sidebar.itemsSelected', 2)).queryByRole('button', {
+            name: TRANSLATIONS.platform.sidebar.moveToFolder,
+          }),
+        ).not.toBeInTheDocument();
+      });
+    });
+  });
+
+  describe('GIVEN a structure manager who sees no threads and folders', () => {
+    beforeEach(() => {
+      usePermissionsStore.getState().setAccess('ws-1', 'user-1', STRUCTURE_MANAGER_ACCESS);
+      render(<Sidebar workspaces={BASE_WORKSPACES} activeWorkspaceId="ws-1" onCreateThread={onCreateThread} />);
+    });
+
+    describe('WHEN a thread is created from the empty structure', () => {
+      beforeEach(() => {
+        fireEvent.click(screen.getByText(TRANSLATIONS.platform.sidebar.newThread));
+      });
+
+      test('THEN it is requested at the root', () => {
+        expect(screen.getByText(TRANSLATIONS.platform.sidebar.emptyStructureTitle)).toBeInTheDocument();
+        expect(onCreateThread).toHaveBeenCalledExactlyOnceWith();
       });
     });
   });

@@ -1,4 +1,4 @@
-import { COPY } from '../../consts';
+import { COPY, LONG_FINDINGS } from '../../consts';
 import { expect, test } from '../../fixtures';
 import {
   expectSaved,
@@ -87,6 +87,41 @@ test.describe('cross-canvas references', () => {
 
       test('THEN it stays gone', async ({ page }) => {
         await expect(getReferenceNode(page)).toHaveCount(0);
+      });
+    });
+  });
+
+  test.describe('GIVEN a canvas holding a reference to a node with a long formatted text', () => {
+    test.beforeEach(async ({ page, workspace, account }) => {
+      const source = await seedThread(workspace.id, 'Source thread', account.id, { question: 'Where is the proof?' });
+      const [findingsId] = await seedNodes(source.id, account.id, [LONG_FINDINGS]);
+      const target = await seedThread(workspace.id, 'Target thread', account.id, {
+        question: 'What backs this up?',
+        position: 1,
+      });
+      await seedReferenceNode(target.id, account.id, findingsId ?? '', { label: '', x: 460, y: 260 });
+      await page.goto(`/platform/${workspace.id}/${target.id}`);
+      await waitForCanvas(page);
+    });
+
+    test.describe('WHEN the canvas opens', () => {
+      test('THEN the card reads like the node it points at, with the end folded away', async ({ page }) => {
+        const findings = getReferenceNode(page).getByRole('listitem');
+
+        await expect(getReferenceNode(page).locator('strong')).toHaveText('What the interviews say');
+        await expect(findings.first()).toBeInViewport();
+        await expect(findings.last()).not.toBeInViewport();
+      });
+    });
+
+    test.describe('WHEN the rest of the text is asked for', () => {
+      test.beforeEach(async ({ page }) => {
+        await getReferenceNode(page).getByRole('button', { name: COPY.platform.canvas.node.showMore }).click();
+      });
+
+      test('THEN the whole text can be read on the same canvas', async ({ page }) => {
+        await expect(getReferenceNode(page).getByRole('listitem').last()).toBeInViewport();
+        await expect(getReferenceNode(page)).toContainText('Source thread');
       });
     });
   });

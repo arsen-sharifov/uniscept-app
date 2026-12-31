@@ -19,6 +19,18 @@ import { getPane } from './canvas';
 export const canScrollSideways = (scroller: Locator): Promise<boolean> =>
   scroller.evaluate((element) => element.scrollWidth > element.clientWidth);
 
+export const readScrollingShares = (container: Locator): Promise<number[]> =>
+  container.evaluate((root) =>
+    [...root.querySelectorAll('*')]
+      .filter(
+        (element) =>
+          !element.closest('[inert]') &&
+          ['auto', 'scroll'].includes(getComputedStyle(element).overflowY) &&
+          element.scrollHeight > element.clientHeight + 1,
+      )
+      .map((element) => element.clientHeight / root.clientHeight),
+  );
+
 export const readGapBelowHeader = async (page: Page, sectionSelector: string): Promise<number> => {
   const [header, section] = await Promise.all([
     page.getByRole('banner').boundingBox(),
@@ -58,6 +70,7 @@ export const readClippedTexts = (containers: Locator, userTexts: readonly string
 
     return roots
       .flatMap((root) => [root, ...root.querySelectorAll('*')])
+      .filter((element) => !element.closest('[inert]'))
       .flatMap((element) => [...element.childNodes])
       .filter((node): node is Text => node instanceof Text && node.textContent.trim() !== '' && isClipped(node))
       .map((text) => text.textContent.trim());
@@ -138,7 +151,12 @@ export const readSmallTargets = (container: Locator): Promise<string[]> =>
       };
 
       return [...root.querySelectorAll<HTMLElement>(selector)]
-        .filter((target) => target.checkVisibility({ visibilityProperty: true }) && target.offsetWidth > 1)
+        .filter(
+          (target) =>
+            !target.closest('[inert]') &&
+            target.checkVisibility({ visibilityProperty: true }) &&
+            target.offsetWidth > 1,
+        )
         .map((target) => ({
           name: target.getAttribute('aria-label') ?? (target.textContent.trim() || target.id),
           sizes: measureReach(target),

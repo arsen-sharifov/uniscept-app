@@ -1,7 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest';
 
-import { BACKDATED_TIMESTAMP } from '../../consts';
+import { BACKDATED_TIMESTAMP, MISSING_ROW_ID } from '../../consts';
 import type {
   IIntegrationAccount,
   IIntegrationResponse,
@@ -157,6 +157,97 @@ describe('can_grant_role', () => {
       test('THEN execution is denied', () => {
         expect(response.error?.code).toBe('42501');
         expect(response.error?.message).toMatch(/permission denied for function/);
+      });
+    });
+  });
+});
+
+describe('visibility helpers', () => {
+  describe('GIVEN a signed-in account', () => {
+    describe('WHEN it calls the helpers behind the visibility checks', () => {
+      let responses: IIntegrationResponse[];
+
+      beforeEach(async () => {
+        responses = await Promise.all([
+          strangerClient.rpc('active_visibility_rule', { p_workspace_id: workspace.id, p_user_id: owner.id }),
+          strangerClient.rpc('is_shown_by_rule', { p_rule_id: null, p_item_id: null, p_folder_id: null }),
+          strangerClient.rpc('can_move_between', {
+            p_workspace_id: workspace.id,
+            p_from_folder_id: null,
+            p_to_folder_id: null,
+          }),
+          strangerClient.rpc('can_edit_node_canvas', { p_node_id: MISSING_ROW_ID }),
+          strangerClient.rpc('replace_visibility_rule_items', {
+            p_rule_id: MISSING_ROW_ID,
+            p_base: null,
+            p_previous_item_ids: [],
+            p_item_ids: [],
+          }),
+        ]);
+      });
+
+      test('THEN every execution is denied', () => {
+        expect(responses.map((response) => response.error?.message)).toEqual(
+          responses.map(() => expect.stringMatching(/permission denied for function/)),
+        );
+      });
+    });
+  });
+});
+
+describe('visibility rpcs', () => {
+  describe('GIVEN a visitor without a session', () => {
+    describe('WHEN they read and change what people see', () => {
+      let responses: IIntegrationResponse[];
+
+      beforeEach(async () => {
+        const roleId = await getRoleId(workspace.id, 'member');
+        const member = { p_workspace_id: workspace.id, p_user_id: owner.id };
+        responses = await Promise.all([
+          anonClient.rpc('get_visibility_rules', { p_workspace_id: workspace.id }),
+          anonClient.rpc('get_reference_quotes', { p_thread_id: MISSING_ROW_ID }),
+          anonClient.rpc('set_role_visibility', {
+            p_role_id: roleId,
+            p_mode: 'only',
+            p_previous_item_ids: [],
+            p_item_ids: [],
+          }),
+          anonClient.rpc('set_member_visibility', {
+            ...member,
+            p_mode: 'only',
+            p_previous_item_ids: [],
+            p_item_ids: [],
+          }),
+          anonClient.rpc('reset_member_visibility', member),
+        ]);
+      });
+
+      test('THEN every execution is denied', () => {
+        expect(responses.map((response) => response.error?.message)).toEqual(
+          responses.map(() => expect.stringMatching(/permission denied for function/)),
+        );
+      });
+    });
+  });
+});
+
+describe('item order rpcs', () => {
+  describe('GIVEN a visitor without a session', () => {
+    describe('WHEN they place items and ask for the next place', () => {
+      let responses: IIntegrationResponse[];
+
+      beforeEach(async () => {
+        const list = { p_workspace_id: workspace.id, p_parent_folder_id: null };
+        responses = await Promise.all([
+          anonClient.rpc('place_items', { ...list, p_moved_ids: [], p_item_ids: [] }),
+          anonClient.rpc('get_next_item_position', list),
+        ]);
+      });
+
+      test('THEN every execution is denied', () => {
+        expect(responses.map((response) => response.error?.message)).toEqual(
+          responses.map(() => expect.stringMatching(/permission denied for function/)),
+        );
       });
     });
   });

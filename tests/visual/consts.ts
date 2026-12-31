@@ -186,6 +186,21 @@ export const VISUAL_CONFIG: IVisualConfig = {
       capture: 'canvasNode',
     },
     {
+      name: 'reference-node-formatted',
+      storyId: 'components-canvas-referencenode--formatted',
+      capture: 'canvasNode',
+    },
+    {
+      name: 'reference-node-long-label',
+      storyId: 'components-canvas-referencenode--long-label',
+      capture: 'canvasNode',
+    },
+    {
+      name: 'reference-node-no-access',
+      storyId: 'components-canvas-referencenode--no-access',
+      capture: 'canvasNode',
+    },
+    {
       name: 'context-menu-node',
       storyId: 'components-canvas-contextmenu--node-menu',
       capture: 'menu',

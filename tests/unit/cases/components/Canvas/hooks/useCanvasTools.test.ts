@@ -5,7 +5,9 @@ import { afterEach, beforeEach, describe, expect, onTestFinished, test, vi } fro
 import type { TCanvasNode } from '@interfaces';
 
 import { pointerEvent } from '@mocks/browser';
-import { THREAD_ID, canvasEdge, canvasNode, questionNode, referenceNode } from '@mocks/canvas';
+import { THREAD_ID, canvasEdge, canvasNode, hiddenReferenceNode, questionNode, referenceNode } from '@mocks/canvas';
+import { event } from '@mocks/events';
+import { TRANSLATIONS } from '@mocks/i18n';
 import { router } from '@mocks/navigation';
 import { EDIT_ACCESS, READONLY_ACCESS } from '@mocks/roles';
 import { ZOOM_DURATION_MS, ZOOM_MAX, ZOOM_MIN, ZOOM_STEP_FACTOR } from '@/components/Canvas/consts';
@@ -14,6 +16,7 @@ import { ECanvasTool } from '@/components/tools';
 import { useCanvasStore, usePermissionsStore } from '@/lib/stores';
 
 vi.mock('@/i18n', () => import('@mocks/i18n'));
+vi.mock('@/lib/events', () => import('@mocks/events'));
 vi.mock('next/navigation', () => import('@mocks/navigation'));
 
 const onSetViewport = vi.fn();
@@ -216,19 +219,13 @@ describe('useCanvasTools', () => {
       });
     });
 
-    describe('WHEN they double-click a reference node without a source node id', () => {
+    describe('WHEN they double-click a reference to a node they cannot open', () => {
       beforeEach(() => {
-        const reference = referenceNode('ref');
-
-        act(() =>
-          harness.current.tools.onNodeDoubleClick(pointerEvent(), {
-            ...reference,
-            data: { ...reference.data, sourceNodeId: '' },
-          }),
-        );
+        act(() => harness.current.tools.onNodeDoubleClick(pointerEvent(), hiddenReferenceNode('ref')));
       });
 
-      test('THEN nothing navigates', () => {
+      test('THEN a message says that there is no access and nothing opens', () => {
+        expect(event.info).toHaveBeenCalledExactlyOnceWith(TRANSLATIONS.platform.canvas.reference.noAccess);
         expect(router.push).not.toHaveBeenCalled();
       });
     });

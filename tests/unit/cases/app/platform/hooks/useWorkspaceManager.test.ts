@@ -21,9 +21,8 @@ import {
   getThreads,
   getUser,
   leaveWorkspace,
-  moveFolder,
-  moveThread,
   moveWorkspace,
+  placeNavItems,
   updateFolderName,
   updateThreadName,
   updateWorkspaceName,
@@ -32,8 +31,9 @@ import { awardBadge } from '@mocks/badges';
 import { canvasNode } from '@mocks/canvas';
 import { TRANSLATIONS } from '@mocks/i18n';
 import { routeParams, router } from '@mocks/navigation';
-import { EDIT_ACCESS, FULL_ACCESS } from '@mocks/roles';
+import { EDIT_ACCESS, FULL_ACCESS, STRUCTURE_MANAGER_ACCESS } from '@mocks/roles';
 import {
+  detachedItem,
   folderInput,
   folderItem,
   myInvitation,
@@ -42,8 +42,9 @@ import {
   workspaceItem,
   INITIAL_TREE,
 } from '@mocks/sidebar';
-import { primeSupabase } from '@mocks/supabase';
+import { NO_ROW_ERROR, primeSupabase } from '@mocks/supabase';
 import { USER_RESPONSE } from '@mocks/userApi';
+import { NEW_WORKSPACE } from '@mocks/workspace';
 import { useWorkspaceManager } from '@/app/platform/hooks';
 import { event } from '@/lib/events';
 import { useCanvasStore, usePermissionsStore } from '@/lib/stores';
@@ -486,12 +487,7 @@ describe('useWorkspaceManager', () => {
   describe('GIVEN three loaded workspaces where the member manages the first two', () => {
     beforeEach(async () => {
       primeApi({ workspaceId: 'ws-1', threadId: 't1' });
-      vi.mocked(createWorkspace).mockResolvedValue({
-        id: 'ws-new',
-        name: 'New Workspace',
-        ownerId: 'user-1',
-        createdAt: '2026-01-01T00:00:00Z',
-      });
+      vi.mocked(createWorkspace).mockResolvedValue(NEW_WORKSPACE);
 
       manager = renderHook(() => useWorkspaceManager()).result;
       await act(async () => {
@@ -1246,12 +1242,7 @@ describe('useWorkspaceManager', () => {
       resolveDelete = pendingDelete.resolve;
       primeApi({ workspaceId: 'ws-1', threadId: 't1' });
       vi.mocked(deleteWorkspace).mockReturnValue(pendingDelete.promise);
-      vi.mocked(createWorkspace).mockResolvedValue({
-        id: 'ws-new',
-        name: 'New Workspace',
-        ownerId: 'user-1',
-        createdAt: '2026-01-01T00:00:00Z',
-      });
+      vi.mocked(createWorkspace).mockResolvedValue(NEW_WORKSPACE);
 
       manager = renderHook(() => useWorkspaceManager()).result;
       await act(async () => {
@@ -1392,6 +1383,28 @@ describe('useWorkspaceManager', () => {
       });
     });
 
+    describe('WHEN they create a folder inside the folder', () => {
+      beforeEach(async () => {
+        await act(async () => {
+          await manager.current.onCreateFolder('f1');
+          await vi.advanceTimersByTimeAsync(0);
+        });
+      });
+
+      test('THEN it lands at the end of that folder in edit mode', () => {
+        expect(manager.current.navItems).toEqual([
+          threadItem('t1'),
+          folderItem('f1', [threadItem('t2'), folderItem('f-new')]),
+        ]);
+        expect(manager.current.editingItemId).toBe('f-new');
+        expect(createFolder).toHaveBeenCalledExactlyOnceWith(
+          'ws-1',
+          'f1',
+          TRANSLATIONS.platform.sidebar.defaultNames.folder,
+        );
+      });
+    });
+
     describe('WHEN they name the freshly created thread', () => {
       beforeEach(async () => {
         await act(async () => {
@@ -1515,12 +1528,8 @@ describe('useWorkspaceManager', () => {
         expect(manager.current.navItems).toEqual([folderItem('f1', [threadItem('t1'), threadItem('t2')])]);
       });
 
-      test('THEN the dragged thread and every shifted sibling persist', () => {
-        expect(vi.mocked(moveThread).mock.calls).toEqual([
-          ['t1', 'f1', 0],
-          ['t2', 'f1', 1],
-        ]);
-        expect(moveFolder).toHaveBeenCalledExactlyOnceWith('f1', null, 0);
+      test('THEN the folder persists in its new order', () => {
+        expect(placeNavItems).toHaveBeenCalledExactlyOnceWith('ws-1', 'f1', ['t1'], ['t1', 't2']);
       });
     });
 
@@ -1532,13 +1541,9 @@ describe('useWorkspaceManager', () => {
         });
       });
 
-      test('THEN both lists it touched are persisted in full, since stored positions may have gaps', () => {
+      test('THEN it closes the folder and the folder persists in that order', () => {
         expect(manager.current.navItems).toEqual([folderItem('f1', [threadItem('t2'), threadItem('t1')])]);
-        expect(vi.mocked(moveThread).mock.calls).toEqual([
-          ['t2', 'f1', 0],
-          ['t1', 'f1', 1],
-        ]);
-        expect(moveFolder).toHaveBeenCalledExactlyOnceWith('f1', null, 0);
+        expect(placeNavItems).toHaveBeenCalledExactlyOnceWith('ws-1', 'f1', ['t1'], ['t2', 't1']);
       });
     });
 
@@ -1552,8 +1557,7 @@ describe('useWorkspaceManager', () => {
 
       test('THEN the tree stays and nothing is written', () => {
         expect(manager.current.navItems).toEqual(INITIAL_TREE);
-        expect(moveThread).not.toHaveBeenCalled();
-        expect(moveFolder).not.toHaveBeenCalled();
+        expect(placeNavItems).not.toHaveBeenCalled();
       });
     });
 
@@ -1656,15 +1660,7 @@ describe('useWorkspaceManager', () => {
           threadItem('t1'),
           folderItem('f2', [folderItem('f1', [threadItem('t2')])]),
         ]);
-        expect(moveThread).not.toHaveBeenCalledWith('t2', expect.anything(), expect.anything());
-      });
-
-      test('THEN the moved folder and the root items left behind persist at their new indexes', () => {
-        expect(vi.mocked(moveFolder).mock.calls).toEqual([
-          ['f1', 'f2', 0],
-          ['f2', null, 1],
-        ]);
-        expect(moveThread).toHaveBeenCalledExactlyOnceWith('t1', null, 0);
+        expect(placeNavItems).toHaveBeenCalledExactlyOnceWith('ws-1', 'f2', ['f1'], ['f1']);
       });
     });
 
@@ -1682,11 +1678,7 @@ describe('useWorkspaceManager', () => {
           threadItem('t1'),
           folderItem('f2'),
         ]);
-        expect(vi.mocked(moveFolder).mock.calls).toEqual([
-          ['f1', null, 0],
-          ['f2', null, 2],
-        ]);
-        expect(moveThread).toHaveBeenCalledExactlyOnceWith('t1', null, 1);
+        expect(placeNavItems).toHaveBeenCalledExactlyOnceWith('ws-1', null, ['t1'], ['f1', 't1', 'f2']);
       });
     });
   });
@@ -1722,8 +1714,125 @@ describe('useWorkspaceManager', () => {
         expect(createFolder).not.toHaveBeenCalled();
         expect(deleteThread).not.toHaveBeenCalled();
         expect(updateThreadName).not.toHaveBeenCalled();
-        expect(moveThread).not.toHaveBeenCalled();
+        expect(placeNavItems).not.toHaveBeenCalled();
         expect(deleteThreads).not.toHaveBeenCalled();
+      });
+    });
+  });
+
+  describe('GIVEN a structure manager who also sees a thread and a folder of hidden folders', () => {
+    beforeEach(async () => {
+      primeApi({ workspaceId: 'ws-1', threadId: 't1' });
+      vi.mocked(getMyWorkspacePermissions).mockResolvedValue(STRUCTURE_MANAGER_ACCESS);
+      vi.mocked(getFolders).mockResolvedValue([folderInput('f1', 1), folderInput('fX', 0, 'hidden')]);
+      vi.mocked(getThreads).mockResolvedValue([...threadList(), threadInput('tX', 1, 'hidden')]);
+      vi.mocked(createThread).mockResolvedValue(threadInput('t-new', 2));
+
+      manager = renderHook(() => useWorkspaceManager()).result;
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(0);
+      });
+    });
+
+    describe('WHEN they move these two, alone or together with others', () => {
+      beforeEach(async () => {
+        await act(async () => {
+          await manager.current.onMoveItem('tX', 'f1', 0);
+          await manager.current.onMoveItem('fX', null, 3);
+          await manager.current.onBulkMove(new Set(['t1', 'tX']), 'f1', 0);
+          await vi.advanceTimersByTimeAsync(0);
+        });
+      });
+
+      test('THEN the tree and the api stay untouched', () => {
+        expect(manager.current.navItems).toEqual([
+          detachedItem(folderItem('fX')),
+          detachedItem(threadItem('tX')),
+          ...INITIAL_TREE,
+        ]);
+        expect(placeNavItems).not.toHaveBeenCalled();
+      });
+    });
+
+    describe('WHEN they move a nested thread to the end of the root', () => {
+      beforeEach(async () => {
+        await act(async () => {
+          await manager.current.onMoveItem('t2', null, 4);
+          await vi.advanceTimersByTimeAsync(0);
+        });
+      });
+
+      test('THEN it lands there and the items of hidden folders are not part of the order', () => {
+        expect(manager.current.navItems).toEqual([
+          detachedItem(folderItem('fX')),
+          detachedItem(threadItem('tX')),
+          threadItem('t1'),
+          folderItem('f1'),
+          threadItem('t2'),
+        ]);
+        expect(placeNavItems).toHaveBeenCalledExactlyOnceWith('ws-1', null, ['t2'], ['t1', 'f1', 't2']);
+      });
+    });
+
+    describe('WHEN they create a thread at the root', () => {
+      beforeEach(async () => {
+        await act(async () => {
+          await manager.current.onCreateThread();
+          await vi.advanceTimersByTimeAsync(0);
+        });
+      });
+
+      test('THEN it is created there and closes the list', () => {
+        expect(createThread).toHaveBeenCalledExactlyOnceWith(
+          'ws-1',
+          undefined,
+          TRANSLATIONS.platform.sidebar.defaultNames.thread,
+        );
+        expect(manager.current.navItems.at(-1)).toMatchObject({ id: 't-new' });
+      });
+    });
+  });
+
+  describe('GIVEN a member whose own access just changed while a thread is open', () => {
+    beforeEach(async () => {
+      primeApi({ workspaceId: 'ws-1', threadId: 't1' });
+
+      manager = renderHook(() => useWorkspaceManager()).result;
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(0);
+      });
+      vi.mocked(getMyWorkspaces).mockResolvedValue([workspaceItem('ws-1', false)]);
+    });
+
+    describe('WHEN the workspaces are refreshed and the open thread is still visible', () => {
+      beforeEach(async () => {
+        vi.mocked(getFolders).mockResolvedValue([]);
+        vi.mocked(getThreads).mockResolvedValue([threadInput('t1', 0)]);
+        await act(async () => {
+          await manager.current.onWorkspacesChanged();
+          await vi.advanceTimersByTimeAsync(0);
+        });
+      });
+
+      test('THEN the workspaces and the tree show what is left and the thread stays open', () => {
+        expect(manager.current.workspaces).toEqual([workspaceItem('ws-1', false)]);
+        expect(manager.current.navItems).toEqual([threadItem('t1')]);
+        expect(router.push).not.toHaveBeenCalled();
+      });
+    });
+
+    describe('WHEN the workspaces are refreshed and the open thread is hidden now', () => {
+      beforeEach(async () => {
+        vi.mocked(getThreads).mockResolvedValue([threadInput('t2', 0, 'f1')]);
+        await act(async () => {
+          await manager.current.onWorkspacesChanged();
+          await vi.advanceTimersByTimeAsync(0);
+        });
+      });
+
+      test('THEN the hidden thread closes', () => {
+        expect(manager.current.navItems).toEqual([folderItem('f1', [threadItem('t2')])]);
+        expect(router.push).toHaveBeenCalledExactlyOnceWith('/platform');
       });
     });
   });
@@ -1735,7 +1844,7 @@ describe('useWorkspaceManager', () => {
       vi.mocked(createFolder).mockRejectedValue(new Error('db down'));
       vi.mocked(deleteThread).mockRejectedValue(new Error('db down'));
       vi.mocked(updateThreadName).mockRejectedValue(new Error('db down'));
-      vi.mocked(moveThread).mockRejectedValue(new Error('db down'));
+      vi.mocked(placeNavItems).mockRejectedValue(new Error('db down'));
 
       manager = renderHook(() => useWorkspaceManager()).result;
       await act(async () => {
@@ -1862,10 +1971,45 @@ describe('useWorkspaceManager', () => {
     });
   });
 
+  describe('GIVEN an open thread that was hidden from the member meanwhile', () => {
+    beforeEach(async () => {
+      primeApi({ workspaceId: 'ws-1', threadId: 't1' });
+      vi.mocked(deleteThread).mockRejectedValue(NO_ROW_ERROR);
+
+      manager = renderHook(() => useWorkspaceManager()).result;
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(0);
+      });
+      vi.mocked(getThreads).mockResolvedValue([threadInput('t2', 0, 'f1')]);
+    });
+
+    describe('WHEN they delete it', () => {
+      beforeEach(async () => {
+        await act(async () => {
+          await manager.current.onDeleteItem('t1');
+          await vi.advanceTimersByTimeAsync(0);
+        });
+      });
+
+      test('THEN the failure surfaces and the thread leaves the tree', () => {
+        expect(manager.current.navItems).toEqual([folderItem('f1', [threadItem('t2')])]);
+        expect(event.success).not.toHaveBeenCalled();
+        expect(event.error).toHaveBeenCalledExactlyOnceWith(NO_ROW_ERROR, {
+          title: TRANSLATIONS.common.errorTitles.deleteFailed,
+          context: 'sidebar.deleteItem',
+        });
+      });
+
+      test('THEN the hidden thread closes', () => {
+        expect(router.push).toHaveBeenCalledExactlyOnceWith('/platform');
+      });
+    });
+  });
+
   describe('GIVEN a move that fails while the tree cannot be reloaded', () => {
     beforeEach(async () => {
       primeApi({ workspaceId: 'ws-1', threadId: 't1' });
-      vi.mocked(moveThread).mockRejectedValue(new Error('db down'));
+      vi.mocked(placeNavItems).mockRejectedValue(new Error('db down'));
       vi.mocked(getFolders).mockRejectedValue(new Error('db down')).mockResolvedValueOnce(folderList());
 
       manager = renderHook(() => useWorkspaceManager()).result;
@@ -1896,16 +2040,15 @@ describe('useWorkspaceManager', () => {
     });
   });
 
-  describe('GIVEN a tree move whose thread writes fail while the folder write is still running', () => {
-    let resolveFolderWrite: () => void;
+  describe('GIVEN a tree move that is still saving', () => {
+    let rejectMove: (reason: Error) => void;
 
     beforeEach(async () => {
-      const folderWrite = Promise.withResolvers<void>();
+      const pendingMove = Promise.withResolvers<void>();
 
-      resolveFolderWrite = folderWrite.resolve;
+      rejectMove = pendingMove.reject;
       primeApi({ workspaceId: 'ws-1', threadId: 't1' });
-      vi.mocked(moveThread).mockRejectedValue(new Error('db down'));
-      vi.mocked(moveFolder).mockReturnValue(folderWrite.promise);
+      vi.mocked(placeNavItems).mockReturnValue(pendingMove.promise);
 
       manager = renderHook(() => useWorkspaceManager()).result;
       await act(async () => {
@@ -1921,20 +2064,21 @@ describe('useWorkspaceManager', () => {
         });
       });
 
-      test('THEN nothing reloads and nothing is reported while the folder write is still running', () => {
+      test('THEN the thread already stands in the folder, nothing reloads and nothing is reported', () => {
+        expect(manager.current.navItems).toEqual([folderItem('f1', [threadItem('t1'), threadItem('t2')])]);
         expect(getFolders).toHaveBeenCalledOnce();
         expect(event.error).not.toHaveBeenCalled();
       });
     });
 
-    describe('WHEN they drag the root thread into the folder and the folder write settles', () => {
+    describe('WHEN they drag the root thread into the folder and the save fails', () => {
       beforeEach(async () => {
         await act(async () => {
           manager.current.onMoveItem('t1', 'f1', 0);
           await vi.advanceTimersByTimeAsync(0);
         });
         await act(async () => {
-          resolveFolderWrite();
+          rejectMove(new Error('db down'));
           await vi.advanceTimersByTimeAsync(0);
         });
       });
@@ -2048,7 +2192,7 @@ describe('useWorkspaceManager', () => {
 
       rejectMove = pendingMove.reject;
       primeApi({ workspaceId: 'ws-1', threadId: 't1' });
-      vi.mocked(moveThread).mockReturnValue(pendingMove.promise);
+      vi.mocked(placeNavItems).mockReturnValue(pendingMove.promise);
 
       manager = renderHook(() => useWorkspaceManager()).result;
       await act(async () => {
@@ -2401,12 +2545,7 @@ describe('useWorkspaceManager', () => {
     beforeEach(async () => {
       primeApi({ workspaceId: 'ws-1', threadId: 't1' });
       vi.mocked(createThread).mockResolvedValue(threadInput('t-new', 2));
-      vi.mocked(createWorkspace).mockResolvedValue({
-        id: 'ws-9',
-        name: 'Workspace ws-9',
-        ownerId: 'user-1',
-        createdAt: '2026-01-01T00:00:00Z',
-      });
+      vi.mocked(createWorkspace).mockResolvedValue(NEW_WORKSPACE);
 
       manager = renderHook(() => useWorkspaceManager()).result;
       await act(async () => {

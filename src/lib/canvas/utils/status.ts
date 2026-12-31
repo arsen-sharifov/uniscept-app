@@ -8,7 +8,6 @@ export const isCanvasNodeData = (data: Record<string, unknown>): data is ICanvas
   Array.isArray(data.comments);
 
 export const isReferenceNodeData = (data: Record<string, unknown>): data is IReferenceNodeData =>
-  typeof data.label === 'string' &&
   typeof data.sourceNodeId === 'string' &&
   typeof data.sourceNodeLabel === 'string' &&
   typeof data.sourceThreadId === 'string' &&

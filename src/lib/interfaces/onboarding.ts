@@ -74,8 +74,10 @@ export type TTourAnchor =
   | 'settingsPlan'
   | 'workspaceSettingsGeneralNav'
   | 'workspaceSettingsRolesNav'
+  | 'workspaceSettingsVisibilityNav'
   | 'workspaceSettingsGeneral'
   | 'workspaceSettingsRoles'
+  | 'workspaceSettingsVisibility'
   | 'sidebarSearch';
 
 export type TTourSignal =

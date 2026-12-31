@@ -162,6 +162,7 @@ describe('rowToNode', () => {
       test('THEN the reference data carries the source meta', () => {
         const node = rowToNode(canvasNodeRow({ type: ECanvasNodeType.Reference, source_node_id: 'origin' }), [], {
           nodeLabel: 'Origin node',
+          nodeRichLabel: FORMATTED_DOCUMENT,
           threadId: 'th-2',
           threadName: 'Other thread',
           workspaceId: 'ws-2',
@@ -173,9 +174,9 @@ describe('rowToNode', () => {
           type: ECanvasNodeType.Reference,
           position: { x: 10, y: 20 },
           data: {
-            label: 'Node',
             sourceNodeId: 'origin',
             sourceNodeLabel: 'Origin node',
+            sourceNodeRichLabel: FORMATTED_DOCUMENT,
             sourceThreadId: 'th-2',
             sourceThreadName: 'Other thread',
             sourceWorkspaceId: 'ws-2',
@@ -190,11 +191,11 @@ describe('rowToNode', () => {
 
   describe('GIVEN a reference node row without target meta', () => {
     describe('WHEN it is mapped', () => {
-      test('THEN the source fields fall back to the row label and empty strings', () => {
+      test('THEN every source field is empty, so the text stored in the row stays out of it', () => {
         expect(rowToNode(canvasNodeRow({ type: ECanvasNodeType.Reference }))).toMatchObject({
           data: {
             sourceNodeId: '',
-            sourceNodeLabel: 'Node',
+            sourceNodeLabel: '',
             sourceThreadId: '',
             sourceThreadName: '',
             sourceWorkspaceId: '',

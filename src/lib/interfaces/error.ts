@@ -15,6 +15,7 @@ export type TErrorCategory =
   | 'weakPassword'
   | 'samePassword'
   | 'ownsSharedWorkspaces'
+  | 'holdsHiddenItems'
   | 'unknown';
 
 export interface IAppError {

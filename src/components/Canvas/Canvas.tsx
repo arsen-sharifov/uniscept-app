@@ -62,6 +62,7 @@ import {
   useCanvasSync,
   useCanvasTools,
   useCanvasViewport,
+  useDoubleClickGuard,
   useLongPressMenu,
   useMiddlePan,
   useNodeReveal,
@@ -112,6 +113,7 @@ export const Canvas = ({
   const { contextMenu, closeContextMenu, onPaneContextMenu, onNodeContextMenu, onEdgeContextMenu } =
     useCanvasContextMenu();
   const { isTouch, trackPress, trackMove, wasBusyOnPress } = useCanvasPointer();
+  const { trackClick, guardDoubleClick } = useDoubleClickGuard();
   const { onPaneClick, onNodeClick, onNodeDoubleClick, onEdgeClick, onConnect, isValidConnection } = useCanvasTools({
     shouldEditNewNode: isTouch,
     shouldReleaseTool: isCompact,
@@ -222,6 +224,8 @@ export const Canvas = ({
       ref={surfaceRef}
       onPointerDownCapture={trackPress}
       onPointerMoveCapture={trackMove}
+      onClickCapture={trackClick}
+      onDoubleClickCapture={guardDoubleClick}
       data-tour="canvas"
       data-canvas-thread={threadId}
       data-canvas-tool={activeTool}

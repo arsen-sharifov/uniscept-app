@@ -31,6 +31,9 @@ export const pointerEvent = (clientX = 0, clientY = 0, shiftKey = false): ReactM
 
 export const reactPointer = (pointerType: string): ReactPointerEvent => ({ pointerType }) as never;
 
+export const reactClick = (target: Element, detail: number, stopPropagation = vi.fn()): ReactMouseEvent =>
+  ({ target, detail, stopPropagation }) as never;
+
 export const TOUCH_POINTER = {
   button: 0,
   isPrimary: true,

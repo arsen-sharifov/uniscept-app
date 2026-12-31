@@ -4,7 +4,15 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import type { TCanvasContextMenu } from '@interfaces';
 
 import { stubResizeObserver } from '@mocks/browser';
-import { THREAD_ID, canvasEdge, canvasNode, foreignQuestionNode, questionNode, referenceNode } from '@mocks/canvas';
+import {
+  THREAD_ID,
+  canvasEdge,
+  canvasNode,
+  foreignQuestionNode,
+  hiddenReferenceNode,
+  questionNode,
+  referenceNode,
+} from '@mocks/canvas';
 import { MENU_WIDTH, MENU_HEIGHT } from '@mocks/geometry';
 import { TRANSLATIONS } from '@mocks/i18n';
 import { router } from '@mocks/navigation';
@@ -531,14 +539,10 @@ describe('ContextMenu', () => {
     });
   });
 
-  describe('GIVEN an owner on a reference without a source node', () => {
+  describe('GIVEN an editor on a reference to a node in a thread they cannot see', () => {
     beforeEach(() => {
-      usePermissionsStore.getState().setAccess('ws-1', 'user-1', FULL_ACCESS);
-      useCanvasStore.getState().loadCanvas(THREAD_ID, {
-        nodes: [{ ...referenceNode('r1'), data: { ...referenceNode('r1').data, sourceNodeId: '' } }],
-        edges: [],
-        authors: {},
-      });
+      usePermissionsStore.getState().setAccess('ws-1', 'user-1', EDIT_ACCESS);
+      useCanvasStore.getState().loadCanvas(THREAD_ID, { nodes: [hiddenReferenceNode('r1')], edges: [], authors: {} });
     });
 
     describe('WHEN the menu appears', () => {
@@ -546,8 +550,12 @@ describe('ContextMenu', () => {
         render(<ContextMenu menu={nodeMenu('r1')} onClose={onClose} />);
       });
 
-      test('THEN only deleting the reference is offered', () => {
-        expect(menuLayout()).toEqual(['menuitem']);
+      test('THEN opening the source is offered as unavailable with the reason next to deleting', () => {
+        expect(menuLayout()).toEqual(['menuitem', 'divider', 'menuitem']);
+        expect(menuItem(TRANSLATIONS.platform.canvas.context.openReferenced)).toHaveAttribute('aria-disabled', 'true');
+        expect(menuItem(TRANSLATIONS.platform.canvas.context.openReferenced)).toHaveTextContent(
+          TRANSLATIONS.platform.canvas.reference.noAccess,
+        );
         expect(menuItem(TRANSLATIONS.platform.canvas.context.deleteReference)).toBeInTheDocument();
       });
     });

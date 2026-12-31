@@ -1,26 +1,33 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { ReactFlowProvider } from '@xyflow/react';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
 import type { TReferenceNode } from '@interfaces';
 
-import { listenOnPage } from '@mocks/browser';
+import { listenOnPage, stubResizeObserver } from '@mocks/browser';
 import {
   AUTHORSHIP_TIMES,
   CANVAS_AUTHORS,
   THREAD_ID,
+  hiddenReferenceNode,
   nodeProps,
+  overflowLabels,
   referenceNode,
   REFERENCE_TARGET_URL,
+  resetLabelOverflow,
 } from '@mocks/canvas';
+import { event } from '@mocks/events';
 import { TRANSLATIONS, translate } from '@mocks/i18n';
 import { router } from '@mocks/navigation';
+import { FORMATTED_DOCUMENT, FORMATTED_TEXT } from '@mocks/richText';
 import { FULL_ACCESS } from '@mocks/roles';
+import { SMART_TOOLTIP_DELAY_MS } from '@mocks/tooltip';
 import { HANDLE_POSITIONS } from '@/components/Canvas/consts';
 import { ReferenceNode } from '@/components/Canvas/fragments';
 import { useCanvasStore, usePermissionsStore } from '@/lib/stores';
 
 vi.mock('@/i18n', () => import('@mocks/i18n'));
+vi.mock('@/lib/events', () => import('@mocks/events'));
 vi.mock('next/navigation', () => import('@mocks/navigation'));
 
 const onPagePress = vi.fn();
@@ -38,11 +45,23 @@ const openButton = () =>
     name: translate('platform.canvas.reference.openLabel', { name: referenceNode('ref').data.sourceNodeLabel }),
   });
 
+const blockedButton = () => screen.getByRole('button', { name: TRANSLATIONS.platform.canvas.reference.noAccess });
+
+const toggle = (name: string) => screen.queryByRole('button', { name });
+
+const restPointerOn = (element: HTMLElement) => {
+  fireEvent.mouseEnter(element);
+  act(() => vi.advanceTimersByTime(SMART_TOOLTIP_DELAY_MS));
+};
+
 beforeEach(() => {
+  stubResizeObserver();
   listenOnPage({ mousedown: onPagePress });
 });
 
 afterEach(() => {
+  vi.useRealTimers();
+  resetLabelOverflow();
   useCanvasStore.getState().clearCanvas();
   usePermissionsStore.getState().clearAccess();
 });
@@ -80,7 +99,18 @@ describe('ReferenceNode', () => {
         expect(screen.getByText('Origin node')).toBeInTheDocument();
         expect(screen.getByText('Other workspace')).toBeInTheDocument();
         expect(screen.getByText('Other thread')).toBeInTheDocument();
-        expect(openButton()).toBeInTheDocument();
+        expect(openButton()).toHaveAttribute('aria-disabled', 'false');
+      });
+    });
+
+    describe('WHEN the pointer rests on the open button', () => {
+      beforeEach(() => {
+        vi.useFakeTimers();
+        restPointerOn(openButton()!);
+      });
+
+      test('THEN no tooltip speaks of missing access', () => {
+        expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
       });
     });
 
@@ -118,17 +148,92 @@ describe('ReferenceNode', () => {
     });
   });
 
-  describe('GIVEN a reference whose source node id is missing', () => {
+  describe('GIVEN a reference to a node with a long formatted text', () => {
     beforeEach(() => {
-      const node = referenceNode('ref');
-
-      renderReference({ ...node, data: { ...node.data, sourceNodeId: '', sourceWorkspaceName: '' } });
+      overflowLabels();
+      renderReference(
+        referenceNode('ref', { sourceNodeLabel: FORMATTED_TEXT, sourceNodeRichLabel: FORMATTED_DOCUMENT }),
+      );
     });
 
     describe('WHEN it renders', () => {
-      test('THEN no open button is offered and the workspace falls back to the generic name', () => {
+      test('THEN the text keeps its formatting and is cut with an offer to show more', () => {
+        expect(screen.getByText('now').tagName).toBe('STRONG');
+        expect(screen.getByText('now').closest('[data-rich-text]')).toHaveClass('line-clamp-10');
+        expect(toggle(TRANSLATIONS.platform.canvas.node.showMore)).toBeInTheDocument();
+      });
+    });
+
+    describe('WHEN the rest of the text is asked for', () => {
+      beforeEach(() => {
+        fireEvent.click(toggle(TRANSLATIONS.platform.canvas.node.showMore)!);
+      });
+
+      test('THEN the whole text shows with an offer to show less', () => {
+        expect(screen.getByText('now').closest('[data-rich-text]')).not.toHaveClass('line-clamp-10');
+        expect(toggle(TRANSLATIONS.platform.canvas.node.showLess)).toBeInTheDocument();
+      });
+    });
+  });
+
+  describe('GIVEN a reference to a node in a thread the member cannot see', () => {
+    beforeEach(() => {
+      renderReference(hiddenReferenceNode('ref'));
+    });
+
+    describe('WHEN it renders', () => {
+      test('THEN the text stays without the place of the node and the usual arrow is blocked', () => {
+        expect(screen.getByText('Origin node')).toHaveClass('text-[color:var(--text-strong)]');
+        expect(screen.queryByText(TRANSLATIONS.platform.canvas.reference.workspaceFallback)).not.toBeInTheDocument();
         expect(openButton()).not.toBeInTheDocument();
+        expect(blockedButton()).toHaveAttribute('aria-disabled', 'true');
+        expect(blockedButton().querySelector('.lucide-arrow-up-right')).toHaveClass('opacity-40');
+      });
+    });
+
+    describe('WHEN the pointer rests on the blocked arrow', () => {
+      beforeEach(() => {
+        vi.useFakeTimers();
+        restPointerOn(blockedButton());
+      });
+
+      test('THEN a tooltip says that there is no access', () => {
+        expect(screen.getByRole('tooltip')).toHaveTextContent(TRANSLATIONS.platform.canvas.reference.noAccess);
+      });
+    });
+
+    describe('WHEN the blocked arrow is pressed', () => {
+      beforeEach(() => {
+        fireEvent.click(blockedButton());
+      });
+
+      test('THEN a message says that there is no access and nothing opens', () => {
+        expect(event.info).toHaveBeenCalledExactlyOnceWith(TRANSLATIONS.platform.canvas.reference.noAccess);
+        expect(router.push).not.toHaveBeenCalled();
+      });
+    });
+
+    describe('WHEN the blocked arrow is pressed twice in a row', () => {
+      beforeEach(() => {
+        fireEvent.click(blockedButton(), { detail: 1 });
+        fireEvent.click(blockedButton(), { detail: 2 });
+      });
+
+      test('THEN the message shows once', () => {
+        expect(event.info).toHaveBeenCalledOnce();
+      });
+    });
+  });
+
+  describe('GIVEN a reference whose workspace name did not arrive', () => {
+    beforeEach(() => {
+      renderReference(referenceNode('ref', { sourceWorkspaceName: '' }));
+    });
+
+    describe('WHEN it renders', () => {
+      test('THEN the workspace falls back to the generic name', () => {
         expect(screen.getByText(TRANSLATIONS.platform.canvas.reference.workspaceFallback)).toBeInTheDocument();
+        expect(openButton()).toBeInTheDocument();
       });
     });
   });

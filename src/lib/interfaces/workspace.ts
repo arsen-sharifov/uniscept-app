@@ -1,9 +1,10 @@
-import type { TAvatarIcon } from '@interfaces';
+import type { TAvatarIcon, TWorkspaceVisibility } from '@interfaces';
 
 export interface IWorkspace {
   id: string;
   name: string;
   ownerId: string;
+  visibility: TWorkspaceVisibility;
   createdAt: string;
 }
 
@@ -28,6 +29,7 @@ export interface IWorkspaceRow {
   id: string;
   name: string;
   owner_id: string;
+  visibility: TWorkspaceVisibility;
   created_at: string;
 }
 

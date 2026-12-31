@@ -7,19 +7,19 @@ import {
   type OnConnect,
   useReactFlow,
 } from '@xyflow/react';
-import { useRouter } from 'next/navigation';
 import { type MouseEvent, useCallback } from 'react';
 
 import { ECanvasNodeType, type IUseCanvasToolsOptions, type IUseCanvasToolsResult, type TEdgeKind } from '@interfaces';
 
 import { ECanvasTool } from '@/components/tools';
 import { DEFAULT_EDGE_KIND, EDGE_KIND_RULES } from '@/lib/canvas';
-import { addNodeAt, buildReferenceTargetUrl } from '@/lib/canvas/actions';
+import { addNodeAt } from '@/lib/canvas/actions';
 import { useCanvasStore, usePermissionsStore } from '@/lib/stores';
 import { canEditNode, leaveActiveField } from '@/lib/utils';
 
 import { EDGE_KIND_BY_TOOL, ZOOM_DURATION_MS, ZOOM_MAX, ZOOM_MIN, ZOOM_STEP_FACTOR } from '../consts';
 import { pickConnectionEnd } from '../utils';
+import { useOpenReference } from './useOpenReference';
 
 const edgeKindFor = (tool: ECanvasTool): TEdgeKind => EDGE_KIND_BY_TOOL[tool] ?? DEFAULT_EDGE_KIND;
 
@@ -37,7 +37,7 @@ export const useCanvasTools = ({
   shouldEditNewNode = false,
   shouldReleaseTool = false,
 }: IUseCanvasToolsOptions = {}): IUseCanvasToolsResult => {
-  const router = useRouter();
+  const openReference = useOpenReference();
   const { screenToFlowPosition, getViewport, setViewport } = useReactFlow();
 
   const activeTool = useCanvasStore((state) => state.activeTool);
@@ -148,8 +148,7 @@ export const useCanvasTools = ({
 
       leaveActiveField();
       if (node.type === ECanvasNodeType.Reference) {
-        const targetUrl = buildReferenceTargetUrl(node.data);
-        if (targetUrl) router.push(targetUrl);
+        openReference(node.data);
 
         return;
       }
@@ -159,7 +158,7 @@ export const useCanvasTools = ({
         useCanvasStore.getState().setEditingNodeId(node.id);
       }
     },
-    [activeTool, router],
+    [activeTool, openReference],
   );
 
   const onConnect: OnConnect = useCallback(

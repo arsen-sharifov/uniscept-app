@@ -133,7 +133,8 @@
       "invalidEmail": "That email address doesn't look valid.",
       "weakPassword": "Password is too weak. Use at least 8 characters.",
       "samePassword": "New password must be different from your current one.",
-      "ownsSharedWorkspaces": "Transfer or delete the workspaces you share with others before deleting your account."
+      "ownsSharedWorkspaces": "Transfer or delete the workspaces you share with others before deleting your account.",
+      "holdsHiddenItems": "This folder holds something you can't see, so you can't delete it."
     },
     "errorTitles": {
       "createFailed": "Couldn't create",
@@ -363,6 +364,7 @@
       "reference": {
         "badge": "Reference",
         "openLabel": "Open {name}",
+        "noAccess": "You don't have access to this thread",
         "workspaceFallback": "workspace"
       },
       "comments": {
@@ -554,7 +556,7 @@
         },
         "baseOwnWorkspace": {
           "title": "Start a workspace of your own",
-          "body": "Your role in this workspace does not let you build, so the canvas goes into one you own. Open the switcher and create a new workspace."
+          "body": "Your access to this workspace does not let you build here, so the canvas goes into one you own. Open the switcher and create a new workspace."
         },
         "baseThread": {
           "title": "Create a thread",
@@ -626,7 +628,7 @@
         },
         "structureFolder": {
           "title": "Create a folder",
-          "body": "Folders are optional. They group threads and nothing more."
+          "body": "Folders are optional. They group threads, and access can be set for a whole folder at once."
         },
         "structureNest": {
           "title": "Put a thread inside it",
@@ -702,7 +704,7 @@
         },
         "membersWhat": {
           "title": "Roles apply to the whole workspace",
-          "body": "Access is set once per workspace, not per canvas. A role decides whether someone can edit canvases, only comment, or only read."
+          "body": "A role decides whether someone can edit canvases, only comment, or only read. What they see is set separately, by the people who manage the workspace."
         },
         "membersOpen": {
           "title": "Open the workspace settings",
@@ -722,7 +724,7 @@
         },
         "membersPermissions": {
           "title": "What a role controls",
-          "body": "Editing the canvas, commenting, managing threads and folders, members, roles, and the workspace itself. A role is just that set of switches."
+          "body": "Editing the canvas, commenting, managing threads and folders, members, roles, and the workspace itself. A role is just that set of switches; what people see is set in Visibility."
         },
         "settingsWhat": {
           "title": "These settings are yours",
@@ -1165,7 +1167,8 @@
       "sections": {
         "general": "General",
         "members": "Members",
-        "roles": "Roles"
+        "roles": "Roles",
+        "visibility": "Visibility"
       },
       "roleNames": {
         "owner": "Owner",
@@ -1255,6 +1258,51 @@
         "deleted": "Role deleted",
         "deleteFailed": "Couldn't delete the role"
       },
+      "visibility": {
+        "hint": "Choose what people see in this workspace. Their role still decides what they can do there.",
+        "optionsLabel": "Workspace visibility",
+        "open": "Open",
+        "openDescription": "Every member sees all threads and folders.",
+        "restricted": "Restricted",
+        "restrictedDescription": "Each role or person sees what you choose.",
+        "reopenPrompt": "Every member will see all threads and folders. The restrictions are kept for the next time.",
+        "reopenConfirm": "Open to everyone",
+        "cancel": "Cancel",
+        "changed": "Visibility updated",
+        "changeFailed": "Couldn't change the visibility",
+        "change": "Change",
+        "followRole": "Follow the role",
+        "followRolePrompt": "Remove their own visibility?",
+        "ownBadge": "Own visibility",
+        "alwaysSeesAll": "Always sees everything",
+        "seesAll": "Sees everything",
+        "seesNothing": "Sees nothing yet",
+        "seesExcept": "Everything except {count, plural, one {# item} other {# items}}",
+        "seesOnly": "Only {count, plural, one {# item} other {# items}}",
+        "followsRole": "Same as the role {role}",
+        "audienceTitle": "Who sees what",
+        "rolesSummary": "{count, plural, =0 {No restrictions} other {# restricted}}",
+        "membersSummary": "{count, plural, =0 {Same as their roles} other {# with own visibility}}",
+        "audienceSummary": "{count, plural, =0 {Everyone sees everything} other {# hidden from some}}",
+        "audienceEveryone": "Everyone",
+        "audienceCount": "{count, number} of {total, number}",
+        "noItems": "There are no threads or folders yet.",
+        "modeLabel": "What is visible",
+        "except": "Everything except chosen",
+        "exceptDescription": "The rest stays visible, new items too.",
+        "only": "Only chosen",
+        "onlyDescription": "The rest stays hidden, except what they create.",
+        "exceptList": "Choose what to hide",
+        "onlyList": "Choose what to show",
+        "folderHint": "A folder covers everything inside it, including what is added later.",
+        "detachedNote": "Visible threads and folders from a hidden folder appear at the root level, without that folder's name.",
+        "visible": "Visible",
+        "hidden": "Hidden",
+        "roleCaption": "Applies to everyone with this role, except people with their own visibility.",
+        "personCaption": "Applies instead of what the role {role} shows.",
+        "save": "Save",
+        "saving": "Saving…"
+      },
       "permissions": {
         "canEditCanvas": {
           "name": "Edit the canvas",
@@ -1278,7 +1326,7 @@
         },
         "canManageWorkspace": {
           "name": "Manage workspace",
-          "description": "Rename or delete the workspace."
+          "description": "Rename or delete the workspace and choose what others see."
         }
       }
     }

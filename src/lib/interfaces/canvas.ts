@@ -97,6 +97,7 @@ export interface ITimestampLabel {
 export interface INodeReference {
   id: string;
   label: string;
+  richLabel?: IRichTextDocument;
   threadId: string;
   threadName: string;
   workspaceId: string;
@@ -105,6 +106,7 @@ export interface INodeReference {
 
 export interface IReferenceTargetMeta {
   nodeLabel: string;
+  nodeRichLabel?: IRichTextDocument;
   threadId: string;
   threadName: string;
   workspaceId: string;
@@ -128,9 +130,9 @@ export interface ICanvasNodeData {
 export type TCanvasNode = Node<ICanvasNodeData>;
 
 export interface IReferenceNodeData {
-  label: string;
   sourceNodeId: string;
   sourceNodeLabel: string;
+  sourceNodeRichLabel?: IRichTextDocument;
   sourceThreadId: string;
   sourceThreadName: string;
   sourceWorkspaceId: string;
@@ -347,6 +349,7 @@ export interface ICanvasNodeRow {
 export interface ICanvasNodeWithThreadRow {
   id: string;
   label: string;
+  rich_label: unknown;
   thread_id: string;
   threads: {
     id: string;
@@ -354,6 +357,12 @@ export interface ICanvasNodeWithThreadRow {
     workspace_id: string;
     workspaces: { name: string } | null;
   } | null;
+}
+
+export interface IReferenceQuoteRow {
+  source_node_id: string;
+  label: string;
+  rich_label: unknown;
 }
 
 export interface ICanvasEdgeRow {
@@ -429,6 +438,11 @@ export interface IUseCanvasPointerResult {
   trackPress: (event: PointerEvent) => void;
   trackMove: (event: PointerEvent) => void;
   wasBusyOnPress: () => boolean;
+}
+
+export interface IUseDoubleClickGuardResult {
+  trackClick: (event: MouseEvent) => void;
+  guardDoubleClick: (event: MouseEvent) => void;
 }
 
 export interface ITouchPress {

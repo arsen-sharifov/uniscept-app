@@ -54,7 +54,7 @@ const WorkspaceLayout = ({ children }: { children: ReactNode }) => {
     invitations,
     onAcceptInvitation,
     onDeclineInvitation,
-    reloadWorkspaces,
+    onWorkspacesChanged,
     loading,
   } = useWorkspaceManager();
 
@@ -184,7 +184,7 @@ const WorkspaceLayout = ({ children }: { children: ReactNode }) => {
           workspaceName={workspaceSettingsTarget.name}
           onRename={onRenameWorkspace}
           onLeave={onLeaveWorkspace}
-          onWorkspacesChanged={reloadWorkspaces}
+          onWorkspacesChanged={onWorkspacesChanged}
           onClose={() => setWorkspaceSettingsId(null)}
         />
       )}

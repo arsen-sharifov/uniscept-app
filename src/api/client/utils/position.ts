@@ -1,28 +1,14 @@
-import type { IFolderRow, IThreadRow } from '@interfaces';
-
 import { createClient } from '@/lib/supabase';
 
 export const getNextPosition = async (workspaceId: string, parentFolderId?: string): Promise<number> => {
   const supabase = createClient();
 
-  const readLastPosition = async (table: string, parentColumn: string): Promise<number> => {
-    const workspaceRows = supabase.from(table).select('position').eq('workspace_id', workspaceId);
-    const { data, error } = await (
-      parentFolderId ? workspaceRows.eq(parentColumn, parentFolderId) : workspaceRows.is(parentColumn, null)
-    )
-      .order('position', { ascending: false })
-      .limit(1)
-      .maybeSingle<Pick<IFolderRow | IThreadRow, 'position'>>();
+  const { data, error } = await supabase.rpc('get_next_item_position', {
+    p_workspace_id: workspaceId,
+    p_parent_folder_id: parentFolderId ?? null,
+  });
 
-    if (error) throw error;
+  if (error) throw error;
 
-    return data?.position ?? -1;
-  };
-
-  const lastPositions = await Promise.all([
-    readLastPosition('folders', 'parent_folder_id'),
-    readLastPosition('threads', 'folder_id'),
-  ]);
-
-  return Math.max(...lastPositions) + 1;
+  return data as number;
 };

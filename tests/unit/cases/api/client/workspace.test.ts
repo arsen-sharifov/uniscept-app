@@ -158,6 +158,7 @@ describe('getWorkspace', () => {
           id: 'ws-1',
           name: 'Workspace',
           ownerId: 'user-1',
+          visibility: 'open',
           createdAt: '2026-01-01T00:00:00Z',
         });
       });
@@ -195,6 +196,7 @@ describe('createWorkspace', () => {
           id: 'ws-1',
           name: 'Workspace',
           ownerId: 'user-1',
+          visibility: 'open',
           createdAt: '2026-01-01T00:00:00Z',
         });
         expect(queries[0]!.insert).toHaveBeenCalledExactlyOnceWith({ name: 'Workspace', owner_id: 'user-1' });

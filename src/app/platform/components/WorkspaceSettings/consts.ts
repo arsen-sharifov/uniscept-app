@@ -23,6 +23,7 @@ import {
 import type {
   IPermissionDefinition,
   IRoleIconOption,
+  IVisibility,
   IWorkspaceRolePermissions,
   IWorkspaceSettingsSidebarGroup,
   TTourAnchor,
@@ -34,12 +35,14 @@ export const WORKSPACE_SECTION_ANCHORS: Record<TWorkspaceSettingsSection, TTourA
   general: 'workspaceSettingsGeneral',
   members: 'workspaceSettingsMembers',
   roles: 'workspaceSettingsRoles',
+  visibility: 'workspaceSettingsVisibility',
 };
 
 export const WORKSPACE_SECTION_NAV_ANCHORS: Record<TWorkspaceSettingsSection, TTourAnchor> = {
   general: 'workspaceSettingsGeneralNav',
   members: 'workspaceSettingsMembersNav',
   roles: 'workspaceSettingsRolesNav',
+  visibility: 'workspaceSettingsVisibilityNav',
 };
 
 export const WORKSPACE_SETTINGS_GROUPS = [
@@ -52,6 +55,7 @@ export const WORKSPACE_SETTINGS_GROUPS = [
     items: [
       { id: 'members', icon: Users },
       { id: 'roles', icon: Shield },
+      { id: 'visibility', icon: Eye },
     ],
   },
 ] as const satisfies readonly IWorkspaceSettingsSidebarGroup[];
@@ -73,6 +77,10 @@ export const EMPTY_PERMISSIONS: IWorkspaceRolePermissions = {
   canManageRoles: false,
   canManageWorkspace: false,
 };
+
+export const FULL_VISIBILITY: IVisibility = { mode: 'except', itemIds: [] };
+
+export const VISIBILITY_INDENT_PX = 20;
 
 export const SYSTEM_ROLE_ICONS: Record<TWorkspaceRoleKey, LucideIcon> = {
   owner: Crown,

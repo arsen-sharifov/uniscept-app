@@ -1,4 +1,5 @@
 import type { Node } from '@xyflow/react';
+import { ExternalLink } from 'lucide-react';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
 import type { ICanvasAction, INodeActionsOptions } from '@interfaces';
@@ -9,6 +10,7 @@ import {
   canvasNode,
   comment,
   foreignQuestionNode,
+  hiddenReferenceNode,
   questionNode,
   referenceNode,
 } from '@mocks/canvas';
@@ -217,6 +219,30 @@ describe('buildNodeActions', () => {
 
       test('THEN the address of its source is asked for', () => {
         expect(onOpen).toHaveBeenCalledExactlyOnceWith(REFERENCE_TARGET_URL);
+      });
+    });
+  });
+
+  describe('GIVEN a reference to a node in a thread the reader cannot see', () => {
+    describe('WHEN an editor or a viewer asks for its actions', () => {
+      test('THEN opening is offered to both as unavailable with the reason and the editor can still delete it', () => {
+        expect(readIds(buildFor(hiddenReferenceNode('r1')))).toEqual([['open'], ['delete']]);
+        expect(readIds(buildFor(hiddenReferenceNode('r1'), { ...VIEWER, canComment: false }))).toEqual([['open'], []]);
+        expect(findAction(buildFor(hiddenReferenceNode('r1')).flat(), 'open')).toMatchObject({
+          icon: ExternalLink,
+          isDisabled: true,
+          hint: copy.reference.noAccess,
+        });
+      });
+    });
+
+    describe('WHEN opening it is asked for anyway', () => {
+      beforeEach(() => {
+        run(buildFor(hiddenReferenceNode('r1')).flat(), 'open');
+      });
+
+      test('THEN no address is asked for', () => {
+        expect(onOpen).not.toHaveBeenCalled();
       });
     });
   });

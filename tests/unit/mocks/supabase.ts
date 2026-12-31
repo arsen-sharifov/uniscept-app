@@ -6,8 +6,9 @@ export const NO_ROW_ERROR = { code: 'PGRST116', message: 'Cannot coerce the resu
 
 export const PERMISSION_DENIED_ERROR = { message: 'permission denied', code: '42501' };
 
-export const positionReads = (folderPosition: number | null, threadPosition: number | null) =>
-  [folderPosition, threadPosition].map((position) => ({ data: position === null ? null : { position } }));
+export const nextPosition = (position: number) => ({ rpc: { get_next_item_position: { data: position } } });
+
+export const FAILED_NEXT_POSITION = { rpc: { get_next_item_position: { error: new Error('db down') } } };
 
 export const primeSupabase = (
   results: Array<{ data?: unknown; error?: unknown; count?: number }>,

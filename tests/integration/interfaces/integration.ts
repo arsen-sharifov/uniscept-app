@@ -39,6 +39,7 @@ export interface IIntegrationWorkspaceRow {
 export interface IIntegrationFolderRow {
   workspace_id: string;
   parent_folder_id: string | null;
+  name: string;
   position: number;
 }
 
@@ -46,6 +47,12 @@ export interface IIntegrationThreadRow {
   workspace_id: string;
   folder_id: string | null;
   name: string;
+}
+
+export interface IIntegrationListItem {
+  type: 'folder' | 'thread';
+  name: string;
+  position: number;
 }
 
 export interface IIntegrationRichLabelRow {
@@ -131,6 +138,21 @@ export interface IIntegrationRoleFlags {
   canManageRoles?: boolean;
   canManageWorkspace?: boolean;
 }
+
+export interface IIntegrationVisibility {
+  mode: 'except' | 'only';
+  roleId?: string;
+  userId?: string;
+  folderIds?: string[];
+  threadIds?: string[];
+}
+
+export interface IIntegrationVisibilityRow {
+  mode: string;
+  itemIds: string[];
+}
+
+export type TIntegrationWorkspaceVisibility = 'open' | 'restricted';
 
 export type TIntegrationRoleKey = 'owner' | 'member' | 'viewer';
 

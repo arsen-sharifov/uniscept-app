@@ -133,7 +133,8 @@
       "invalidEmail": "Esse email não parece válido.",
       "weakPassword": "A palavra-passe é demasiado fraca. Use pelo menos 8 caracteres.",
       "samePassword": "A nova palavra-passe deve ser diferente da atual.",
-      "ownsSharedWorkspaces": "Transfira ou elimine os espaços que partilha com outras pessoas antes de eliminar a sua conta."
+      "ownsSharedWorkspaces": "Transfira ou elimine os espaços que partilha com outras pessoas antes de eliminar a sua conta.",
+      "holdsHiddenItems": "Esta pasta contém algo a que não tem acesso, por isso não a pode eliminar."
     },
     "errorTitles": {
       "createFailed": "Não foi possível criar",
@@ -363,6 +364,7 @@
       "reference": {
         "badge": "Referência",
         "openLabel": "Abrir {name}",
+        "noAccess": "Não tem acesso a este tópico",
         "workspaceFallback": "espaço de trabalho"
       },
       "comments": {
@@ -554,7 +556,7 @@
         },
         "baseOwnWorkspace": {
           "title": "Crie o seu próprio espaço",
-          "body": "A sua função neste espaço não lhe permite construir, por isso a tela vai para um espaço seu. Abra o seletor e crie um espaço novo."
+          "body": "O seu acesso a este espaço não lhe permite construir aqui, por isso a tela vai para um espaço seu. Abra o seletor e crie um espaço novo."
         },
         "baseThread": {
           "title": "Crie um tópico",
@@ -626,7 +628,7 @@
         },
         "structureFolder": {
           "title": "Crie uma pasta",
-          "body": "As pastas são opcionais. Agrupam tópicos e nada mais."
+          "body": "As pastas são opcionais. Agrupam tópicos, e o acesso pode definir-se de uma vez para toda a pasta."
         },
         "structureNest": {
           "title": "Coloque um tópico dentro dela",
@@ -702,7 +704,7 @@
         },
         "membersWhat": {
           "title": "As funções aplicam-se a todo o espaço",
-          "body": "O acesso define-se uma vez por espaço, não por tela. Uma função decide se alguém pode editar telas, apenas comentar ou apenas ler."
+          "body": "Uma função decide se alguém pode editar telas, apenas comentar ou apenas ler. O que a pessoa vê é definido à parte, por quem gere o espaço."
         },
         "membersOpen": {
           "title": "Abra as definições do espaço",
@@ -722,7 +724,7 @@
         },
         "membersPermissions": {
           "title": "O que uma função controla",
-          "body": "Editar a tela, comentar, gerir tópicos e pastas, membros, funções e o próprio espaço. Uma função não é mais do que esse conjunto de interruptores."
+          "body": "Editar a tela, comentar, gerir tópicos e pastas, membros, funções e o próprio espaço. Uma função não é mais do que esse conjunto de interruptores; o que as pessoas veem define-se em Visibilidade."
         },
         "settingsWhat": {
           "title": "Estas definições são suas",
@@ -1165,7 +1167,8 @@
       "sections": {
         "general": "Geral",
         "members": "Membros",
-        "roles": "Funções"
+        "roles": "Funções",
+        "visibility": "Visibilidade"
       },
       "roleNames": {
         "owner": "Proprietário",
@@ -1255,6 +1258,51 @@
         "deleted": "Função eliminada",
         "deleteFailed": "Não foi possível eliminar a função"
       },
+      "visibility": {
+        "hint": "Decida o que as pessoas veem neste espaço. A função continua a definir o que podem fazer nele.",
+        "optionsLabel": "Visibilidade do espaço",
+        "open": "Aberto",
+        "openDescription": "Todos os membros veem todos os tópicos e pastas.",
+        "restricted": "Restrito",
+        "restrictedDescription": "Escolha o que cada função ou pessoa vê.",
+        "reopenPrompt": "Todos os membros passarão a ver todos os tópicos e pastas. As restrições ficam guardadas para a próxima vez.",
+        "reopenConfirm": "Abrir a todos",
+        "cancel": "Cancelar",
+        "changed": "Visibilidade atualizada",
+        "changeFailed": "Não foi possível alterar a visibilidade",
+        "change": "Alterar",
+        "followRole": "Voltar à função",
+        "followRolePrompt": "Remover a visibilidade própria desta pessoa?",
+        "ownBadge": "Visibilidade própria",
+        "alwaysSeesAll": "Vê sempre tudo",
+        "seesAll": "Vê tudo",
+        "seesNothing": "Por agora não vê nada",
+        "seesExcept": "Tudo exceto {count, plural, =1 {# item} other {# itens}}",
+        "seesOnly": "Apenas {count, plural, =1 {# item} other {# itens}}",
+        "followsRole": "O mesmo que a função {role}",
+        "audienceTitle": "Quem vê o quê",
+        "rolesSummary": "{count, plural, =0 {Sem restrições} =1 {# restrita} other {# restritas}}",
+        "membersSummary": "{count, plural, =0 {O mesmo que as suas funções} other {# com visibilidade própria}}",
+        "audienceSummary": "{count, plural, =0 {Todos veem tudo} =1 {# oculto para alguém} other {# ocultos para alguém}}",
+        "audienceEveryone": "Todos",
+        "audienceCount": "{count, number} de {total, number}",
+        "noItems": "Ainda não há tópicos nem pastas.",
+        "modeLabel": "O que fica visível",
+        "except": "Tudo exceto o escolhido",
+        "exceptDescription": "O resto fica visível, incluindo itens novos.",
+        "only": "Apenas o escolhido",
+        "onlyDescription": "O resto fica oculto, exceto o que criarem.",
+        "exceptList": "Escolha o que ocultar",
+        "onlyList": "Escolha o que mostrar",
+        "folderHint": "Uma pasta abrange tudo o que contém, incluindo o que for adicionado mais tarde.",
+        "detachedNote": "Os tópicos e pastas visíveis de uma pasta oculta aparecem no nível raiz, sem o nome dessa pasta.",
+        "visible": "Visível",
+        "hidden": "Oculto",
+        "roleCaption": "Aplica-se a todas as pessoas com esta função, exceto às que têm visibilidade própria.",
+        "personCaption": "Aplica-se em vez do que a função {role} mostra.",
+        "save": "Guardar",
+        "saving": "A guardar…"
+      },
       "permissions": {
         "canEditCanvas": {
           "name": "Editar a tela",
@@ -1278,7 +1326,7 @@
         },
         "canManageWorkspace": {
           "name": "Gerir o espaço de trabalho",
-          "description": "Renomear ou eliminar o espaço de trabalho."
+          "description": "Renomear ou eliminar o espaço de trabalho e decidir o que os outros veem."
         }
       }
     }

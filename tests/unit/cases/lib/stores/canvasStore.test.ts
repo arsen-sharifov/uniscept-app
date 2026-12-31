@@ -391,7 +391,7 @@ describe('canvasStore', () => {
       });
 
       test('THEN the node appears with the author and the search closes', () => {
-        const added = useCanvasStore.getState().nodes.find((node) => node.data.label === 'Ref');
+        const added = useCanvasStore.getState().nodes.find((node) => node.data.sourceNodeId === 'origin');
 
         expect(added).toMatchObject({
           position: { x: 10, y: 20 },
@@ -1942,7 +1942,9 @@ describe('canvasStore', () => {
 
       test('THEN nothing changes and nothing is emitted', () => {
         expect(useCanvasStore.getState().nodes).toHaveLength(3);
-        expect(useCanvasStore.getState().nodes.find((node) => node.id === 'ref')?.data.label).toBe('Ref');
+        expect(useCanvasStore.getState().nodes.find((node) => node.id === 'ref')).toEqual(
+          referenceNode('ref', { createdBy: 'user-1' }),
+        );
         expect(onOperation).not.toHaveBeenCalled();
       });
     });

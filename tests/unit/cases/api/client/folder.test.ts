@@ -1,16 +1,8 @@
 import { describe, expect, test, vi } from 'vitest';
 
-import {
-  createFolder,
-  deleteFolder,
-  deleteFolders,
-  getFolders,
-  IDS_PER_REQUEST,
-  moveFolder,
-  updateFolderName,
-} from '@api/client';
+import { createFolder, deleteFolder, deleteFolders, getFolders, IDS_PER_REQUEST, updateFolderName } from '@api/client';
 import { folderRow } from '@mocks/rows';
-import { NO_ROW_ERROR, positionReads, primeSupabase } from '@mocks/supabase';
+import { FAILED_NEXT_POSITION, nextPosition, NO_ROW_ERROR, primeSupabase } from '@mocks/supabase';
 
 vi.mock('@/lib/supabase', () => import('@mocks/supabase'));
 
@@ -52,8 +44,7 @@ describe('createFolder', () => {
   describe('GIVEN a root folder in a workspace whose root holds folders and threads', () => {
     describe('WHEN the folder is created', () => {
       test('THEN the folder takes the position after the last root item of either kind', async () => {
-        const { queries } = primeSupabase([...positionReads(1, 2), { data: folderRow() }]);
-        const is = vi.spyOn(queries[0]!, 'is');
+        const { client, queries } = primeSupabase([{ data: folderRow() }], nextPosition(3));
 
         await expect(createFolder('ws-1')).resolves.toEqual({
           id: 'folder-1',
@@ -62,8 +53,11 @@ describe('createFolder', () => {
           name: 'Folder',
           position: 0,
         });
-        expect(is).toHaveBeenCalledExactlyOnceWith('parent_folder_id', null);
-        expect(queries[2]!.insert).toHaveBeenCalledExactlyOnceWith({
+        expect(client.rpc).toHaveBeenCalledExactlyOnceWith('get_next_item_position', {
+          p_workspace_id: 'ws-1',
+          p_parent_folder_id: null,
+        });
+        expect(queries[0]!.insert).toHaveBeenCalledExactlyOnceWith({
           workspace_id: 'ws-1',
           parent_folder_id: null,
           position: 3,
@@ -75,16 +69,18 @@ describe('createFolder', () => {
   describe('GIVEN a nested folder under a parent', () => {
     describe('WHEN the folder is created', () => {
       test('THEN the folder takes the position after the last item of the parent', async () => {
-        const { queries } = primeSupabase([
-          ...positionReads(4, null),
-          { data: folderRow({ parent_folder_id: 'folder-1' }) },
-        ]);
-        const eq = vi.spyOn(queries[0]!, 'eq');
+        const { client, queries } = primeSupabase(
+          [{ data: folderRow({ parent_folder_id: 'folder-1' }) }],
+          nextPosition(5),
+        );
 
         await createFolder('ws-1', 'folder-1');
 
-        expect(eq).toHaveBeenCalledWith('parent_folder_id', 'folder-1');
-        expect(queries[2]!.insert).toHaveBeenCalledExactlyOnceWith({
+        expect(client.rpc).toHaveBeenCalledExactlyOnceWith('get_next_item_position', {
+          p_workspace_id: 'ws-1',
+          p_parent_folder_id: 'folder-1',
+        });
+        expect(queries[0]!.insert).toHaveBeenCalledExactlyOnceWith({
           workspace_id: 'ws-1',
           parent_folder_id: 'folder-1',
           position: 5,
@@ -96,10 +92,10 @@ describe('createFolder', () => {
   describe('GIVEN a name chosen up front', () => {
     describe('WHEN the folder is created', () => {
       test('THEN the name is written with the row instead of the default', async () => {
-        const { queries } = primeSupabase([...positionReads(null, null), { data: folderRow({ name: 'Research' }) }]);
+        const { queries } = primeSupabase([{ data: folderRow({ name: 'Research' }) }], nextPosition(0));
 
         await expect(createFolder('ws-1', undefined, 'Research')).resolves.toMatchObject({ name: 'Research' });
-        expect(queries[2]!.insert).toHaveBeenCalledExactlyOnceWith({
+        expect(queries[0]!.insert).toHaveBeenCalledExactlyOnceWith({
           workspace_id: 'ws-1',
           parent_folder_id: null,
           position: 0,
@@ -112,9 +108,10 @@ describe('createFolder', () => {
   describe('GIVEN a failing position read', () => {
     describe('WHEN the folder is created', () => {
       test('THEN the error propagates', async () => {
-        primeSupabase([{ error: new Error('db down') }]);
+        const { client } = primeSupabase([], FAILED_NEXT_POSITION);
 
         await expect(createFolder('ws-1')).rejects.toThrow('db down');
+        expect(client.from).not.toHaveBeenCalled();
       });
     });
   });
@@ -122,7 +119,7 @@ describe('createFolder', () => {
   describe('GIVEN a failing insert', () => {
     describe('WHEN the folder is created', () => {
       test('THEN the error propagates', async () => {
-        primeSupabase([...positionReads(null, null), { error: new Error('db down') }]);
+        primeSupabase([{ error: new Error('db down') }], nextPosition(0));
 
         await expect(createFolder('ws-1')).rejects.toThrow('db down');
       });
@@ -132,7 +129,7 @@ describe('createFolder', () => {
   describe('GIVEN an insert that returns no row', () => {
     describe('WHEN the folder is created', () => {
       test('THEN nothing is returned', async () => {
-        primeSupabase([...positionReads(null, null), { data: null }]);
+        primeSupabase([{ data: null }], nextPosition(0));
 
         await expect(createFolder('ws-1')).resolves.toBeNull();
       });
@@ -201,6 +198,17 @@ describe('deleteFolder', () => {
       });
     });
   });
+
+  describe('GIVEN a delete the database applies to no row', () => {
+    describe('WHEN the folder is deleted', () => {
+      test('THEN the missing row is reported instead of a silent success', async () => {
+        const { queries } = primeSupabase([{ data: [] }]);
+        vi.spyOn(queries[0]!, 'single').mockResolvedValue({ data: null, error: NO_ROW_ERROR, count: null });
+
+        await expect(deleteFolder('folder-1')).rejects.toMatchObject({ code: 'PGRST116' });
+      });
+    });
+  });
 });
 
 describe('deleteFolders', () => {
@@ -241,43 +249,6 @@ describe('deleteFolders', () => {
         primeSupabase([{ error: new Error('db down') }]);
 
         await expect(deleteFolders(['folder-1', 'folder-2'])).rejects.toThrow('db down');
-      });
-    });
-  });
-});
-
-describe('moveFolder', () => {
-  describe('GIVEN a folder to reparent', () => {
-    describe('WHEN the folder is moved', () => {
-      test('THEN the update carries the new parent and position for the folder id', async () => {
-        const { queries } = primeSupabase([{ data: null }]);
-        const eq = vi.spyOn(queries[0]!, 'eq');
-
-        await moveFolder('folder-2', 'folder-1', 5);
-
-        expect(queries[0]!.update).toHaveBeenCalledExactlyOnceWith({ parent_folder_id: 'folder-1', position: 5 });
-        expect(eq).toHaveBeenCalledExactlyOnceWith('id', 'folder-2');
-      });
-    });
-  });
-
-  describe('GIVEN a failing update', () => {
-    describe('WHEN the folder is moved', () => {
-      test('THEN the error propagates', async () => {
-        primeSupabase([{ error: new Error('db down') }]);
-
-        await expect(moveFolder('folder-2', 'folder-1', 5)).rejects.toThrow('db down');
-      });
-    });
-  });
-
-  describe('GIVEN a move the database applies to no row', () => {
-    describe('WHEN the folder is moved', () => {
-      test('THEN the missing row is reported instead of a silent success', async () => {
-        const { queries } = primeSupabase([{ data: [] }]);
-        vi.spyOn(queries[0]!, 'single').mockResolvedValue({ data: null, error: NO_ROW_ERROR, count: null });
-
-        await expect(moveFolder('folder-1', null, 2)).rejects.toMatchObject({ code: 'PGRST116' });
       });
     });
   });

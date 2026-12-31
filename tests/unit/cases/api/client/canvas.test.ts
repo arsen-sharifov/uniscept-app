@@ -2,15 +2,17 @@ import { describe, expect, test, vi } from 'vitest';
 
 import { ECanvasNodeType } from '@interfaces';
 import { countReferenceTargets, getCanvasContent, IDS_PER_REQUEST, searchReferenceTargets } from '@api/client';
+import { FORMATTED_DOCUMENT, RESTYLED_DOCUMENT } from '@mocks/richText';
 import {
   canvasEdgeRow,
   canvasNodeRow,
   canvasNodeWithThreadRow,
   nodeCommentRow,
+  referenceQuoteRow,
   THREAD_ROW,
   workspaceMemberRow,
 } from '@mocks/rows';
-import { primeSupabase } from '@mocks/supabase';
+import { PERMISSION_DENIED_ERROR, primeSupabase } from '@mocks/supabase';
 
 vi.mock('@/lib/supabase', () => import('@mocks/supabase'));
 
@@ -69,7 +71,6 @@ describe('getCanvasContent', () => {
               type: ECanvasNodeType.Reference,
               position: { x: 10, y: 20 },
               data: {
-                label: 'Ref',
                 sourceNodeId: 'origin',
                 sourceNodeLabel: 'Origin node',
                 sourceThreadId: 'th-2',
@@ -173,36 +174,77 @@ describe('getCanvasContent', () => {
     });
   });
 
-  describe('GIVEN a reference node whose source is missing from the lookup', () => {
-    describe('WHEN the canvas content is assembled', () => {
-      test('THEN the reference falls back to the row label and empty source fields', async () => {
-        primeSupabase([
+  describe('GIVEN one reference to a visible node and one to a node of a hidden thread', () => {
+    const primeReferences = (quotes: { data?: unknown; error?: unknown }) =>
+      primeSupabase(
+        [
           THREAD_ROW,
           {
             data: [
-              canvasNodeRow({ id: 'ref1', type: ECanvasNodeType.Reference, source_node_id: 'gone', label: 'Ref' }),
+              canvasNodeRow({ id: 'ref1', type: ECanvasNodeType.Reference, source_node_id: 'n1', label: 'Old' }),
+              canvasNodeRow({ id: 'ref2', type: ECanvasNodeType.Reference, source_node_id: 'hidden', label: 'Old' }),
             ],
           },
           { data: [] },
           { data: [] },
-          { data: [] },
-        ]);
+          { data: [canvasNodeWithThreadRow({ rich_label: FORMATTED_DOCUMENT })] },
+        ],
+        { rpc: { get_reference_quotes: quotes } },
+      );
+
+    describe('WHEN the canvas content is assembled', () => {
+      test('THEN the hidden node lends its formatted text without its place and the visible one keeps both', async () => {
+        const { client } = primeReferences({
+          data: [
+            referenceQuoteRow({ rich_label: RESTYLED_DOCUMENT }),
+            referenceQuoteRow({ source_node_id: 'n1', label: 'Origin node' }),
+          ],
+        });
 
         await expect(getCanvasContent('ws-1', 'th-1')).resolves.toMatchObject({
           nodes: [
-            expect.objectContaining({
+            {
               id: 'ref1',
-              data: expect.objectContaining({
-                sourceNodeId: 'gone',
-                sourceNodeLabel: 'Ref',
+              data: {
+                sourceNodeLabel: 'Origin node',
+                sourceNodeRichLabel: FORMATTED_DOCUMENT,
+                sourceThreadId: 'th-1',
+                sourceThreadName: 'Thread',
+              },
+            },
+            {
+              id: 'ref2',
+              data: {
+                sourceNodeId: 'hidden',
+                sourceNodeLabel: 'Quoted text',
+                sourceNodeRichLabel: RESTYLED_DOCUMENT,
                 sourceThreadId: '',
                 sourceThreadName: '',
                 sourceWorkspaceId: '',
                 sourceWorkspaceName: '',
-              }),
-            }),
+              },
+            },
           ],
         });
+        expect(client.rpc).toHaveBeenCalledWith('get_reference_quotes', { p_thread_id: 'th-1' });
+      });
+    });
+
+    describe('WHEN the hidden node is gone by the time its text is asked for', () => {
+      test('THEN the reference arrives without a text instead of the one stored in its row', async () => {
+        primeReferences({ data: null });
+
+        await expect(getCanvasContent('ws-1', 'th-1')).resolves.toMatchObject({
+          nodes: [{ id: 'ref1' }, { id: 'ref2', data: { sourceNodeLabel: '', sourceThreadId: '' } }],
+        });
+      });
+    });
+
+    describe('WHEN the text of the hidden node cannot be read', () => {
+      test('THEN the canvas does not load', async () => {
+        primeReferences({ error: PERMISSION_DENIED_ERROR });
+
+        await expect(getCanvasContent('ws-1', 'th-1')).rejects.toBe(PERMISSION_DENIED_ERROR);
       });
     });
   });

@@ -1,6 +1,6 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 
-import { COPY } from '../consts';
+import { COPY, ROW_DRAG_STEPS, ROW_EDGE_PX } from '../consts';
 
 export const getSidebar = (page: Page): Locator =>
   page.locator('aside').filter({ has: page.locator('[aria-haspopup="dialog"]') });
@@ -48,6 +48,16 @@ export const createFolder = async (page: Page): Promise<void> => {
 export const runRowAction = async (row: Locator, action: string): Promise<void> => {
   await row.hover();
   await row.getByTitle(action).click();
+};
+
+export const dragRowBefore = async (page: Page, name: string, targetName: string): Promise<void> => {
+  const row = getNavRow(page, name);
+  await row.hover();
+  await row.getByRole('button', { name: COPY.platform.sidebar.dragToReorder, exact: true }).hover();
+  await page.mouse.down();
+  const target = (await getNavItem(page, targetName).boundingBox())!;
+  await page.mouse.move(target.x + target.width / 2, target.y + ROW_EDGE_PX, { steps: ROW_DRAG_STEPS });
+  await page.mouse.up();
 };
 
 export const getMenuButton = (page: Page): Locator =>

@@ -24,7 +24,7 @@ import {
   WorkspaceSwitcher,
 } from './fragments';
 import { useDrawer, useInlineEdit, useSelection } from './hooks';
-import { collectIds, filterTree, getSiblings } from './utils';
+import { collectIds, filterTree, getSiblings, hasDetachedItem } from './utils';
 
 export interface ISidebarProps {
   id?: string;
@@ -38,7 +38,7 @@ export interface ISidebarProps {
   onDeleteItem?: (id: string) => void;
   onCreateThread?: (folderId?: string) => void;
   onRenameItem?: (id: string, name: string) => void;
-  onCreateFolder?: () => void;
+  onCreateFolder?: (parentFolderId?: string) => void;
   editingItemId?: string | null;
   onEditingComplete?: (isConfirmed: boolean) => void;
   editingWorkspaceId?: string | null;
@@ -184,6 +184,7 @@ export const Sidebar = ({
   const isSearching = query.trim().length > 0;
   const showSearchEmpty = isSearching && filteredItems.length === 0;
   const showStructureEmpty = !isSearching && activeWorkspaceId && items.length === 0;
+  const canMoveSelection = !hasDetachedItem(items, selectedIds);
 
   return (
     <>
@@ -276,6 +277,7 @@ export const Sidebar = ({
                 onItemClick={onItemClick}
                 onRequestDelete={handleRequestDelete}
                 onCreateThread={onCreateThread}
+                onCreateFolder={onCreateFolder}
                 onRenameItem={onRenameItem}
                 onMoveItem={isSearching ? undefined : onMoveItem}
                 onBulkMove={isSearching ? undefined : onBulkMove}
@@ -330,7 +332,7 @@ export const Sidebar = ({
               icon={Files}
               label={t('platform.sidebar.itemsSelected', { count: selectionCount })}
               onDelete={handleBulkDelete}
-              onMove={() => setMoveTargetIds(selectedIds)}
+              onMove={canMoveSelection ? () => setMoveTargetIds(selectedIds) : undefined}
               onClear={clearSelection}
               lockedHint={canManageStructure ? undefined : t.platform.sidebar.structureLocked}
             />

@@ -52,7 +52,6 @@ describe('isReferenceNodeData', () => {
     describe('WHEN the shape is checked', () => {
       test('THEN each missing field fails the guard', () => {
         const fields = [
-          'label',
           'sourceNodeId',
           'sourceNodeLabel',
           'sourceThreadId',

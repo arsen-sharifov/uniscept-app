@@ -3,7 +3,7 @@ import { describe, expect, test } from 'vitest';
 import type { IFlattenedItem } from '@interfaces';
 
 import { ROW_HEIGHT } from '@mocks/dnd';
-import { folderItem, threadItem, BRANCHING_ROWS, BRANCHING_TREE } from '@mocks/sidebar';
+import { folderItem, threadItem, BRANCHING_ROWS, BRANCHING_TREE, DETACHED_ROWS } from '@mocks/sidebar';
 import {
   flattenTree,
   getDropPosition,
@@ -24,6 +24,7 @@ describe('flattenTree', () => {
             type: 'folder',
             parentId: null,
             depth: 0,
+            level: 0,
             index: 0,
             collapsed: false,
             childCount: 3,
@@ -35,6 +36,7 @@ describe('flattenTree', () => {
             type: 'folder',
             parentId: 'f1',
             depth: 1,
+            level: 1,
             index: 0,
             collapsed: false,
             childCount: 1,
@@ -46,6 +48,7 @@ describe('flattenTree', () => {
             type: 'thread',
             parentId: 'f2',
             depth: 2,
+            level: 2,
             index: 0,
             collapsed: false,
             childCount: 0,
@@ -57,6 +60,7 @@ describe('flattenTree', () => {
             type: 'thread',
             parentId: 'f1',
             depth: 1,
+            level: 1,
             index: 1,
             collapsed: false,
             childCount: 0,
@@ -68,6 +72,7 @@ describe('flattenTree', () => {
             type: 'thread',
             parentId: null,
             depth: 0,
+            level: 0,
             index: 1,
             collapsed: false,
             childCount: 0,
@@ -84,6 +89,18 @@ describe('flattenTree', () => {
         expect(flattenTree(BRANCHING_TREE, new Set(['f1']))).toEqual([
           expect.objectContaining({ id: 'f1', collapsed: true, childCount: 3 }),
           expect.objectContaining({ id: 't3' }),
+        ]);
+      });
+    });
+  });
+
+  describe('GIVEN a folder shown at the root because its parent is hidden', () => {
+    describe('WHEN the tree is flattened', () => {
+      test('THEN it draws at the root while its real level leaves room only for threads', () => {
+        expect(DETACHED_ROWS.map(({ id, depth, level }) => ({ id, depth, level }))).toEqual([
+          { id: 'fX', depth: 0, level: 1 },
+          { id: 'tX', depth: 1, level: 2 },
+          { id: 'fY', depth: 0, level: 0 },
         ]);
       });
     });
@@ -127,6 +144,19 @@ describe('getProjection', () => {
         const flat = flattenTree([...BRANCHING_TREE, folderItem('fX')], new Set());
 
         expect(getProjection(flat, 'fX', 'f2', 'inside', 1)).toEqual({ depth: 1, parentId: 'f1', zone: 'before' });
+      });
+    });
+  });
+
+  describe('GIVEN items dragged inside a folder whose parent is hidden', () => {
+    describe('WHEN the projection is computed', () => {
+      test('THEN a thread lands inside it and a folder does not', () => {
+        expect(getProjection(DETACHED_ROWS, 'tX', 'fX', 'inside', 0)).toEqual({
+          depth: 1,
+          parentId: 'fX',
+          zone: 'inside',
+        });
+        expect(getProjection(DETACHED_ROWS, 'fY', 'fX', 'inside', 1)).toMatchObject({ parentId: null, zone: 'before' });
       });
     });
   });

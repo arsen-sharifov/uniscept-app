@@ -22,6 +22,7 @@ import {
   getDropPosition,
   getMaxSubtreeDepth,
   getProjection,
+  hasDetachedItem,
   removeChildrenOf,
   resolveDropZone,
   resolveKeyboardDropZone,
@@ -84,12 +85,15 @@ export const useDndTree = ({ items, onMoveItem, onBulkMove, editingId, selectedI
   const sortedIds = useMemo(() => sortableItems.map((item) => item.id), [sortableItems]);
 
   const projected: IProjection | null = useMemo(() => {
-    if (!activeId || !overId) return null;
+    if (!activeId || !overId || !draggedIds || hasDetachedItem(items, draggedIds)) return null;
     const result: IProjection | null = isPastLast
       ? ROOT_TAIL_PROJECTION
       : getProjection(sortableItems, activeId, overId, dropZone, draggedSubtreeDepth);
     if (!result) return null;
-    if (draggedIds && draggedIds.size > 1) return result;
+
+    const position = getDropPosition(sortableItems, activeId, overId, result);
+    if (result.parentId === null && position < items.filter((item) => item.isDetached).length) return null;
+    if (draggedIds.size > 1) return result;
 
     const activeItem = sortableItems.find((item) => item.id === activeId);
     if (activeItem?.parentId !== result.parentId) return result;
@@ -97,12 +101,9 @@ export const useDndTree = ({ items, onMoveItem, onBulkMove, editingId, selectedI
     const activeIndex = sortableItems
       .filter((item) => item.parentId === result.parentId)
       .findIndex((item) => item.id === activeId);
-    if (activeIndex === -1) return result;
 
-    if (getDropPosition(sortableItems, activeId, overId, result) === activeIndex) return null;
-
-    return result;
-  }, [sortableItems, activeId, overId, dropZone, isPastLast, draggedIds, draggedSubtreeDepth]);
+    return position === activeIndex ? null : result;
+  }, [items, sortableItems, activeId, overId, dropZone, isPastLast, draggedIds, draggedSubtreeDepth]);
 
   const toggleCollapse = useCallback((id: string) => {
     setCollapsedIds((previous) => {

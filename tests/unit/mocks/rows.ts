@@ -7,7 +7,9 @@ import {
   type IMyInvitationRow,
   type IMyWorkspaceRow,
   type INodeCommentRow,
+  type IReferenceQuoteRow,
   type IThreadRow,
+  type IVisibilityRuleRow,
   type IWorkspaceAccessRow,
   type IWorkspaceInvitationRow,
   type IWorkspaceMemberRow,
@@ -19,6 +21,7 @@ export const workspaceRow = (overrides?: Partial<IWorkspaceRow>): IWorkspaceRow 
   id: 'ws-1',
   name: 'Workspace',
   owner_id: 'user-1',
+  visibility: 'open',
   created_at: '2026-01-01T00:00:00Z',
   ...overrides,
 });
@@ -106,6 +109,7 @@ export const canvasEdgeRow = (overrides?: Partial<ICanvasEdgeRow>): ICanvasEdgeR
 export const canvasNodeWithThreadRow = (overrides?: Partial<ICanvasNodeWithThreadRow>): ICanvasNodeWithThreadRow => ({
   id: 'n1',
   label: 'Origin node',
+  rich_label: null,
   thread_id: 'th-1',
   threads: {
     id: 'th-1',
@@ -113,6 +117,13 @@ export const canvasNodeWithThreadRow = (overrides?: Partial<ICanvasNodeWithThrea
     workspace_id: 'ws-1',
     workspaces: { name: 'Workspace' },
   },
+  ...overrides,
+});
+
+export const referenceQuoteRow = (overrides?: Partial<IReferenceQuoteRow>): IReferenceQuoteRow => ({
+  source_node_id: 'hidden',
+  label: 'Quoted text',
+  rich_label: null,
   ...overrides,
 });
 
@@ -164,6 +175,14 @@ export const myInvitationRow = (overrides?: Partial<IMyInvitationRow>): IMyInvit
   role_name: 'Member',
   invited_by_name: 'Owner',
   created_at: '2026-01-01T00:00:00Z',
+  ...overrides,
+});
+
+export const visibilityRuleRow = (overrides?: Partial<IVisibilityRuleRow>): IVisibilityRuleRow => ({
+  role_id: 'role-1',
+  user_id: null,
+  mode: 'only',
+  item_ids: ['folder-1'],
   ...overrides,
 });
 

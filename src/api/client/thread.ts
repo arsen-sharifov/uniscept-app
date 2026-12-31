@@ -85,7 +85,7 @@ export const updateThreadName = async (id: string, name: string): Promise<void> 
 
 export const deleteThread = async (id: string): Promise<void> => {
   const supabase = createClient();
-  const { error } = await supabase.from('threads').delete().eq('id', id);
+  const { error } = await supabase.from('threads').delete().eq('id', id).select('id').single();
 
   if (error) throw error;
 };
@@ -94,16 +94,4 @@ export const deleteThreads = async (ids: string[]): Promise<void> => {
   const supabase = createClient();
 
   return deleteRowsByIds(ids, (chunk) => supabase.from('threads').delete().in('id', chunk));
-};
-
-export const moveThread = async (id: string, folderId: string | null, position: number): Promise<void> => {
-  const supabase = createClient();
-  const { error } = await supabase
-    .from('threads')
-    .update({ folder_id: folderId, position })
-    .eq('id', id)
-    .select('id')
-    .single();
-
-  if (error) throw error;
 };

@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 
-import { folderInput, folderItem, threadInput, threadItem } from '@mocks/sidebar';
+import { detachedItem, folderInput, folderItem, threadInput, threadItem, DETACHED_TREE } from '@mocks/sidebar';
 import {
   buildNavTree,
   collectIds,
@@ -13,6 +13,7 @@ import {
   getMaxSubtreeDepth,
   getSiblings,
   getSubtreeDepth,
+  hasDetachedItem,
   insertIntoTree,
   removeFromTree,
   setThreadResolved,
@@ -41,8 +42,34 @@ describe('buildNavTree', () => {
 
   describe('GIVEN a thread pointing at a missing folder', () => {
     describe('WHEN the tree is built', () => {
-      test('THEN the orphan lands at the root', () => {
-        expect(buildNavTree([], [threadInput('t1', 0, 'missing')])).toEqual([threadItem('t1')]);
+      test('THEN it lands at the root and remembers that it was nested', () => {
+        expect(buildNavTree([], [threadInput('t1', 0, 'missing')])).toEqual([detachedItem(threadItem('t1'))]);
+      });
+    });
+  });
+
+  describe('GIVEN a folder pointing at a missing parent', () => {
+    describe('WHEN the tree is built', () => {
+      test('THEN it lands at the root with its content and remembers that it was nested', () => {
+        expect(buildNavTree([folderInput('f1', 0, 'missing')], [threadInput('t1', 0, 'f1')])).toEqual([
+          detachedItem(folderItem('f1', [threadItem('t1')])),
+        ]);
+      });
+    });
+  });
+
+  describe('GIVEN root items between items whose folders are missing', () => {
+    describe('WHEN the tree is built', () => {
+      test('THEN the items without their folders stand first and the root order follows them', () => {
+        const folders = [folderInput('f1', 0), folderInput('fX', 3, 'missing')];
+        const threads = [threadInput('t1', 1), threadInput('tX', 2, 'missing')];
+
+        expect(buildNavTree(folders, threads)).toEqual([
+          detachedItem(threadItem('tX')),
+          detachedItem(folderItem('fX')),
+          folderItem('f1'),
+          threadItem('t1'),
+        ]);
       });
     });
   });
@@ -161,6 +188,22 @@ describe('findParentId', () => {
     describe('WHEN an unknown id is searched', () => {
       test('THEN nothing is found', () => {
         expect(findParentId([folderItem('f1')], 'ghost')).toBeUndefined();
+      });
+    });
+  });
+});
+
+describe('hasDetachedItem', () => {
+  describe('GIVEN a tree that starts with a thread and a folder of hidden folders', () => {
+    describe('WHEN the ids include one of them', () => {
+      test('THEN it is found', () => {
+        expect(hasDetachedItem(DETACHED_TREE, new Set(['t3', 'tX']))).toBe(true);
+      });
+    });
+
+    describe('WHEN the ids hold only other items', () => {
+      test('THEN nothing is found', () => {
+        expect(hasDetachedItem(DETACHED_TREE, new Set(['t1', 'f1', 't3', 'ghost']))).toBe(false);
       });
     });
   });

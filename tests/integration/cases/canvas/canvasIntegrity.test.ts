@@ -588,6 +588,29 @@ describe('can_reference_canvas_node', () => {
   });
 });
 
+describe('get_reference_quotes', () => {
+  describe('GIVEN a reference on a thread of a workspace the caller does not belong to', () => {
+    beforeEach(async () => {
+      const sourceThread = await seedThread(workspace.id, owner.id);
+      const sourceId = await seedNode(sourceThread.id, owner.id, { label: 'Quoted claim' });
+      await seedNode(thread.id, author.id, { type: 'reference-node', sourceNodeId: sourceId });
+    });
+
+    describe('WHEN a stranger asks for the quotes of that thread', () => {
+      let response: IIntegrationResponse;
+
+      beforeEach(async () => {
+        response = await strangerClient.rpc('get_reference_quotes', { p_thread_id: thread.id });
+      });
+
+      test('THEN the rpc reveals nothing', () => {
+        expect(response.error).toBeNull();
+        expect(response.data).toEqual([]);
+      });
+    });
+  });
+});
+
 describe('thread_has_question_node', () => {
   describe('GIVEN the question node of a thread', () => {
     describe('WHEN a stranger probes the thread', () => {

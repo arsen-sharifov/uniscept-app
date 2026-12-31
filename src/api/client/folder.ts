@@ -52,7 +52,7 @@ export const updateFolderName = async (id: string, name: string): Promise<void> 
 
 export const deleteFolder = async (id: string): Promise<void> => {
   const supabase = createClient();
-  const { error } = await supabase.from('folders').delete().eq('id', id);
+  const { error } = await supabase.from('folders').delete().eq('id', id).select('id').single();
 
   if (error) throw error;
 };
@@ -61,16 +61,4 @@ export const deleteFolders = async (ids: string[]): Promise<void> => {
   const supabase = createClient();
 
   return deleteRowsByIds(ids, (chunk) => supabase.from('folders').delete().in('id', chunk));
-};
-
-export const moveFolder = async (id: string, parentFolderId: string | null, position: number): Promise<void> => {
-  const supabase = createClient();
-  const { error } = await supabase
-    .from('folders')
-    .update({ parent_folder_id: parentFolderId, position })
-    .eq('id', id)
-    .select('id')
-    .single();
-
-  if (error) throw error;
 };

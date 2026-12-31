@@ -29,7 +29,7 @@ export const MoveDialog = ({ open, items, selectedIds, onMove, onCancel }: IMove
     const movedDepth = getMaxSubtreeDepth(items, selectedIds);
 
     return removeChildrenOf(flattenTree(items, new Set()), selectedIds).filter(
-      (item) => item.type === 'folder' && !selectedIds.has(item.id) && item.depth + 1 + movedDepth <= MAX_DEPTH,
+      (item) => item.type === 'folder' && !selectedIds.has(item.id) && item.level + 1 + movedDepth <= MAX_DEPTH,
     );
   }, [items, selectedIds]);
 

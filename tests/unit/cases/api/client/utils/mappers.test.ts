@@ -7,8 +7,10 @@ import {
   toMyWorkspace,
   toNodeReference,
   toOnboardingProgress,
+  toQuotedTargetMeta,
   toReferenceTargetMeta,
   toThread,
+  toVisibilityRule,
   toWorkspace,
   toWorkspaceAccess,
   toWorkspaceInvitation,
@@ -28,7 +30,9 @@ import {
   myInvitationRow,
   myWorkspaceRow,
   nodeCommentRow,
+  referenceQuoteRow,
   threadRow,
+  visibilityRuleRow,
   workspaceAccessRow,
   workspaceInvitationRow,
   workspaceMemberRow,
@@ -40,10 +44,11 @@ describe('toWorkspace', () => {
   describe('GIVEN a workspace row', () => {
     describe('WHEN it is mapped', () => {
       test('THEN every column maps to camel case', () => {
-        expect(toWorkspace(workspaceRow())).toEqual({
+        expect(toWorkspace(workspaceRow({ visibility: 'restricted' }))).toEqual({
           id: 'ws-1',
           name: 'Workspace',
           ownerId: 'user-1',
+          visibility: 'restricted',
           createdAt: '2026-01-01T00:00:00Z',
         });
       });
@@ -78,6 +83,24 @@ describe('toWorkspaceAccess', () => {
           canManageRoles: true,
           canManageWorkspace: false,
         });
+      });
+    });
+  });
+});
+
+describe('toVisibilityRule', () => {
+  describe('GIVEN the rule of a role and the own rule of a person', () => {
+    describe('WHEN they are mapped', () => {
+      test('THEN each keeps its holder, mode and chosen items', () => {
+        expect(toVisibilityRule(visibilityRuleRow())).toEqual({
+          roleId: 'role-1',
+          userId: null,
+          mode: 'only',
+          itemIds: ['folder-1'],
+        });
+        expect(
+          toVisibilityRule(visibilityRuleRow({ role_id: null, user_id: 'user-1', mode: 'except', item_ids: [] })),
+        ).toEqual({ roleId: null, userId: 'user-1', mode: 'except', itemIds: [] });
       });
     });
   });
@@ -243,6 +266,44 @@ describe('toReferenceTargetMeta', () => {
       });
     });
   });
+
+  describe('GIVEN a node row with untrusted formatting', () => {
+    describe('WHEN it is mapped', () => {
+      test('THEN only the sanitized formatting is kept', () => {
+        expect(toReferenceTargetMeta(canvasNodeWithThreadRow({ rich_label: UNTRUSTED_DOCUMENT }))).toHaveProperty(
+          'nodeRichLabel',
+          PARSED_UNTRUSTED_DOCUMENT,
+        );
+      });
+    });
+  });
+});
+
+describe('toQuotedTargetMeta', () => {
+  describe('GIVEN the text of a node in a hidden thread', () => {
+    describe('WHEN it is mapped', () => {
+      test('THEN the text comes without the place of the node', () => {
+        expect(toQuotedTargetMeta(referenceQuoteRow())).toEqual({
+          nodeLabel: 'Quoted text',
+          threadId: '',
+          threadName: '',
+          workspaceId: '',
+          workspaceName: '',
+        });
+      });
+    });
+  });
+
+  describe('GIVEN the text of a node in a hidden thread with untrusted formatting', () => {
+    describe('WHEN it is mapped', () => {
+      test('THEN only the sanitized formatting is kept', () => {
+        expect(toQuotedTargetMeta(referenceQuoteRow({ rich_label: UNTRUSTED_DOCUMENT }))).toHaveProperty(
+          'nodeRichLabel',
+          PARSED_UNTRUSTED_DOCUMENT,
+        );
+      });
+    });
+  });
 });
 
 describe('toNodeReference', () => {
@@ -270,6 +331,17 @@ describe('toNodeReference', () => {
         });
 
         expect(toNodeReference(row)).toMatchObject({ threadId: 'th-9' });
+      });
+    });
+  });
+
+  describe('GIVEN a node row with untrusted formatting', () => {
+    describe('WHEN it is mapped', () => {
+      test('THEN only the sanitized formatting is kept', () => {
+        expect(toNodeReference(canvasNodeWithThreadRow({ rich_label: UNTRUSTED_DOCUMENT }))).toHaveProperty(
+          'richLabel',
+          PARSED_UNTRUSTED_DOCUMENT,
+        );
       });
     });
   });

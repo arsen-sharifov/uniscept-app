@@ -18,6 +18,7 @@ interface INavItemButtonProps {
   isEditing: boolean;
   isDropTarget: boolean;
   showsTools: boolean;
+  isMovable: boolean;
   edit: IInlineEdit;
   onClick: (event: MouseEvent) => void;
 }
@@ -29,6 +30,7 @@ export const NavItemButton = ({
   isEditing,
   isDropTarget,
   showsTools,
+  isMovable,
   edit,
   onClick,
 }: INavItemButtonProps) => {
@@ -56,7 +58,7 @@ export const NavItemButton = ({
       <ItemIcon
         icon={getNavItemIcon(item)}
         isHighlighted={isFolder ? isHighlighted : isActive}
-        hidesOnHover={showsTools}
+        hidesOnHover={isMovable}
       />
       <ItemLabel name={item.name} isEditing={isEditing} edit={edit} />
       {!isEditing && (

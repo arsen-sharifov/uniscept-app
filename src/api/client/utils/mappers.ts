@@ -10,9 +10,12 @@ import type {
   INodeReference,
   IOnboardingProgress,
   IOnboardingRow,
+  IReferenceQuoteRow,
   IReferenceTargetMeta,
   IThread,
   IThreadRow,
+  IVisibilityRule,
+  IVisibilityRuleRow,
   IWorkspace,
   IWorkspaceAccess,
   IWorkspaceAccessRow,
@@ -34,6 +37,7 @@ export const toWorkspace = (row: IWorkspaceRow): IWorkspace => ({
   id: row.id,
   name: row.name,
   ownerId: row.owner_id,
+  visibility: row.visibility,
   createdAt: row.created_at,
 });
 
@@ -81,7 +85,7 @@ export const toComment = (row: INodeCommentRow): IComment => ({
   deletedAt: row.deleted_at ?? undefined,
 });
 
-const toNodeThreadMeta = (row: ICanvasNodeWithThreadRow): Omit<INodeReference, 'id' | 'label'> => ({
+const toNodeThreadMeta = (row: ICanvasNodeWithThreadRow): Omit<INodeReference, 'id' | 'label' | 'richLabel'> => ({
   threadId: row.threads?.id ?? row.thread_id,
   threadName: row.threads?.name ?? '',
   workspaceId: row.threads?.workspace_id ?? '',
@@ -90,12 +94,23 @@ const toNodeThreadMeta = (row: ICanvasNodeWithThreadRow): Omit<INodeReference, '
 
 export const toReferenceTargetMeta = (row: ICanvasNodeWithThreadRow): IReferenceTargetMeta => ({
   nodeLabel: row.label,
+  nodeRichLabel: parseRichText(row.rich_label) ?? undefined,
   ...toNodeThreadMeta(row),
+});
+
+export const toQuotedTargetMeta = (row: IReferenceQuoteRow): IReferenceTargetMeta => ({
+  nodeLabel: row.label,
+  nodeRichLabel: parseRichText(row.rich_label) ?? undefined,
+  threadId: '',
+  threadName: '',
+  workspaceId: '',
+  workspaceName: '',
 });
 
 export const toNodeReference = (row: ICanvasNodeWithThreadRow): INodeReference => ({
   id: row.id,
   label: row.label,
+  richLabel: parseRichText(row.rich_label) ?? undefined,
   ...toNodeThreadMeta(row),
 });
 
@@ -147,6 +162,13 @@ export const toMyInvitation = (row: IMyInvitationRow): IMyInvitation => ({
   roleName: row.role_name,
   invitedByName: row.invited_by_name,
   createdAt: row.created_at,
+});
+
+export const toVisibilityRule = (row: IVisibilityRuleRow): IVisibilityRule => ({
+  roleId: row.role_id,
+  userId: row.user_id,
+  mode: row.mode,
+  itemIds: row.item_ids,
 });
 
 export const toOnboardingProgress = (row: IOnboardingRow): IOnboardingProgress => ({

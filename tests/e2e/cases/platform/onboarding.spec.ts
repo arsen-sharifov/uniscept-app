@@ -330,7 +330,6 @@ test.describe('the base pass', () => {
 test.describe('the example guide', () => {
   test.describe('GIVEN an account that has finished the first run', () => {
     test.beforeEach(async ({ page, account, workspace }) => {
-      test.slow();
       await answerOnboardingOffer(account.id, ['base']);
       await page.goto('/platform');
       await expect(getSidebar(page)).toContainText(workspace.name);

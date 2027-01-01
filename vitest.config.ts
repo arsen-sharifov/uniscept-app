@@ -5,12 +5,14 @@ export default defineConfig({
   plugins: [tsconfigPaths()],
   test: {
     taskTitleValueFormatTruncate: 0,
+    vmMemoryLimit: '1200MB',
     projects: [
       {
         extends: true,
         test: {
           name: 'unit',
           environment: 'jsdom',
+          pool: 'vmForks',
           include: ['tests/unit/**/*.test.{ts,tsx}'],
           setupFiles: ['./tests/unit/setup.ts'],
           mockReset: true,

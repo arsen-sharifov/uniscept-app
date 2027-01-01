@@ -11,10 +11,13 @@ export const COPY = en;
 
 export const COPY_UK = uk;
 
-export const EXAMPLE_SCENES: readonly (keyof typeof en.platform.onboarding.steps)[] = [
+export const EXAMPLE_OPENING_SCENES: readonly (keyof typeof en.platform.onboarding.steps)[] = [
   'exampleIntro',
   'exampleHello',
   'exampleThread',
+];
+
+export const EXAMPLE_CANVAS_SCENES: readonly (keyof typeof en.platform.onboarding.steps)[] = [
   'exampleCapsule',
   'exampleBean',
   'exampleDoubt',
@@ -29,6 +32,8 @@ export const EXAMPLE_SCENES: readonly (keyof typeof en.platform.onboarding.steps
   'exampleResolved',
   'exampleWrap',
 ];
+
+export const EXAMPLE_MOVE_MS = 450;
 
 export const E2E_AUTH_STATE_DIR = 'artifacts/e2e/auth';
 

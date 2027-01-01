@@ -1,10 +1,15 @@
-import { defineConfig } from '@playwright/test';
+import { defineConfig, type ReporterDescription } from '@playwright/test';
 
+const isCi = !!process.env.GITHUB_ACTIONS;
 const isOfficialVisualContainer = process.platform === 'linux' && process.env.VISUAL_CONTAINER === '1';
 const isExplicitNativeRun = process.env.VISUAL_ALLOW_NATIVE === '1';
 const snapshotPathTemplate = isExplicitNativeRun
   ? 'artifacts/visual/results/native-screenshots/{arg}{ext}'
   : '{testDir}/__screenshots__/{arg}{ext}';
+const reporters: ReporterDescription[] = [
+  ['list'],
+  ['html', { open: 'never', outputFolder: 'artifacts/visual/report' }],
+];
 
 if (!isOfficialVisualContainer && !isExplicitNativeRun) {
   throw new Error(
@@ -17,9 +22,9 @@ export default defineConfig({
   outputDir: 'artifacts/visual/results',
   snapshotPathTemplate,
   fullyParallel: true,
-  forbidOnly: !!process.env.GITHUB_ACTIONS,
-  retries: process.env.GITHUB_ACTIONS ? 1 : 0,
-  reporter: [['list'], ['html', { open: 'never', outputFolder: 'artifacts/visual/report' }]],
+  forbidOnly: isCi,
+  retries: isCi ? 1 : 0,
+  reporter: isCi ? [...reporters, ['github']] : reporters,
   expect: {
     timeout: 15_000,
     toHaveScreenshot: { animations: 'disabled', caret: 'hide' },

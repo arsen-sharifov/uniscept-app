@@ -28,10 +28,12 @@ Object.defineProperty(globalThis, 'matchMedia', {
   value: (media: string) => Object.assign(new EventTarget(), { media, matches: false }),
 });
 
-Object.defineProperty(Element.prototype, 'scrollIntoView', {
-  configurable: true,
-  writable: true,
-  value: () => undefined,
-});
+if (typeof Element !== 'undefined') {
+  Object.defineProperty(Element.prototype, 'scrollIntoView', {
+    configurable: true,
+    writable: true,
+    value: () => undefined,
+  });
+}
 
 afterEach(cleanup);

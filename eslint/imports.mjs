@@ -43,7 +43,7 @@ export const importStructureRules = {
   rules: {
     'import/no-duplicates': 'error',
     'import/no-namespace': 'error',
-    'import/no-cycle': ['error', { maxDepth: 3, ignoreExternal: true }],
+    'import/no-cycle': ['error', { maxDepth: 5, ignoreExternal: true, disableScc: true }],
     'import/no-self-import': 'error',
     'import/no-useless-path-segments': ['error', { noUselessIndex: true }],
     'import/newline-after-import': ['error', { count: 1 }],

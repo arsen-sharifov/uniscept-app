@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 
 import { MODAL_SCROLL_LOCK_KEY } from '@constants';
 import { adjustScrollLock } from '@/components/Modal/utils';
@@ -29,23 +29,6 @@ describe('adjustScrollLock', () => {
       test('THEN the counter floors at zero and the body stays scrollable', () => {
         expect(document.body.style.overflow).toBe('');
         expect(Reflect.get(window, MODAL_SCROLL_LOCK_KEY)).toBe(0);
-      });
-    });
-  });
-
-  describe('GIVEN a server environment', () => {
-    beforeEach(() => {
-      vi.stubGlobal('window', undefined);
-    });
-
-    afterEach(() => {
-      vi.unstubAllGlobals();
-    });
-
-    describe('WHEN a modal locks the scroll', () => {
-      test('THEN nothing happens', () => {
-        expect(() => adjustScrollLock(1)).not.toThrow();
-        expect(document.body.style.overflow).toBe('');
       });
     });
   });

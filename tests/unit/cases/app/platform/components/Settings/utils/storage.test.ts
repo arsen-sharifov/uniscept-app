@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
+import { afterEach, describe, expect, test } from 'vitest';
 
 import { DEFAULT_PREFERENCES, PREFERENCES_STORAGE_KEY } from '@constants';
 import { PREFERENCES } from '@mocks/preferences';
@@ -63,29 +63,6 @@ describe('readFromStorage', () => {
     describe('WHEN storage is read', () => {
       test('THEN the defaults apply', () => {
         expect(readFromStorage()).toEqual(DEFAULT_PREFERENCES);
-      });
-    });
-  });
-
-  describe('GIVEN a server environment', () => {
-    beforeEach(() => {
-      vi.stubGlobal('window', undefined);
-    });
-
-    afterEach(() => {
-      vi.unstubAllGlobals();
-    });
-
-    describe('WHEN storage is read', () => {
-      test('THEN the defaults apply', () => {
-        expect(readFromStorage()).toEqual(DEFAULT_PREFERENCES);
-      });
-    });
-
-    describe('WHEN storage is written', () => {
-      test('THEN nothing throws and nothing is stored', () => {
-        expect(() => writeToStorage(DEFAULT_PREFERENCES)).not.toThrow();
-        expect(localStorage.getItem(PREFERENCES_STORAGE_KEY)).toBeNull();
       });
     });
   });

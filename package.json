@@ -1,6 +1,6 @@
 {
   "name": "uniscept-app",
-  "version": "0.37.0",
+  "version": "0.37.1",
   "private": true,
   "description": "Uniscept — a tool that structures complex thinking and discussions into a clear logical system.",
   "homepage": "https://github.com/arsen-sharifov/uniscept-app#readme",
@@ -32,8 +32,8 @@
     "test:visual:update": "node scripts/visual/test.mjs --update",
     "icons:collect": "node scripts/visual/collect-used-icons.mjs",
     "type-check": "tsc --noEmit",
-    "lint": "eslint --fix --cache --cache-location node_modules/.cache/eslint/ --max-warnings=0",
-    "lint:check": "eslint --cache --cache-location node_modules/.cache/eslint/ --max-warnings=0",
+    "lint": "eslint --fix --concurrency=4 --cache --cache-location node_modules/.cache/eslint/ --max-warnings=0",
+    "lint:check": "eslint --concurrency=4 --cache --cache-location node_modules/.cache/eslint/ --max-warnings=0",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "validate": "pnpm type-check && pnpm lint:check && pnpm format:check",

@@ -1,6 +1,6 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 
-import { COPY, EXAMPLE_SCENES, ONBOARDING_ENDPOINT } from '../consts';
+import { COPY, EXAMPLE_CANVAS_SCENES, EXAMPLE_MOVE_MS, EXAMPLE_OPENING_SCENES, ONBOARDING_ENDPOINT } from '../consts';
 
 export const getTourOffer = (page: Page): Locator =>
   page.getByRole('dialog').filter({ hasText: COPY.platform.onboarding.offerTitle });
@@ -67,19 +67,44 @@ export const startBasePass = async (page: Page): Promise<void> => {
   await pickBaseGuide(page);
 };
 
-const walkExampleScenes = async (page: Page, scenes: typeof EXAMPLE_SCENES): Promise<void> => {
+const openExampleCanvas = async (page: Page): Promise<void> => {
   await runHelpAction(page, COPY.platform.onboarding.menuGuides);
   await getGuideRow(page, COPY.platform.onboarding.guides.exampleTitle).click();
-  await scenes.reduce(async (previous, scene) => {
+  await EXAMPLE_OPENING_SCENES.reduce(async (previous, scene) => {
     await previous;
     await readOnStep(page, COPY.platform.onboarding.steps[scene].title);
   }, Promise.resolve());
 };
 
-export const watchExample = (page: Page): Promise<void> => walkExampleScenes(page, EXAMPLE_SCENES);
+const fastForwardScene = async (page: Page, title: string): Promise<void> => {
+  const next = getStepCard(page, title).getByRole('button', { name: COPY.platform.onboarding.stepNext });
+  await expect(next).toBeVisible();
+  await expect
+    .poll(
+      async () => {
+        await page.clock.fastForward(EXAMPLE_MOVE_MS);
 
-export const watchExampleUntil = async (page: Page, scene: (typeof EXAMPLE_SCENES)[number]): Promise<void> => {
-  await walkExampleScenes(page, EXAMPLE_SCENES.slice(0, EXAMPLE_SCENES.indexOf(scene)));
+        return next.isEnabled();
+      },
+      { intervals: [0] },
+    )
+    .toBe(true);
+};
+
+const watchScenes = async (page: Page, scenes: typeof EXAMPLE_CANVAS_SCENES): Promise<void> => {
+  await openExampleCanvas(page);
+  await page.clock.install();
+  await scenes.reduce(async (previous, scene) => {
+    await previous;
+    await fastForwardScene(page, COPY.platform.onboarding.steps[scene].title);
+    await readOnStep(page, COPY.platform.onboarding.steps[scene].title);
+  }, Promise.resolve());
+};
+
+export const watchExample = (page: Page): Promise<void> => watchScenes(page, EXAMPLE_CANVAS_SCENES);
+
+export const watchExampleUntil = async (page: Page, scene: (typeof EXAMPLE_CANVAS_SCENES)[number]): Promise<void> => {
+  await watchScenes(page, EXAMPLE_CANVAS_SCENES.slice(0, EXAMPLE_CANVAS_SCENES.indexOf(scene)));
   await expect(
     getStepCard(page, COPY.platform.onboarding.steps[scene].title).getByRole('button', {
       name: COPY.platform.onboarding.stepNext,

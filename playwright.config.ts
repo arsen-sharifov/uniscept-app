@@ -1,10 +1,11 @@
-import { defineConfig, devices } from '@playwright/test';
+import { defineConfig, devices, type ReporterDescription } from '@playwright/test';
 
 const isCi = !!process.env.GITHUB_ACTIONS;
 const mobileCases = /cases[\\/]mobile[\\/]/;
 const iphoneTag = /@iphone/;
 const port = 3000;
 const baseURL = `http://localhost:${port}`;
+const reporters: ReporterDescription[] = [['list'], ['html', { open: 'never', outputFolder: 'artifacts/e2e/report' }]];
 
 export default defineConfig({
   testDir: 'tests/e2e',
@@ -13,9 +14,9 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: isCi,
   retries: isCi ? 2 : 0,
-  workers: isCi ? 2 : 4,
+  workers: 4,
   timeout: 60_000,
-  reporter: [['list'], ['html', { open: 'never', outputFolder: 'artifacts/e2e/report' }]],
+  reporter: isCi ? [...reporters, ['github']] : reporters,
   expect: { timeout: 10_000 },
   use: {
     baseURL,

@@ -268,7 +268,6 @@ test.describe('the example guide on a short laptop window', () => {
 
   test.describe('GIVEN an account that has finished the first run', () => {
     test.beforeEach(async ({ page, account, workspace }) => {
-      test.slow();
       await answerOnboardingOffer(account.id, ['base']);
       await page.goto('/platform');
       await expect(getSidebar(page)).toContainText(workspace.name);
@@ -309,7 +308,6 @@ test.describe('the example guide on a short laptop window', () => {
 
   test.describe('GIVEN an account that has finished the first run and keeps a long list of threads', () => {
     test.beforeEach(async ({ page, account, workspace }) => {
-      test.slow();
       await Promise.all([
         answerOnboardingOffer(account.id, ['base']),
         ...LONG_THREAD_LIST.map((name, position) => seedThread(workspace.id, name, account.id, { position })),

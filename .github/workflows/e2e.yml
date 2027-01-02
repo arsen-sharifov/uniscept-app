@@ -1,0 +1,99 @@
+name: E2E
+
+on:
+  workflow_call:
+    inputs:
+      shards:
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+env:
+  NEXT_PUBLIC_APP_URL: http://localhost:3000
+  INVITE_CODE: ci-invite-placeholder
+
+jobs:
+  shard:
+    name: ${{ matrix.shard }} of ${{ strategy.job-total }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(inputs.shards) }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Setup
+        uses: ./.github/actions/setup
+
+      - name: Start Supabase
+        id: supabase
+        background: true
+        env:
+          SUPABASE_ANALYTICS_ENABLED: 'false'
+          SUPABASE_EDGE_RUNTIME_ENABLED: 'false'
+          SUPABASE_REALTIME_ENABLED: 'false'
+          SUPABASE_STORAGE_ENABLED: 'false'
+          SUPABASE_STUDIO_ENABLED: 'false'
+        run: |
+          pnpm db:start
+          status=$(pnpm exec supabase status -o json)
+          url=$(echo "$status" | jq -er '.API_URL')
+          anon_key=$(echo "$status" | jq -er '.PUBLISHABLE_KEY // .ANON_KEY')
+          service_role_key=$(echo "$status" | jq -er '.SECRET_KEY // .SERVICE_ROLE_KEY')
+          {
+            echo "url=$url"
+            echo "anon_key=$anon_key"
+            echo "service_role_key=$service_role_key"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Install Playwright browsers
+        run: pnpm exec playwright install --with-deps chromium webkit
+
+      - name: Wait for Supabase
+        wait: supabase
+
+      - name: Cache Next.js build
+        uses: actions/cache@v5
+        with:
+          path: .next/cache
+          key: ${{ runner.os }}-nextjs-${{ hashFiles('**/pnpm-lock.yaml') }}
+          restore-keys: |
+            ${{ runner.os }}-nextjs-
+
+      - parallel:
+          - name: Build
+            env:
+              NEXT_PUBLIC_SUPABASE_URL: ${{ steps.supabase.outputs.url }}
+              NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ steps.supabase.outputs.anon_key }}
+              SUPABASE_SERVICE_ROLE_KEY: ${{ steps.supabase.outputs.service_role_key }}
+            run: pnpm build
+
+          - name: Integration tests
+            if: ${{ strategy.job-index == 0 }}
+            env:
+              NEXT_PUBLIC_SUPABASE_URL: ${{ steps.supabase.outputs.url }}
+              NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ steps.supabase.outputs.anon_key }}
+              SUPABASE_SERVICE_ROLE_KEY: ${{ steps.supabase.outputs.service_role_key }}
+            run: pnpm test:integration
+
+      - name: E2E test
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ steps.supabase.outputs.url }}
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ steps.supabase.outputs.anon_key }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ steps.supabase.outputs.service_role_key }}
+        run: pnpm test:e2e --shard=${{ matrix.shard }}/${{ strategy.job-total }}
+
+      - name: Upload E2E report
+        if: ${{ !cancelled() && (failure() || hashFiles('artifacts/e2e/results/**/trace.zip') != '') }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: e2e-report-${{ matrix.shard }}
+          path: |
+            artifacts/e2e/report
+            artifacts/e2e/results
+          retention-days: 14

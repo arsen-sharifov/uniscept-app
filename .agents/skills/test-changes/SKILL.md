@@ -36,6 +36,7 @@ Notion page: Testing, https://app.notion.com/p/39b666ffe87681868a74f91835867c26
 - Components: query `screen` by role, name, text or placeholder (never test ids), interact with `fireEvent`, mock `@/i18n` with `@mocks/i18n`, and read copy as `TRANSLATIONS.<full.path>`.
 - Rich text: `stubEditorLayout()`, focus with `editor.view.focus()`, `await preloadRichTextEditor()` in `beforeAll`; mock `@/components/RichTextEditor` with `@mocks/richTextEditor` when the editor is not under test.
 - New environment stubs restore themselves (`stubProperty` with `onTestFinished`); stub `new`-ed browser APIs with a small class through `vi.stubGlobal`.
+- Code that also runs on the server is tested without a browser in `<name>.server.test.ts`, with `// @vitest-environment node` as the first line. Never stub `window` away, the test pool refuses it.
 - Keep `mockReset: true` in `vitest.config.ts`. Coverage thresholds only go up.
 
 ## Integration specifics

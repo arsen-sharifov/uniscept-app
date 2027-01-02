@@ -109,7 +109,7 @@ A large change sets up new infrastructure or reworks a whole area, like a new te
 
 - Next.js default-export files declare the const first and end with `export default`.
 - No classes (the React `ErrorBoundary` is the only one), no custom `Error` subclasses.
-- No comments of any kind, SQL migrations included. A non-obvious reason goes into a clearer name, a named constant, or the commit and pull request text. `// eslint-disable-next-line <rule>` is allowed.
+- No comments of any kind, SQL migrations included. A non-obvious reason goes into a clearer name, a named constant, or the commit and pull request text. Only comments that a tool reads are allowed, like `// eslint-disable-next-line <rule>` or `// @vitest-environment node`.
 - `'use client'` on every file with hooks, browser APIs or event handlers, store files included; never on barrels.
 - Full words in every name (`response`, `previous`, `event`, `index`, `element`); only `t`, `x`, `y`, `_`, `id`, `url`, `ref` may be short. Booleans start with `is`, `has`, `can` or `should`; callback props `on*`, handlers `handle*`, refs `*Ref`; functions are verbs.
 - A shared component, folder, story group or type is named for everything it holds (`Mascot`, not `Nodi`); rename the shared layer when a second variant arrives.
